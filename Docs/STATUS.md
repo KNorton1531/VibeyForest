@@ -1,4 +1,15 @@
-# Vibey Forest · Movement and footsteps
+# Vibey Forest · Softer footsteps
+
+27 December 2026 · Audio tuning on World-dev.
+
+- Owner feedback was that the previous clips were too crunchy and drum-like, and steps arrived too often. The new dirt scuffs and snow brushes use filtered friction sounds with a gradual attack. Playback and the landing cue are quieter.
+- Step distance is 1.42 m walking and 1.80 m sprinting, up from 0.87 m and 1.09 m. At full speed this is about 0.47 seconds between walking steps and 0.38 between sprinting steps. Movement speed and jump remain the same.
+- [Updated Windows build](../Artifacts/07/MovementAudio/SoftSteps/20261227-180336/Vibey%20Forest.exe) · [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity). Move with WASD, sprint with Shift and jump with Space. Use F1 to compare winter with the other seasons. Start a fresh Play session to load the updated clips.
+- The [automated build check](../Artifacts/07/MovementAudio/SoftSteps/20261227-180336/walk.log) passed both walking routes, sprint, jump, grab, clip selection, and checks for silence at the previous shorter step distances. A low-band sample estimate also showed less bass in both first takes. In-game loudness and cadence remain for manual review.
+- For review, walk slowly out of camp and compare a few steps on dirt and snow. Listen for whether the scuff sits quietly under the walk.
+
+---
+## Archived movement and footsteps review
 
 27 December 2026 · Camp movement quality-of-life pass on World-dev.
 

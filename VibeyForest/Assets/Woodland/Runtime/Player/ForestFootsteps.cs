@@ -30,16 +30,16 @@ sealed class ForestFootsteps
         }
         if (landed)
         {
-            Play(.24f);
+            Play(.13f);
             distance=0;
             return;
         }
         if (movement<.001f) return;
         distance+=movement;
-        float stride=running?1.09f:.87f;
+        float stride=running?1.80f:1.42f;
         if (distance<stride) return;
         distance-=stride;
-        Play(running?.22f:.16f);
+        Play(running?.12f:.095f);
     }
 
     void Play(float gain)

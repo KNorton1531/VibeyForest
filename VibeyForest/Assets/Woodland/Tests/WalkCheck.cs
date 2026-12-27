@@ -337,13 +337,17 @@ public sealed class WalkCheck : MonoBehaviour
         Debug.Log($"Movement check: walked {walkDistance:F2} m, sprinted {sprintDistance:F2} m, jump height {apex-floor:F2} m.");
 
         clock.SelectSeason(Season.Autumn);
-        walker.Footsteps.Advance(1,false,true,false);
+        walker.Footsteps.Advance(.99f,false,true,false);
+        Check(!walker.Footsteps.LastClip,"walk gap stays quiet at the old stride");
+        walker.Footsteps.Advance(.49f,false,true,false);
         var dirtClip=walker.Footsteps.LastClip;
         Check(dirtClip && dirtClip.name.StartsWith("Dirt") && dirtClip.samples>1000,"dirt footstep plays");
         clock.SelectSeason(Season.Winter);
         walker.Footsteps.Advance(1,false,false,false);
         Check(walker.Footsteps.LastClip==dirtClip,"no steps in the air");
-        walker.Footsteps.Advance(1,false,true,false);
+        walker.Footsteps.Advance(1.12f,true,true,false);
+        Check(walker.Footsteps.LastClip==dirtClip,"sprint gap stays quiet at the old stride");
+        walker.Footsteps.Advance(.72f,true,true,false);
         var snowClip=walker.Footsteps.LastClip;
         Check(snowClip && snowClip.name.StartsWith("Snow") && snowClip.samples>1000,"winter footstep plays");
         walker.Footsteps.Advance(0,false,true,false);

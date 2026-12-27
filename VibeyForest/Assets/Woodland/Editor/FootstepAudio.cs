@@ -24,32 +24,24 @@ static partial class Woodland
     {
         var random=new System.Random((snow?990:304)+37*take);
         float Uniform() => (float)random.NextDouble();
-        int length=Mathf.RoundToInt(FootstepRate*(snow?.23f:.19f));
+        float duration=(snow?.29f:.25f)+Uniform()*.025f;
+        int length=Mathf.RoundToInt(FootstepRate*duration);
         var samples=new float[length];
-        float low=0, mid=0, amplitude=0;
-        float nextGrain=.007f;
+        float rumble=0, body=0, brightness=0, variation=0;
         float maxSample=0;
         for(int i=0;i<samples.Length;i++)
         {
             float t=(float)i/FootstepRate;
             float noise=Uniform()*2-1;
-            low+=.043f*(noise-low);
-            mid+=.30f*(noise-mid);
-            if(t>=nextGrain)
-            {
-                amplitude=.28f+Uniform()*.74f;
-                nextGrain+=(snow?.0018f:.0038f)+Uniform()*(snow?.0044f:.0091f);
-            }
-            amplitude*=snow?.986f:.978f;
-            float attack=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/.012f));
-            float roll=Mathf.Exp(-t*(snow?18:26));
-            float heel=low*Mathf.Exp(-t*47)*.94f+
-                Mathf.Sin(t*(snow?72:85)*2*Mathf.PI)*Mathf.Exp(-t*67)*.19f;
-            float grains=(snow?(noise-mid)*.20f+(mid-low)*.92f:(mid-low)*.65f+(noise-mid)*.10f)
-                * amplitude;
-            float toe=(mid-low)*Mathf.Exp(-Mathf.Abs(t-(snow?.086f:.052f))*(snow?48:67))*.22f;
-            float tail=Mathf.SmoothStep(0,1,Mathf.Clamp01((samples.Length-i)/(FootstepRate*.024f)));
-            samples[i]=(heel+roll*grains+toe)*attack*tail;
+            rumble+=.048f*(noise-rumble);
+            body+=.155f*(noise-body);
+            brightness+=.34f*(noise-brightness);
+            variation+=.006f*(Mathf.Abs(noise)-variation);
+            // Filtered, non-tonal friction with a gradual weight transfer.
+            float brush=(body-rumble)+(brightness-body)*(snow?.57f:.21f);
+            float attack=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/(snow?.062f:.044f)));
+            float fade=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.083f,duration,t));
+            samples[i]=brush*attack*fade*(.74f+.42f*variation);
             maxSample=Mathf.Max(maxSample,Mathf.Abs(samples[i]));
         }
 
@@ -61,6 +53,6 @@ static partial class Woodland
         wav.Write(FootstepRate); wav.Write(FootstepRate*2); wav.Write((short)2); wav.Write((short)16);
         Tag("data"); wav.Write(bytes);
         foreach(float sample in samples)
-            wav.Write((short)Mathf.RoundToInt(sample/maxSample*20000));
+            wav.Write((short)Mathf.RoundToInt(sample/maxSample*14500));
     }
 }
