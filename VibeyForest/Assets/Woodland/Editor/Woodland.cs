@@ -13,7 +13,7 @@ static partial class Woodland
     const string ScenePath="Assets/Woodland/Scenes/Woodland.unity";
     const string Gen="Assets/Woodland/Generated/";
     const string Owner="Vibey Forest (generated)";
-    const string Output="../Artifacts/07/MovementAudio/SoftSteps/";
+    const string Output="../Artifacts/08/Framerate/";
 
     [MenuItem("Forest/Assemble")]
     public static void Assemble()

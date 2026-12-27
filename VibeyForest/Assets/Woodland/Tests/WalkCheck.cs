@@ -421,6 +421,26 @@ public sealed class WalkCheck : MonoBehaviour
             yield return end;
             Shot("CampProps");
         }
+        var preview=FindAnyObjectByType<ForestPreview>();
+        var readout=preview.Readout;
+        Check(!readout.enabled,"frame readout starts hidden");
+        readout.Toggle();
+        Check(readout.enabled,"frame readout turns on");
+        // Draw to the window so the captures include the readout.
+        walker.eyes.targetTexture=null;
+        yield return new WaitForSecondsRealtime(1.4f);
+        float expectedFrames=1000/readout.AverageMilliseconds;
+        Check(readout.AverageMilliseconds>0 && readout.SlowestMilliseconds>=readout.AverageMilliseconds*.999f &&
+            Mathf.Abs(readout.FramesPerSecond-expectedFrames)<expectedFrames*.01f,"frame readout numbers");
+        Debug.Log($"Frame readout: {readout.FramesPerSecond:F0} FPS, average {readout.AverageMilliseconds:F2} ms, slowest {readout.SlowestMilliseconds:F2} ms.");
+        ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Readout.png"));
+        yield return new WaitForSecondsRealtime(.3f);
+        clock.ToggleMenu();
+        yield return new WaitForSecondsRealtime(.3f);
+        ScreenCapture.CaptureScreenshot(Path.Combine(folder,"ReadoutMenu.png"));
+        yield return new WaitForSecondsRealtime(.3f);
+        readout.Toggle();
+        Check(!readout.enabled,"frame readout turns off");
         Debug.Log("WALK ERRORS "+errors);
         Application.Quit(errors);
     }

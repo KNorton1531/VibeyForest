@@ -33,14 +33,15 @@ This step is finished. Keep it working when you change the world.
 - **Cursor.** Escape releases the cursor and a click recaptures it. Left click also grabs camp objects, as described in step 07.
 - **Input.** Read devices through the installed Input System package, as ForestWalker does.
 - **Scene rules.** Keep one player camera, one audio listener and one directional light. Keep the lake and steep edges blocked. After assembly, check that none of these were duplicated.
-- **Checks.** WalkCheck walks the loop in both directions and tests boundary contact, sprint and jump.
+- **Checks.** WalkCheck walks the loop in both directions and tests boundary contact, sprint, jump and the frame readout.
+- **Frame readout.** FrameRateReadout.cs draws it. ForestPreview creates it at runtime, so the scene holds no reference to it. CPU and GPU times need `enableFrameTimingStats` in the Player settings, which is on.
 
 ### Reproducing the walk
 
 - Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy, including the camp props, and updates the generated assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
 - Geometry.cs builds flat-shaded meshes and vertex colours. Landscape.cs defines the loop, height field, lake and boundaries. Scenery.cs places the trees, rock clusters, grass and camp. Woodland.cs owns the seed, lighting, camera, controller and build. No runtime generation.
-- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/07/MovementAudio/SoftSteps/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
-- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/07/MovementAudio/SoftSteps/ for completion even if the CLI times out.
+- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/08/Framerate/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
+- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/08/Framerate/ for completion even if the CLI times out.
 - The output folder is the `Output` constant in Editor/Woodland.cs. When a new piece of work starts, point it at a new folder under Artifacts/ and update the paths in this section.
 
 ### Building while the Editor is open
@@ -61,6 +62,10 @@ Start-Process $unity -ArgumentList $arguments -Wait
 4. Confirm the log contains `WALK ERRORS 0`. The exit code is the error count.
 
 Never edit the copy. Change the tracked project and copy again.
+
+### Measuring frame time
+
+Run a Windows build with `-showFps -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "<absolute log path>"` for about 30 seconds. Read the `FPS SUMMARY` lines in the log and ignore the first, which includes loading. Keep the window focused, because the player pauses in the background. Record the hardware, resolution, VSync state and what was on screen. If VSync is on, the result is capped and does not show the maximum speed.
 
 ## 02 · The visual target
 

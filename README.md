@@ -14,6 +14,10 @@ Aim the centre dot at the hanging lantern or one of the three loose granite rock
 
 Press **F6** to bypass the handheld filter and **F7** to cycle 360p, 270p and 192p. Open **F1** to adjust colour and shimmer, or toggle Camp art and Scenery motion. The default is 270p with 78% colour treatment and 56% shimmer.
 
+## Check performance
+
+Press **F8** to show or hide a readout with average FPS, average and slowest frame time over the last second, CPU and GPU time, resolution and VSync. It starts hidden. Launch the Windows player with `-showFps` to start with it on and write an `FPS SUMMARY` line to the player log every five seconds.
+
 ## Compare lighting and seasons
 
 Press **F1** in Play mode or the Windows player. Pick a time preset or drag the slider to hold that light, then switch seasons. F1 or Escape closes the panel and returns mouse look. F2 pauses or resumes time independently of walking. F3 adds an hour, F4 changes season, F5 jumps to noon.

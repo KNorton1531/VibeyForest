@@ -1,12 +1,12 @@
 # Vibey Forest · Current handoff
 
-27 December 2026 · Playable baseline, ready for the next world or atmosphere brief.
+27 December 2026 · Framerate readout added, ready for the next world or atmosphere brief.
 
 ## Start here
 
 - **Focus.** The owner is getting the world and atmosphere right first. Gameplay comes later and has no plan yet, on purpose. Don't propose or build a gameplay loop unless asked.
 - **Next action.** Take the owner's next world or atmosphere brief. Nothing is half finished. If there is no brief, offer one or two items from the open list below and wait for a choice.
-- **Branch.** Work on `World-dev`. The last game change is `8e9bc4c`, and later commits up to this handoff only change documentation. `main` stops at `cae6844`, before camp physics, sprint, jump and footsteps. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
+- **Branch.** Work on `World-dev`. The last game change is the framerate readout. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
 
@@ -22,16 +22,26 @@ These come from earlier reviews. None is approved work, so ask before starting o
 
 - **Owner to judge by playing:** shimmer strength at dusk, preferred picture size (360p, 270p or 192p), left-click grab feel, rock markings while turning, and footstep volume.
 - **Possible world work:** lighting and water polish, which the owner named as future directions. Foliage cards were deferred from the campsite study. Spring and summer look the most alike.
-- **Not measured:** frame time on the owner's PC.
+- **Uncapped frame rate:** VSync is off and there is no frame limit, so the game renders far more frames than a monitor can show. Turning VSync on would cut wasted GPU work. Ask the owner first.
+- **Not measured:** frame time while walking, in heavy weather, in other seasons or on slower hardware.
 
 ## Last verification
 
-- On 27 December 2026 the Windows build of commit `ec4688b` succeeded and its automated check passed with `WALK ERRORS 0` and exit code 0. It covers both routes, sprint, jump, grabbing, weather and footsteps. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
-- It was built from a separate project copy while the owner's Editor stayed open, using the [pipeline steps](PIPELINE.md#building-while-the-editor-is-open) as written. The first build took about three and a half minutes, including creating `Library`.
+- On 27 December 2026 the Windows build with the framerate readout succeeded and its automated check passed with `WALK ERRORS 0` and exit code 0. The build of `ec4688b` before it passed too. The check covers both routes, sprint, jump, grabbing, weather, footsteps and the readout. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
+- Both were built from a separate project copy while the owner's Editor stayed open, using the [pipeline steps](PIPELINE.md#building-while-the-editor-is-open) as written. The first build took about three and a half minutes, including creating `Library`. The second took 25 seconds.
+- **Frame time.** Standing at camp at 1920 x 1080 windowed with VSync off, two five-second samples gave 987 and 999 FPS, about 1.0 ms average, with slowest frames of 4.5 and 13.6 ms. CPU was about 0.5 ms and GPU 0.7 ms. The PC has an RTX 4070 Ti and an i7-13700K, and the Unity Editor was open. The run ended normally after about 18 seconds instead of the planned 30, probably because the window was closed.
+- Windows logged a memory growth warning (`RADAR_PRE_LEAK_64`) for the player during the first automated check. That check creates many large screenshots, which may explain it. It was not investigated.
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Softer footsteps
+## Latest change · Framerate readout
+
+- F8 shows average FPS, average and slowest frame time over the last second, CPU and GPU time, resolution and VSync. It is hidden by default. `-showFps` starts with it on and logs a summary every five seconds. No visuals or quality settings changed.
+- Captures at 1280 x 720 show the readout is legible and clear of the F1 panel and centre dot. The F8 key itself was not pressed in testing, because the automated check bypasses the keyboard.
+- [Windows build](../Artifacts/Verify/Artifacts/08/Framerate/20261227-182857/Vibey%20Forest.exe) · [Readout capture](../Artifacts/Verify/Artifacts/08/Framerate/20261227-182857/Readout.png)
+- **Playtest request.** Press F8, then walk the full loop. Note the lowest FPS and any visible stutter, and where it happened. Try heavy rain from F1 → Weather as well.
+
+## Earlier change · Softer footsteps
 
 - Owner feedback was that the previous clips were too crunchy and drum-like, and steps arrived too often. The new dirt scuffs and snow brushes use filtered friction sounds with a gradual attack. Playback and the landing cue are quieter.
 - Step distance is 1.42 m walking and 1.80 m sprinting, up from 0.87 m and 1.09 m. At full speed this is about 0.47 seconds between walking steps and 0.38 between sprinting steps. Movement speed and jump remain the same.

@@ -13,6 +13,12 @@ public sealed class ForestPreview : MonoBehaviour
     readonly Color accent = new(.99f,.77f,.42f);
     GUIStyle label;
     bool weatherPage;
+    public FrameRateReadout Readout { get; private set; }
+
+    void Awake()
+    {
+        Readout = gameObject.AddComponent<FrameRateReadout>();
+    }
 
     void Fill(Rect rect,Color color)
     {
@@ -43,6 +49,10 @@ public sealed class ForestPreview : MonoBehaviour
         var keys=UnityEngine.InputSystem.Keyboard.current;
         if(keys==null || clock.walker.testing) return;
         var picture=clock.walker.picture;
+        if(keys.f8Key.wasPressedThisFrame)
+        {
+            Readout.Toggle();
+        }
         if(keys.f6Key.wasPressedThisFrame) picture.enabled=!picture.enabled;
         if(keys.f7Key.wasPressedThisFrame)
         {
@@ -168,7 +178,7 @@ public sealed class ForestPreview : MonoBehaviour
         picture.shimmer=GUI.HorizontalSlider(new Rect(148,422,196,22),picture.shimmer,0,1);
         if(Button(18,454,157,"Camp art",picture.campStudy)) picture.campStudy=!picture.campStudy;
         if(Button(186,454,158,"Scenery motion",picture.sceneryMotion)) picture.sceneryMotion=!picture.sceneryMotion;
-        Text(new Rect(18,508,330,26),"F3   +1 hour      F5   Noon      Esc   Back to walk",13,muted);
+        Text(new Rect(18,508,330,26),"F3   +1 hour    F5   Noon    F8   FPS    Esc   Back",13,muted);
         GUI.matrix=old;
     }
 }
