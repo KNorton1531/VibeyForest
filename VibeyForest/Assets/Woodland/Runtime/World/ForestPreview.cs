@@ -12,6 +12,7 @@ public sealed class ForestPreview : MonoBehaviour
     readonly Color muted = new(.62f,.77f,.75f);
     readonly Color accent = new(.99f,.77f,.42f);
     GUIStyle label;
+    bool weatherPage;
 
     void Fill(Rect rect,Color color)
     {
@@ -54,6 +55,48 @@ public sealed class ForestPreview : MonoBehaviour
         }
     }
 
+    bool WeatherSlider(int y, string name, ref float amount)
+    {
+        Text(new Rect(18,y,145,26),$"{name}   {amount:P0}",14,pale);
+        float value=GUI.HorizontalSlider(new Rect(174,y+7,170,22),amount,0,1);
+        if(Mathf.Abs(value-amount)<.0001f) return false;
+        amount=value;
+        return true;
+    }
+
+    void WeatherPage()
+    {
+        var weather=clock.Weather;
+        bool winter=clock.Current==Season.Winter;
+        Text(new Rect(18,47,322,41),$"{clock.Current} weather",24,pale);
+        Text(new Rect(18,91,322,28),winter?"Snow falls in winter":"Rain falls in spring, summer and autumn",13,muted);
+        if(Button(18,134,154,"Auto",weather.automatic)) weather.automatic=true;
+        if(Button(188,134,156,"Manual",!weather.automatic) && weather.automatic)
+        {
+            weather.precipitation=weather.Amounts.x;
+            weather.clouds=weather.Amounts.y;
+            weather.wind=weather.Amounts.z;
+            weather.automatic=false;
+        }
+        Vector3 amounts=weather.Amounts;
+        bool changed=WeatherSlider(195,winter?"Snow":"Rain",ref amounts.x);
+        changed|=WeatherSlider(244,"Cloud cover",ref amounts.y);
+        changed|=WeatherSlider(293,"Wind",ref amounts.z);
+        if(changed)
+        {
+            weather.automatic=false;
+            weather.precipitation=amounts.x;
+            weather.clouds=amounts.y;
+            weather.wind=amounts.z;
+        }
+        Text(new Rect(18,351,326,26),"COMPARE SEASONS",12,muted);
+        for(int i=0;i<seasons.Length;i++)
+            if(Button(18+83*i,389,77,seasons[i],(int)clock.Current==i))
+                clock.SelectSeason((Season)i);
+        Text(new Rect(18,466,326,24),"F2   Pause time     F5   Noon",13,muted);
+        Text(new Rect(18,508,326,26),"Esc   Back to walk",13,muted);
+    }
+
     void OnGUI()
     {
         if (!clock.MenuOpen) return;
@@ -63,8 +106,15 @@ public sealed class ForestPreview : MonoBehaviour
         GUI.matrix=Matrix4x4.TRS(new Vector3(12*scale,12*scale,0),Quaternion.identity,Vector3.one*scale);
         Fill(new Rect(0,0,362,548),ink);
         Fill(new Rect(0,0,362,3),accent);
-        Text(new Rect(18,10,260,24),"VIBEY FOREST    /    VISUAL PREVIEW",12,muted);
+        Text(new Rect(18,10,164,32),"VIBEY FOREST",12,muted);
+        if(Button(182,10,108,weatherPage?"Visual preview":"Weather",weatherPage)) weatherPage=!weatherPage;
         if (Button(300,10,44,"F1")) clock.ToggleMenu();
+        if(weatherPage)
+        {
+            WeatherPage();
+            GUI.matrix=old;
+            return;
+        }
         int minutes=Mathf.FloorToInt(clock.Hour*60);
         Text(new Rect(18,38,115,40),$"{minutes/60:00}:{minutes%60:00}",30,pale);
         Text(new Rect(123,40,220,36),$"{clock.Current}    /    Day {clock.Day}",16,accent);

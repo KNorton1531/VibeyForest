@@ -122,6 +122,46 @@ public sealed class WalkCheck : MonoBehaviour
             yield return end;
             Shot("Hour"+hour);
         }
+        var weather=clock.Weather;
+        foreach(Season season in System.Enum.GetValues(typeof(Season)))
+        {
+            var a=ForestWeather.Sample(2,season);
+            var b=ForestWeather.Sample(11,season);
+            Check(a.y>0 && a.z>0 && b.y>0 && b.z>0 && a!=b,"variable clouds and wind in "+season);
+        }
+        clock.SetHour(12);
+        weather.automatic=false;
+        weather.clouds=.83f;
+        weather.wind=.6f;
+        weather.precipitation=.18f;
+        clock.Apply();
+        yield return new WaitForSecondsRealtime(1.35f);
+        int lightRain=weather.LiveParticles;
+        yield return end;
+        Shot("LightRain");
+        weather.precipitation=.95f;
+        yield return new WaitForSecondsRealtime(1.45f);
+        Check(lightRain>0 && weather.LiveParticles>lightRain*2 &&
+            Shader.GetGlobalVector("_WoodlandWeather").w==0,"stronger rain outside winter");
+        yield return end;
+        Shot("HeavyRain");
+        weather.precipitation=.18f;
+        clock.SelectSeason(Season.Winter);
+        clock.Apply();
+        Check(weather.LiveParticles==0 && Shader.GetGlobalVector("_WoodlandWeather").w==1,"winter changes precipitation type");
+        yield return new WaitForSecondsRealtime(3f);
+        int lightSnow=weather.LiveParticles;
+        yield return end;
+        Shot("LightSnow");
+        weather.precipitation=.95f;
+        yield return new WaitForSecondsRealtime(3f);
+        Check(lightSnow>0 && weather.LiveParticles>lightSnow*2,"stronger snow in winter");
+        yield return end;
+        Shot("HeavySnow");
+        clock.SelectSeason(Season.Spring);
+        clock.Apply();
+        Check(weather.LiveParticles==0 && Shader.GetGlobalVector("_WoodlandWeather").w==0,"snow clears outside winter");
+        weather.automatic=true;
         if(FindObjectsByType<Camera>().Length!=1 ||
            FindObjectsByType<AudioListener>().Length!=1 ||
            FindObjectsByType<Light>().Length!=1) errors++;
@@ -151,6 +191,16 @@ public sealed class WalkCheck : MonoBehaviour
                     view.rotation=Quaternion.Euler(9,j==30?0:transform.eulerAngles.y,0);
                     yield return end;
                     Shot((sign==1?"Trail":"WinterNight")+index);
+                    if(sign==1 && j==30)
+                    {
+                        weather.automatic=false;
+                        weather.precipitation=0;
+                        weather.clouds=.9f;
+                        view.rotation=Quaternion.Euler(-9,0,0);
+                        yield return end;
+                        Shot("CloudsOverLake");
+                        weather.automatic=true;
+                    }
                 }
                 if(j%6==0) yield return null;
             }

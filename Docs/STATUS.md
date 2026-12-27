@@ -1,4 +1,16 @@
-# Vibey Forest · Ground and surface detail
+# Vibey Forest · Atmospheric weather
+
+27 December 2026 · First rain, snowfall, moving clouds and wind pass on World-dev.
+
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) · [Windows review build](../Artifacts/06/20261227-165947/Vibey%20Forest.exe). WASD and mouse to walk. Open **F1 → Weather** for independent precipitation, cloud cover and wind sliders. Auto is the default. Editing a slider switches to Manual until Auto is selected or Play restarts.
+- Winter uses snow. Spring, summer and autumn use rain. Wind and cloud cover vary through every season and persist through dry spells. Wind moves foliage and drifts precipitation and clouds. Cloud cover softens daylight, and precipitation adds distance haze. Rain darkens the ground, while winter ground cover follows the season.
+- F5 sets noon and F2 holds the clock and automatic amounts while the visual effects continue to move. Season buttons on the weather page make rapid comparisons possible.
+- [Light rain](../Artifacts/06/20261227-165947/LightRain.png) · [Heavy rain](../Artifacts/06/20261227-165947/HeavyRain.png) · [Light snow](../Artifacts/06/20261227-165947/LightSnow.png) · [Heavy snow](../Artifacts/06/20261227-165947/HeavySnow.png) · [Clouds over the lake](../Artifacts/06/20261227-165947/CloudsOverLake.png).
+- Unity 6000.7.1f1 built the isolated Windows copy. The [walk log](../Artifacts/06/20261227-165947/walk.log) reports zero failures. It checked light versus heavy particle counts for both precipitation types, seasonal cleanup, year-round variation, both routes, collision, time and pixel-grid regressions. The original Editor session was left alone. Menu clicks and feel in motion remain for a manual playtest.
+- Next review. Compare a light shower at dusk and heavy snow beside the lantern. Check whether wind reads against nearby branches and whether the path remains comfortable to follow at high intensities. Local captures and the build can be recreated from the [Unity pipeline](PIPELINE.md).
+
+---
+## Archived ground and surface detail review
 
 27 December 2026 · Terrain texture pass on World-dev.
 

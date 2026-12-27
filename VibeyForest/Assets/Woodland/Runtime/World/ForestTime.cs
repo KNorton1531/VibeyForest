@@ -20,6 +20,7 @@ public sealed class ForestTime : MonoBehaviour
     public float Hour => (float)(Hours % 24);
     public int Day => 1 + (int)(Hours / 24);
     public bool MenuOpen { get; private set; }
+    public ForestWeather Weather { get; } = new();
 
     void Awake()
     {
@@ -27,6 +28,8 @@ public sealed class ForestTime : MonoBehaviour
         Current = initialSeason;
         Apply();
     }
+
+    void OnEnable() => Weather.Attach(walker.eyes.transform);
 
     public void Tick(double seconds)
     {
@@ -65,10 +68,12 @@ public sealed class ForestTime : MonoBehaviour
         Tick(Time.deltaTime);
     }
 
-    void LateUpdate() => Apply();
+    void LateUpdate() => Apply(Time.deltaTime);
 
-    public void Apply()
+    public void Apply(float elapsed = 0)
     {
+        Weather.Apply(Hours, Current, elapsed);
+        Weather.UpdateParticles(Current);
         float phase = (Hour - 6) * Mathf.PI / 12;
         float altitude = Mathf.Sin(phase);
         float day = Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.19f,.33f,altitude));
@@ -76,7 +81,8 @@ public sealed class ForestTime : MonoBehaviour
         Vector3 east = new Vector3(-.55f,0,-.835f).normalized;
         Vector3 direction = east * Mathf.Cos(phase) + new Vector3(-.49f,.81f,.323f).normalized * altitude;
         sun.transform.rotation = Quaternion.LookRotation(-direction);
-        sun.intensity = Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.015f,.32f,altitude));
+        sun.intensity = Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.015f,.32f,altitude)) *
+            Mathf.Lerp(1,.48f,Weather.Amounts.y);
         sun.color = Color.Lerp(new Color(1,.53f,.26f),new Color(1,.95f,.83f),Mathf.Clamp01(altitude*1.8f));
         Shader.SetGlobalVector("_ForestTime",new Vector4(day,dusk,(int)Current,1));
         Shader.SetGlobalVector("_ForestSun",direction);
@@ -85,6 +91,7 @@ public sealed class ForestTime : MonoBehaviour
 
     void OnDisable()
     {
+        Weather.Detach();
         Shader.SetGlobalVector("_ForestTime",Vector4.zero);
         if (MenuOpen) ToggleMenu();
     }

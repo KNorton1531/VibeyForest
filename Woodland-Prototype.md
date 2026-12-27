@@ -12,7 +12,7 @@ Build a small world, comfortable movement, a handheld-style picture, a day/night
 
 Later, discoveries and skills could unlock camp improvements and conveniences. A large collection of illustrated cards or log entries could give players reasons to return. Keep space around camp for that possibility. Leave the rules open.
 
-**Stop before weather.** No falling snow, rain, storms or weather simulation. Winter snow cover belongs to the seasonal appearance. No pickups, inventory, card UI, skills, XP, upgrades, quests, NPCs, crafting, survival needs, save system or other gameplay loop.
+**Atmospheric weather.** Rain varies from drizzle to heavy rain in spring, summer and autumn. Winter uses snowfall instead. Clouds and wind vary in every season, including during dry spells. Winter ground cover belongs to the seasonal appearance. No pickups, inventory, card UI, skills, XP, upgrades, quests, NPCs, crafting, survival needs, save system or other gameplay loop.
 
 ## One small, memorable place
 
@@ -64,7 +64,8 @@ Keep the same trees, paths, shore and collision in every season. Expose debug co
 | 02 · Visual target | Finish one view from camp to the lake, compare resolutions, then extend the chosen look around the route | The lake draws you forward, the camp is easy to spot on return and foliage stays readable in motion |
 | 03 · Day and night | One clock drives sky, sun, ambient light, lake tint and lantern | Sunset feels continuous, midnight is navigable and the clock wraps correctly |
 | 04 · Seasons | Four appearances, overnight changes and quick previews | Identify each season from the same viewpoint without labels. Winter rolls into spring without moving scenery |
-| 05 · Playable review | Rebuild Windows, test the route, capture comparisons | The build passes the checks below and the owner can decide what to change before weather |
+| 05 · Playable review | Rebuild Windows, test the route, capture comparisons | Verify the first walk and identify any visibility or navigation problems |
+| 06 · Atmospheric weather | Variable rain, winter snowfall, wind and cloud cover | Light and heavy conditions read differently, and the trail remains visible |
 
 **Review in five minutes.** Launch the build. Walk to the lake, turn around and find camp. Pause at the ridge, compare all seasons at noon, then check midnight. Resume and move across a season boundary. Check that the path, terrain and camera remain stable. Give feedback on what drew your eye, where you lost your bearings and which scene you would revisit.
 

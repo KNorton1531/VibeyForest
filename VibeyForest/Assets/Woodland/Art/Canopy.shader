@@ -11,6 +11,8 @@ Shader "Vibey/Canopy"
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
  #include "CampStudy.hlsl"
  float4 _ForestTime; // daylight, twilight, season, clock active
+ float4 _WoodlandWeather; // precipitation, cloud cover, wind, winter
+ float _WeatherCloudTravel;
  float3 _ForestSun, _ForestLamp;
  TEXTURE2D(_TerrainBlend);
  SAMPLER(sampler_TerrainBlend);
@@ -40,11 +42,13 @@ Shader "Vibey/Canopy"
    bool hidden = (season==3 && (id==LEAVES || id==BUDS || id==GRASS)) || (season==0 && id==BUDS);
    if(hidden) p.xyz=0;
    o.world=TransformObjectToWorld(p.xyz);
-   if(!hidden && _CampStudy.z>0 && (id==GRASS || id==LEAVES || id==BUDS))
+   if(!hidden && _CampStudy.z>0 && (id==GRASS || id==LEAVES || id==BUDS || id==PINE))
    {
-       float gust=sin(CampBeat()*1.8+dot(o.world.xz,float2(.58,.42)));
-       float amplitude=id==GRASS?.057:.031;
-       o.world.xz+=float2(1,.34)*gust*amplitude*CampWeight(o.world)*_CampStudy.z;
+       float phase=dot(o.world.xz,float2(.58,.42));
+       float gust=sin(CampBeat()*1.8+phase)*.7+sin(CampBeat()*3.1-phase*.44)*.3;
+       float amplitude=id==GRASS?.13:id==PINE?.046:.084;
+       float sway=(.17*CampWeight(o.world)+_WoodlandWeather.z*.82)*_CampStudy.z;
+       o.world.xz+=float2(1,.34)*gust*amplitude*sway;
    }
    o.pos=TransformWorldToHClip(o.world);
    o.n=TransformObjectToWorldNormal(n);
@@ -72,6 +76,15 @@ Shader "Vibey/Canopy"
  }
  #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
 
+ float CloudNoise(float2 p)
+ {
+   float2 cell=floor(p);
+   float2 f=frac(p);
+   f=f*f*(3-2*f);
+   return lerp(lerp(CampHash(cell),CampHash(cell+float2(1,0)),f.x),
+       lerp(CampHash(cell+float2(0,1)),CampHash(cell+1),f.x),f.y);
+ }
+
  float3 skyColor(float3 v,float3 sun,float3 haze,float day,float dusk,float cold){
    float3 top=lerp(float3(.006,.012,.055),lerp(float3(.09,.41,.74),float3(.22,.49,.75),cold),day);
    top=lerp(top,float3(.15,.105,.32),dusk*.83);
@@ -84,6 +97,17 @@ Shader "Vibey/Canopy"
    float sparkle=frac(sin(dot(floor(cell),float2(72.41,19.33)))*438.71);
    float star=1-smoothstep(.035,.16,length(frac(cell)-.5));
    sky+=step(.966,sparkle)*star*(1-day)*smoothstep(.03,.33,v.y)*.87;
+   float2 cloudUV=v.xz/max(.18,v.y+.14)*2.3-float2(1,.34)*_WeatherCloudTravel;
+   float cloudPattern=CloudNoise(cloudUV)*.69+CloudNoise(cloudUV*2.8+9)*.31;
+   float cloudCover=_WoodlandWeather.y;
+   float threshold=lerp(.83,.31,cloudCover);
+   float cloudEdge=smoothstep(threshold-.06,threshold+.07,cloudPattern);
+   float cloudAlpha=cloudEdge*smoothstep(.025,.20,v.y)*saturate(cloudCover*5);
+   float3 cloudColour=lerp(float3(.046,.067,.12),float3(.74,.81,.85),day);
+   cloudColour=lerp(cloudColour,float3(.59,.39,.33),dusk*.56);
+   cloudColour*=lerp(.98,.58,saturate(cloudCover*.57+_WoodlandWeather.x*.43));
+   cloudColour+=saturate(pow(s,8))*dusk*float3(.23,.09,.025);
+   sky=lerp(sky,cloudColour,cloudAlpha*lerp(.68,.98,cloudCover));
    return sky;
  }
 
@@ -148,11 +172,14 @@ Shader "Vibey/Canopy"
    if(season==0) haze=lerp(haze,float3(.91,.86,.68),.54*day);
    if(season==1) haze=lerp(haze,float3(.32,.74,.94),.46*day);
    haze=lerp(haze,float3(.94,.367,.22),dusk*.83);
+   haze=lerp(haze,lerp(float3(.06,.082,.13),float3(.49,.57,.62),day),
+       _WoodlandWeather.y*.26+_WoodlandWeather.x*.24);
    if(id==SKY) return half4(skyColor(v,sun,haze,day,dusk,cold),1);
 
    Light light=GetMainLight(TransformWorldToShadowCoord(i.world));
    float3 ambient=lerp(float3(.092,.149,.29),float3(.46,.56,.65),day);
    ambient=lerp(ambient,float3(.34,.235,.34),.58*dusk);
+   ambient=lerp(ambient,ambient*float3(.85,.91,1),_WoodlandWeather.y);
    float area=CampWeight(i.world);
    float art=_CampStudy.x*area;
    ambient=lerp(ambient,ambient*float3(.86,.86,1.24),art);
@@ -184,6 +211,8 @@ Shader "Vibey/Canopy"
        c=surface(i.c.rgb,id,season,i.world,i.n);
        if(textureWeight>0) c=CampSurface(c,i.world,i.n,id,textureWeight,cold);
    }
+   if(terrain || id==STONE)
+       c*=lerp(1,.73,_WoodlandWeather.x*(1-_WoodlandWeather.w));
    float3 rgb=c*(ambient*(.85+.15*i.n.y)+light.color*saturate(dot(i.n,light.direction))*light.shadowAttenuation);
    if(season!=3) rgb+=float3(.039,.057,.092)*(1-day)*pathWeight;
    if(id==LAKE || id==GLINT){
@@ -207,7 +236,7 @@ Shader "Vibey/Canopy"
    float3 miss=toLamp-v*t;
    rgb+=float3(1,.34,.065)*exp(-dot(miss,miss)*7)*warmth*.49*_ForestTime.w;
    float d=length(ray);
-   float fog=1-exp(-.004*d-.000054*d*d);
+   float fog=1-exp(-(.004+.006*_WoodlandWeather.x)*d-.000054*d*d);
    return half4(lerp(rgb,haze,fog),1);
  }
  ENDHLSL
