@@ -151,10 +151,11 @@ WalkCheck exercises the aim ray, motion, lift limits, release, lantern attachmen
 
 ### Camp setup
 
-The checked-in scene already contains the opening. **Forest → Install Camp Setup** adds it to an earlier Woodland scene that has the camp physics. It does nothing if the setup is already there. Full assembly also creates it. The code is in Editor/CampOpening.cs.
+The checked-in scene already contains the opening. **Forest → Install Camp Setup** adds it to an earlier Woodland scene that has the camp physics. It also upgrades the first version, which had three loose supplies beside the boat. It does nothing if the backpack is already there. Full assembly creates the same setup. The code is in Editor/CampOpening.cs.
 
-- **Scene.** The Camp setup object holds the boat, stone ring, outlines, finished tent and fire, and the two start points. The supplies sit under Camp movable props so the grabber finds them. The finished tent, fire and hanging lantern are saved switched off.
-- **Tuning.** Edit weight on each supply's Rigidbody and **Snap Distance** on its CampSupply. Snapping ignores height. CampSetup has the return height for lost supplies and the message time. CampFire has brightness and flicker.
+- **Scene.** The Camp setup object holds the boat, stone ring, outlines, finished tent and fire, and the two start points. The backpack and supplies sit under Camp movable props so the grabber finds them. Only the backpack and its outline are saved switched on. The supplies, their outlines and the finished camp start switched off.
+- **Tuning.** Edit weight on each supply's Rigidbody and **Snap Distance** on its CampSupply. Snapping ignores height. **Catch Up** on the backpack's CampSupply sets how much harder it is pulled as it falls behind. Its friction is in Generated/Backpack fabric. CampSetup has the unpack spots, pop speed, return height for lost supplies and message time. CampFire has brightness and flicker.
+- **Dragging.** The backpack weighs 18 kg and passes through the player so it can't wedge against them. CampSetup turns sprinting off while it is held, because sprinting outran it in testing. The loose rocks and hanging lantern keep their own grab settings.
 - **Clock.** `ForestTime.held` stops the clock separately from `paused`. Hanging the lantern or pressing F2 ends it. F3, F5 and the time slider work during the hold.
 - **Firelight.** CampFire sends the fire's position and brightness to Canopy.shader as `_ForestFire`, so the scene still has one Light.
 - **Starting ready.** `-skipCamp`, the F1 toggle and `-checkWalk` all start with camp finished and the player at the old camp position. The toggle is stored in PlayerPrefs as `VibeyForest.StartWithCampReady`.

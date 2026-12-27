@@ -100,10 +100,12 @@ Levelling should feel like OSRS, but cozy. *Suggestion:* start with Mining, Bug 
 
 Keep this short and simple.
 
-1. The player starts near a boat on the shore, with camp supplies beside it.
-2. Carry the tent, lantern and firewood up to the clearing using the grab physics.
-3. Drop each one near its outline and it snaps into place. The firewood is a prop here, not a resource.
-4. The clock holds at 16:00 until the lantern is hung, then the first evening begins. This is in the prototype for the owner to judge.
+1. The player starts near a boat on the shore, with one packed backpack beside it.
+2. Drag the backpack up to the clearing using the grab physics. At its outline it unpacks into a tent, lantern and firewood.
+3. Move each one a few steps to its outline and it snaps into place. The firewood is a prop here, not a resource.
+4. The clock holds at 16:00 until the lantern is hung, then the first evening begins.
+
+**Owner feedback, 27 December 2026.** The first prototype plays well and is a great start. The owner chose one bag to drag and unpack at camp instead of three trips up the hill.
 
 **Needed with it:** a debug option to skip camp setup and start with a finished camp, so it doesn't have to be repeated in every build.
 
@@ -111,7 +113,7 @@ Keep this short and simple.
 
 A rough order. Only step 1 is agreed as next. Confirm each later step with the owner before starting it.
 
-1. **Camp setup.** Boat start, carry and snap, and the debug skip. *Prototype built 27 December 2026, awaiting the owner's playtest.*
+1. **Camp setup.** Boat start, carry and snap, and the debug skip. *Prototype played and liked. The one-backpack version is awaiting the owner's playtest.*
 2. **First finds.** *Suggestion:* a few bugs, in the open and under stones, with one collection log page and saving.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.

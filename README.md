@@ -8,12 +8,16 @@ You start on the lake shore beside a rowing boat. The scene is already assembled
 
 ## Set up camp
 
-Carry the rolled tent, lantern and firewood from the boat up to the clearing. Hold **left click** to carry one. The clearing is south-southwest of the boat and uphill, straight across the open ground or round by the trail. Each item has a glowing outline there. Bring the item close and it snaps into place, in any order. Time holds at 16:00 until the lantern is hung. Anything that ends up in the lake returns to the boat.
+1. Hold **left click** on the backpack beside the boat and drag it up to the clearing. The clearing is south-southwest of the boat and uphill, straight across the open ground or round by the trail. You can't sprint while dragging it.
+2. Bring it to the glowing outline. It unpacks into a tent, lantern and firewood.
+3. Bring each item close to its own outline and it snaps into place, in any order.
+
+Time holds at 16:00 until the lantern is hung. If the backpack ends up in the lake it returns to the boat. Lost items return to where they were unpacked.
 
 To skip this while testing, press **F1** in Play mode or the Windows player:
 
 - **Skip camp setup** finishes camp and moves you there.
-- **Restart camp setup** takes you back to the boat at 16:00.
+- **Restart camp setup** takes you back to the boat and the packed backpack at 16:00.
 - **Start with camp ready** is remembered between runs. Turn it off to play the opening again.
 
 Launching the Windows player with `-skipCamp` also starts with camp ready.

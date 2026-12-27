@@ -1,12 +1,12 @@
 # Vibey Forest · Current handoff
 
-27 December 2026 · Camp setup prototype built, awaiting the owner's playtest.
+27 December 2026 · Camp setup now uses one backpack, awaiting the owner's playtest.
 
 ## Start here
 
 - **Focus.** The owner has opened gameplay. The [idea sheet and roadmap](IDEAS.md) holds the direction. It is loose on purpose, and its suggestions are not approved work.
-- **Next action.** Get the owner's playtest feedback on [camp setup](#latest-change--camp-setup-prototype) and tune it. Confirm roadmap step 2 with the owner before starting it. Nothing is half finished.
-- **Branch.** Work on `World-dev`. The last game change is the camp setup prototype, which has not been played. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
+- **Next action.** Get the owner's playtest feedback on [the backpack](#latest-change--one-backpack-for-camp-setup) and tune it. Confirm roadmap step 2 with the owner before starting it. Nothing is half finished.
+- **Branch.** Work on `World-dev`. The last game change is the backpack in camp setup, which has not been played. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
 
@@ -26,7 +26,7 @@ These come from earlier reviews. None is approved work, so ask before starting o
 
 ## Last verification
 
-- **Not built or run:** camp setup and the frame limit. The build and `-checkWalk` results below are from before both.
+- **Not built or run:** camp setup and the frame limit. The build and `-checkWalk` results below are from before both. That includes the backpack.
 - On 27 December 2026 the Windows build with the framerate readout succeeded and its automated check passed with `WALK ERRORS 0` and exit code 0. The build of `ec4688b` before it passed too. The check covers both routes, sprint, jump, grabbing, weather, footsteps and the readout. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
 - Both were built from a separate project copy while the owner's Editor stayed open, using the [pipeline steps](PIPELINE.md#building-while-the-editor-is-open) as written. The first build took about three and a half minutes, including creating `Library`. The second took 25 seconds.
 - **Frame time.** Standing at camp at 1920 x 1080 windowed with VSync off, two five-second samples gave 987 and 999 FPS, about 1.0 ms average, with slowest frames of 4.5 and 13.6 ms. CPU was about 0.5 ms and GPU 0.7 ms. The PC has an RTX 4070 Ti and an i7-13700K, and the Unity Editor was open. The run ended normally after about 18 seconds instead of the planned 30, probably because the window was closed.
@@ -34,7 +34,25 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Camp setup prototype
+## Latest change · One backpack for camp setup
+
+- **Owner feedback.** The first camp setup plays well and is a great start. Instead of dragging each part up the hill, the owner wants one bag to drag to camp and unpack there.
+- **What it does.** One 18 kg backpack starts beside the boat. At its outline in the clearing it unpacks into the tent, lantern and firewood, and their outlines appear. The flattened bag stays as scenery with no collider. The clock hold, "Camp is ready", F1 buttons, `-skipCamp` and `-checkWalk` start work as before.
+- **Dragging.** The bag slides along the ground and pulls harder when it falls behind. It passes through the player, and sprinting is off while holding it. Rocks and the hanging lantern keep their grab settings.
+- **Positions (X, Z).** Backpack start (23.0, 54.6), backpack outline (0.8, 0.4). The five unpack spots are around the outline, and spots near the player are skipped.
+- **Checked.** The scripts compile without errors in the open Editor. The saved scene was tested in a separate project copy with an Editor script that calls the real grab, movement and setup code. Eight simulated drags at walking speed reached camp with no drops or stalls: both trail directions and the open ground, looking level, ahead and down. The bag stayed put when released on slopes up to 15 degrees. Skip and restart worked packed, unpacked and partly placed. Unpacked items came to rest apart, and never overlapped the player from 96 positions around the bag.
+- **Not run.** No Play session, build or `-checkWalk`. Mouse feel, uneven frame rates, messages and the F1 buttons in play are untested.
+- **Playtest request.**
+  1. Drag the bag up the open ground, then restart from F1 and try the trail. Is it weighty without being a chore?
+  2. Does losing sprint while dragging feel right?
+  3. Is the bag's outline easy to find, and does unpacking feel good?
+  4. Place all three items. Are they easy to pick up and clear of each other?
+  5. Press Restart and Skip partway through.
+
+## Earlier change · Camp setup prototype
+
+The owner has played this version. Its three loose supplies are replaced by the backpack above.
+
 
 - **What it does.** The player starts on the shore beside a rowing boat. A tent (8 kg), lantern (2.4 kg) and firewood (5 kg) snap into outlines in the clearing, in any order. A short line of text says to carry them up, and "Camp is ready" appears at the end. Time holds at 16:00 until the lantern is hung.
 - **Debug.** F1 has **Skip camp setup**, **Restart camp setup** and **Start with camp ready**, which is remembered. `-skipCamp` works in a build. Details are in the [README](../README.md#set-up-camp) and [pipeline](PIPELINE.md#camp-setup).
