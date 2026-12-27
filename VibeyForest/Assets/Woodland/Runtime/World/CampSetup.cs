@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// The opening: drag the backpack from the boat to camp, unpack it, then place what was inside.
+// The opening: drag the backpack from the boat to camp, unpack it, then set up what was inside.
+// CampWork handles holding the mouse, and CampObjectives shows what to do next.
 public sealed class CampSetup : MonoBehaviour
 {
     const string StartReadyKey = "VibeyForest.StartWithCampReady";
@@ -8,6 +9,9 @@ public sealed class CampSetup : MonoBehaviour
     public ForestTime clock;
     public ForestWalker walker;
     public CampGrabber grabber;
+    public CampWork work;
+    public CampObjectives objectives;
+    public CampCompass compass;
     public CampSupply backpack;
     public CampSupply[] supplies;
     [Tooltip("Places around the backpack where unpacked items can land. Spare ones avoid the player.")]
@@ -75,9 +79,22 @@ public sealed class CampSetup : MonoBehaviour
         }
     }
 
+    // The backpack and everything inside it.
+    public System.Collections.Generic.IEnumerable<CampSupply> Everything()
+    {
+        yield return backpack;
+        foreach (CampSupply supply in supplies)
+        {
+            yield return supply;
+        }
+    }
+
     public void Restart()
     {
         grabber.Release();
+        work.Cancel();
+        compass.Hide();
+        messageEnds = 0;
         foreach (CampSupply supply in supplies)
         {
             supply.PutAway();
@@ -91,7 +108,7 @@ public sealed class CampSetup : MonoBehaviour
         walker.StartAt(shoreStart);
         clock.SetHour(clock.startHour);
         clock.held = true;
-        ShowMessage("Drag your backpack up to the clearing");
+        objectives.Begin();
     }
 
     // Used by the debug button and by every way of starting with camp ready.
@@ -104,6 +121,9 @@ public sealed class CampSetup : MonoBehaviour
     void FinishCamp()
     {
         grabber.Release();
+        work.Cancel();
+        objectives.Clear();
+        compass.Hide();
         backpack.Place();
         foreach (CampSupply supply in supplies)
         {
@@ -122,23 +142,34 @@ public sealed class CampSetup : MonoBehaviour
         walker.canSprint = !IsHeld(backpack);
         if (!backpack.placed)
         {
-            ReturnIfLost(backpack);
-            if (backpack.IsNearGhost())
+            if (!backpack.settled)
             {
-                Unpack();
+                ReturnIfLost(backpack);
+                if (backpack.IsNearGhost())
+                {
+                    SettleBackpack();
+                }
             }
             return;
         }
         foreach (CampSupply supply in supplies)
         {
-            if (supply.placed)
+            if (supply.placed || supply.settled)
             {
                 continue;
             }
             ReturnIfLost(supply);
             if (supply.IsNearGhost())
             {
-                PlaceSupply(supply);
+                ReleaseIfHeld(supply);
+                if (supply.workSeconds > 0)
+                {
+                    supply.Settle(supply.ghost.transform.position + Vector3.up * supply.restHeight);
+                }
+                else
+                {
+                    PlaceSupply(supply);
+                }
             }
         }
     }
@@ -152,9 +183,29 @@ public sealed class CampSetup : MonoBehaviour
         }
     }
 
-    void Unpack()
+    void SettleBackpack()
     {
         ReleaseIfHeld(backpack);
+        backpack.Settle(backpack.ghost.transform.position);
+        backpack.ghost.SetActive(false);
+        objectives.Complete(CampTask.FindCamp);
+    }
+
+    // CampWork calls this once the player has held left click for long enough.
+    public void FinishWork(CampSupply supply)
+    {
+        if (supply == backpack)
+        {
+            Unpack();
+        }
+        else
+        {
+            PlaceSupply(supply);
+        }
+    }
+
+    void Unpack()
+    {
         backpack.Place();
         int next = 0;
         for (int i = 0; i < supplies.Length; i++)
@@ -170,7 +221,7 @@ public sealed class CampSetup : MonoBehaviour
             supplies[i].GetComponent<Rigidbody>().linearVelocity = Vector3.up * popSpeed;
             next++;
         }
-        ShowMessage("Place each item on its outline");
+        objectives.Complete(backpack.task);
     }
 
     // True when neither the player nor a loose rock is on this spot.
@@ -185,8 +236,8 @@ public sealed class CampSetup : MonoBehaviour
 
     void PlaceSupply(CampSupply supply)
     {
-        ReleaseIfHeld(supply);
         supply.Place();
+        objectives.Complete(supply.task);
         if (supply.finished == tent.transform.parent.gameObject)
         {
             KeepPlayerOutOfTent();

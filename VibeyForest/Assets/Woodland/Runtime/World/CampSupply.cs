@@ -10,12 +10,30 @@ public sealed class CampSupply : MonoBehaviour
     public float restHeight = .2f;
     [Tooltip("Extra pull when it trails behind the player. 0 for light items, about 1 for the backpack.")]
     [Range(0,2)] public float catchUp;
+
+    [Header("Work at the outline")]
+    [Tooltip("The objective this finishes.")]
+    public CampTask task;
+    [Tooltip("Seconds to hold left click. 0 finishes as soon as it reaches the outline.")]
+    [Min(0)] public float workSeconds;
+    public string prompt;
+    [Tooltip("Raise the finished object from the ground while working.")]
+    public bool risesUp;
+
+    [Header("Scene links")]
     // Where it starts, and where it returns if it gets lost.
     public Transform home;
     // The see-through outline at camp, and the real object that replaces it.
     public GameObject ghost;
     public GameObject finished;
+    // Solid part of the finished object. Switched off until the work is done.
+    public Collider finishedCollider;
+
+    // Loose at first, then settled at the outline, then placed once the work is done.
+    [HideInInspector] public bool settled;
     [HideInInspector] public bool placed;
+    [HideInInspector] public float progress;
+    Quaternion settledRotation;
 
     // Ignore height, so it doesn't matter how high the item is being carried.
     public bool IsNearGhost()
@@ -25,8 +43,50 @@ public sealed class CampSupply : MonoBehaviour
         return gap.magnitude < snapDistance;
     }
 
+    // Rest at the outline and wait for the player to do the work.
+    public void Settle(Vector3 position)
+    {
+        var body = GetComponent<Rigidbody>();
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        body.isKinematic = true;
+        settledRotation = ghost.transform.rotation;
+        body.position = position;
+        body.rotation = settledRotation;
+        transform.SetPositionAndRotation(position, settledRotation);
+        settled = true;
+        progress = 0;
+    }
+
+    public void AddProgress(float seconds)
+    {
+        progress = Mathf.Clamp01(progress + seconds / workSeconds);
+        // A little rummaging, in steps to match the scenery motion.
+        float beat = Mathf.Floor(Time.time * 10);
+        float lean = Mathf.Sin(beat * 2.3f) * 3;
+        transform.rotation = settledRotation * Quaternion.Euler(lean * .4f, 0, lean);
+        if (risesUp)
+        {
+            // The rising tent shows the spot now, so the outline would only be clutter.
+            ghost.SetActive(false);
+            finishedCollider.enabled = false;
+            finished.transform.SetPositionAndRotation(ghost.transform.position, ghost.transform.rotation);
+            finished.transform.localScale = new Vector3(1, Mathf.Lerp(.25f, 1, progress), 1);
+            finished.SetActive(true);
+        }
+    }
+
+    public void StopShaking()
+    {
+        if (settled)
+        {
+            transform.rotation = settledRotation;
+        }
+    }
+
     public void Place()
     {
+        ClearWork();
         placed = true;
         // The lantern may have been swinging when camp was restarted, so straighten it first.
         finished.transform.SetPositionAndRotation(ghost.transform.position, ghost.transform.rotation);
@@ -38,6 +98,7 @@ public sealed class CampSupply : MonoBehaviour
     // Show it in the world, ready to be moved.
     public void PutOut()
     {
+        ClearWork();
         placed = false;
         finished.SetActive(false);
         ghost.SetActive(true);
@@ -48,10 +109,23 @@ public sealed class CampSupply : MonoBehaviour
     // Hide it completely while it is still packed in the bag.
     public void PutAway()
     {
+        ClearWork();
         placed = false;
         finished.SetActive(false);
         ghost.SetActive(false);
         gameObject.SetActive(false);
+    }
+
+    void ClearWork()
+    {
+        settled = false;
+        progress = 0;
+        GetComponent<Rigidbody>().isKinematic = false;
+        finished.transform.localScale = Vector3.one;
+        if (finishedCollider)
+        {
+            finishedCollider.enabled = true;
+        }
     }
 
     public void GoHome()

@@ -3617,10 +3617,17 @@ MonoBehaviour:
   snapDistance: 2.2
   restHeight: 0.2
   catchUp: 0
+  task: 2
+  workSeconds: 3
+  prompt: Hold to pitch the tent
+  risesUp: 1
   home: {fileID: 2116872019}
   ghost: {fileID: 994146364}
   finished: {fileID: 612058594}
+  finishedCollider: {fileID: 726874985}
+  settled: 0
   placed: 0
+  progress: 0
 --- !u!1 &135239519
 GameObject:
   m_ObjectHideFlags: 0
@@ -20137,6 +20144,8 @@ GameObject:
   m_Component:
   - component: {fileID: 749332635}
   - component: {fileID: 749332634}
+  - component: {fileID: 749332637}
+  - component: {fileID: 749332636}
   m_Layer: 0
   m_Name: Camp setup
   m_TagString: Untagged
@@ -20159,6 +20168,9 @@ MonoBehaviour:
   clock: {fileID: 395237864}
   walker: {fileID: 912445533}
   grabber: {fileID: 912445537}
+  work: {fileID: 912445538}
+  objectives: {fileID: 749332637}
+  compass: {fileID: 749332636}
   backpack: {fileID: 1016321183}
   supplies:
   - {fileID: 133724686}
@@ -20209,6 +20221,77 @@ Transform:
   - {fileID: 1243081598}
   m_Father: {fileID: 395237865}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &749332636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 749332633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 024ff192cd21fc941be492152dc88f56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CampCompass
+  objectives: {fileID: 749332637}
+  walker: {fileID: 912445533}
+  clock: {fileID: 395237864}
+  camp: {fileID: 1422247753}
+  viewAngle: 70
+--- !u!114 &749332637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 749332633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51786ff76311ee04e8295352e33854e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CampObjectives
+  preview: {fileID: 395237863}
+  holdSeconds: 1.6
+  pageHeadings:
+  - OBJECTIVE
+  - OBJECTIVE
+  - SET UP CAMP
+  objectives:
+  - task: 0
+    page: 0
+    title: Find a spot for camp
+    detail: Drag your backpack. It's far too heavy to put on.
+    showCompass: 1
+    done: 0
+    doneAt: 0
+  - task: 1
+    page: 1
+    title: Unpack your backpack
+    detail: Hold left click. Everything's wedged in tight.
+    showCompass: 0
+    done: 0
+    doneAt: 0
+  - task: 2
+    page: 2
+    title: Pitch the tent
+    detail: Mind the bent pole.
+    showCompass: 0
+    done: 0
+    doneAt: 0
+  - task: 3
+    page: 2
+    title: Build a fire
+    detail: The wood's only slightly damp.
+    showCompass: 0
+    done: 0
+    doneAt: 0
+  - task: 4
+    page: 2
+    title: Hang the lantern
+    detail: It'll be dark soon.
+    showCompass: 0
+    done: 0
+    doneAt: 0
 --- !u!1 &750118549
 GameObject:
   m_ObjectHideFlags: 0
@@ -24080,6 +24163,7 @@ GameObject:
   - component: {fileID: 912445533}
   - component: {fileID: 912445535}
   - component: {fileID: 912445537}
+  - component: {fileID: 912445538}
   m_Layer: 0
   m_Name: Walker
   m_TagString: Untagged
@@ -24267,6 +24351,23 @@ MonoBehaviour:
   props: {fileID: 781295396}
   reach: 3.1
   pullForce: 195
+--- !u!114 &912445538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 912445532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce33ee64d345214479fe130aa7e562e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CampWork
+  walker: {fileID: 912445533}
+  grabber: {fileID: 912445537}
+  setup: {fileID: 749332634}
+  reach: 4
+  aimRadius: 1.1
 --- !u!1 &914214759
 GameObject:
   m_ObjectHideFlags: 0
@@ -25551,10 +25652,17 @@ MonoBehaviour:
   snapDistance: 1.1
   restHeight: 0.295
   catchUp: 0
+  task: 4
+  workSeconds: 0
+  prompt: 
+  risesUp: 0
   home: {fileID: 65036657}
   ghost: {fileID: 1495267244}
   finished: {fileID: 513899281}
+  finishedCollider: {fileID: 0}
+  settled: 0
   placed: 0
+  progress: 0
 --- !u!1 &960030961
 GameObject:
   m_ObjectHideFlags: 0
@@ -27345,10 +27453,17 @@ MonoBehaviour:
   snapDistance: 1.2
   restHeight: 0.18
   catchUp: 1
+  task: 1
+  workSeconds: 2
+  prompt: Hold to unpack
+  risesUp: 0
   home: {fileID: 1714194327}
   ghost: {fileID: 1422247752}
   finished: {fileID: 1243081597}
+  finishedCollider: {fileID: 0}
+  settled: 0
   placed: 0
+  progress: 0
 --- !u!1 &1019282312
 GameObject:
   m_ObjectHideFlags: 0
@@ -32159,10 +32274,17 @@ MonoBehaviour:
   snapDistance: 1.3
   restHeight: 0.145
   catchUp: 0
+  task: 3
+  workSeconds: 2.5
+  prompt: Hold to build the fire
+  risesUp: 0
   home: {fileID: 24266496}
   ghost: {fileID: 691972172}
   finished: {fileID: 1084838418}
+  finishedCollider: {fileID: 0}
+  settled: 0
   placed: 0
+  progress: 0
 --- !u!54 &1191969098
 Rigidbody:
   m_ObjectHideFlags: 0

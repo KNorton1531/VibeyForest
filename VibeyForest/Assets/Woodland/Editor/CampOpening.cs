@@ -43,6 +43,11 @@ static partial class Woodland
             // The first version had three loose supplies beside the boat.
             AddBackpack(existing.GetComponent<CampSetup>());
         }
+        else if (!existing.GetComponent<CampSetup>().objectives)
+        {
+            // The second version unpacked and built everything instantly.
+            AddCampWork(existing.GetComponent<CampSetup>());
+        }
         else
         {
             Debug.Log("Camp setup is already installed.");
@@ -176,6 +181,54 @@ static partial class Woodland
         {
             root = owner;
         }
+        AddCampWork(setup);
+    }
+
+    // Objectives, the compass and holding left click to do each job.
+    static void AddCampWork(CampSetup setup)
+    {
+        var objectives = setup.gameObject.AddComponent<CampObjectives>();
+        objectives.preview = setup.clock.GetComponent<ForestPreview>();
+        setup.objectives = objectives;
+
+        var compass = setup.gameObject.AddComponent<CampCompass>();
+        compass.objectives = objectives;
+        compass.walker = setup.walker;
+        compass.clock = setup.clock;
+        compass.camp = setup.backpack.ghost.transform;
+        setup.compass = compass;
+
+        var work = setup.walker.gameObject.AddComponent<CampWork>();
+        work.walker = setup.walker;
+        work.grabber = setup.grabber;
+        work.setup = setup;
+        setup.work = work;
+
+        SetWork(setup.backpack, CampTask.Unpack, 2, "Hold to unpack");
+        foreach (CampSupply supply in setup.supplies)
+        {
+            if (supply.label == "Tent")
+            {
+                SetWork(supply, CampTask.PitchTent, 3, "Hold to pitch the tent");
+                supply.risesUp = true;
+                supply.finishedCollider = setup.tent;
+            }
+            else if (supply.label == "Firewood")
+            {
+                SetWork(supply, CampTask.BuildFire, 2.5f, "Hold to build the fire");
+            }
+            else
+            {
+                SetWork(supply, CampTask.HangLantern, 0, "");
+            }
+        }
+    }
+
+    static void SetWork(CampSupply supply, CampTask task, float seconds, string prompt)
+    {
+        supply.task = task;
+        supply.workSeconds = seconds;
+        supply.prompt = prompt;
     }
 
     static Transform UnpackSpot(float x, float z, float yaw)

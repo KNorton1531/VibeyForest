@@ -170,6 +170,14 @@ public sealed class FrameRateReadout : MonoBehaviour
         return $"{group.gpuMilliseconds / group.gpuSamples:F2} ms";
     }
 
+    const float Height = 88;
+    const float Margin = 12;
+
+    static float Scale => Mathf.Clamp(Screen.height / 800f, 1, 1.65f);
+
+    // Lower edge in pixels, so other panels can sit underneath.
+    public static float Bottom => (Margin + Height) * Scale;
+
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint)
@@ -184,17 +192,15 @@ public sealed class FrameRateReadout : MonoBehaviour
             label.normal.textColor = new Color(.88f, .94f, .91f);
         }
         const float width = 230;
-        const float height = 88;
-        const float margin = 12;
-        float scale = Mathf.Clamp(Screen.height / 800f, 1, 1.65f);
+        float scale = Scale;
         Matrix4x4 oldMatrix = GUI.matrix;
         Color oldColor = GUI.color;
         GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
-        Rect box = new(Screen.width / scale - width - margin, margin, width, height);
+        Rect box = new(Screen.width / scale - width - Margin, Margin, width, Height);
         GUI.color = new Color(.052f, .125f, .14f, .85f);
         GUI.DrawTexture(box, Texture2D.whiteTexture);
         GUI.color = Color.white;
-        GUI.Label(new Rect(box.x + margin, box.y, width - margin * 2, height), content, label);
+        GUI.Label(new Rect(box.x + Margin, box.y, width - Margin * 2, Height), content, label);
         GUI.color = oldColor;
         GUI.matrix = oldMatrix;
     }

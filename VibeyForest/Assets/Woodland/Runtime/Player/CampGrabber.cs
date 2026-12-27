@@ -67,8 +67,14 @@ public sealed class CampGrabber : MonoBehaviour
     {
         var eyes=walker.eyes.transform;
         hit=default;
-        return props && Physics.Raycast(eyes.position,eyes.forward,out hit,reach,Physics.DefaultRaycastLayers,
+        bool found=props && Physics.Raycast(eyes.position,eyes.forward,out hit,reach,Physics.DefaultRaycastLayers,
             QueryTriggerInteraction.Ignore) && hit.rigidbody && hit.rigidbody.transform.IsChildOf(props);
+        if (found && hit.rigidbody.TryGetComponent<CampSupply>(out var supply) && supply.settled)
+        {
+            // It has reached its outline. CampWork takes over from here.
+            return false;
+        }
+        return found;
     }
 
     internal bool TryGrab()
