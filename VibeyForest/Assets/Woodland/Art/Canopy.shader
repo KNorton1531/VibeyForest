@@ -1,0 +1,191 @@
+Shader "Vibey/Canopy"
+{
+ SubShader {
+ Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+ HLSLINCLUDE
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+ #include "CampStudy.hlsl"
+ float4 _ForestTime; // daylight, twilight, season, clock active
+ float3 _ForestSun, _ForestLamp;
+ // IDs baked by Woodland.Surface. Collapse the same faces in all three passes.
+ #define SKY 0
+ #define GROUND 1
+ #define PATH 2
+ #define PINE 3
+ #define LEAVES 4
+ #define BUDS 5
+ #define GRASS 6
+ #define STONE 7
+ #define LAKE 8
+ #define GLINT 9
+ #define FLAME 10
+ #define SHORE 11
+ #define MOSS 12
+ struct V {float4 pos:SV_POSITION; float3 world:TEXCOORD0; float3 n:TEXCOORD1; float4 c:COLOR;};
+ int SeasonIndex() { return _ForestTime.w>0 ? (int)_ForestTime.z : 2; }
+ V vert(float4 p:POSITION,float3 n:NORMAL,float4 c:COLOR){
+   V o;
+   int id=(int)round(c.a*255);
+   int season=SeasonIndex();
+   bool hidden = (season==3 && (id==LEAVES || id==BUDS || id==GRASS)) || (season==0 && id==BUDS);
+   if(hidden) p.xyz=0;
+   o.world=TransformObjectToWorld(p.xyz);
+   if(!hidden && _CampStudy.z>0 && (id==GRASS || id==LEAVES || id==BUDS))
+   {
+       float gust=sin(CampBeat()*1.8+dot(o.world.xz,float2(.58,.42)));
+       float amplitude=id==GRASS?.057:.031;
+       o.world.xz+=float2(1,.34)*gust*amplitude*CampWeight(o.world)*_CampStudy.z;
+   }
+   o.pos=TransformWorldToHClip(o.world);
+   o.n=TransformObjectToWorldNormal(n);
+   o.c=c;
+   return o;
+ }
+ ENDHLSL
+ Pass {
+ Cull Off
+ HLSLPROGRAM
+ #pragma vertex pictureVert
+ #pragma fragment frag
+ V pictureVert(float4 p:POSITION,float3 n:NORMAL,float4 c:COLOR)
+ {
+     V o=vert(p,n,c);
+     int id=(int)round(c.a*255);
+     if(_CampStudy.y>0 && o.pos.w>.5 && (id==PINE || id==LEAVES || id==BUDS || id==GRASS))
+     {
+         // Quantize a fraction of one low-resolution pixel in the visible colour pass.
+         float2 grid=float2(_ScaledScreenParams.x/_ScaledScreenParams.y,1)*_CampStudy.w*2;
+         float2 pixel=o.pos.xy/o.pos.w*grid;
+         o.pos.xy+=(round(pixel)-pixel)/grid*o.pos.w*(_CampStudy.y*CampWeight(o.world));
+     }
+     return o;
+ }
+ #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+
+ float3 skyColor(float3 v,float3 sun,float3 haze,float day,float dusk,float cold){
+   float3 top=lerp(float3(.006,.012,.055),lerp(float3(.09,.41,.74),float3(.22,.49,.75),cold),day);
+   top=lerp(top,float3(.15,.105,.32),dusk*.83);
+   float3 sky=lerp(haze,top,smoothstep(-.08,.66,v.y));
+   float s=saturate(dot(v,sun)), m=saturate(dot(v,-sun));
+   sky+=float3(1,.49,.17)*pow(s,13)*dusk*.57;
+   sky+=float3(1,.82,.51)*(pow(s,230)*.58+smoothstep(.9984,.9987,s)*2);
+   sky+=float3(.47,.68,1)*(pow(m,130)*.22+smoothstep(.999,.9992,m))*(1-day);
+   float2 cell=v.xz/(v.y+1.1)*155;
+   float sparkle=frac(sin(dot(floor(cell),float2(72.41,19.33)))*438.71);
+   float star=1-smoothstep(.035,.16,length(frac(cell)-.5));
+   sky+=step(.966,sparkle)*star*(1-day)*smoothstep(.03,.33,v.y)*.87;
+   return sky;
+ }
+
+ float3 surface(float3 c,int id,int season,float3 p,float3 n){
+   float3 snow=float3(.79,.89,.97);
+   if (id==PATH) {
+       if(season==3) return float3(.30,.40,.49)*c.r*2;
+       if(season==0) return c*float3(.83,.82,.9);
+       return c;
+   }
+   if (id==GROUND || id==MOSS || id==GRASS || id==SHORE) {
+       if(season==3) return snow*(.86+.34*c.g);
+       if(id==SHORE) return c;
+       if(season==0) return lerp(c*float3(1.15,1.4,.98),float3(.31,.205,.098),
+            smoothstep(.4,1.3,sin(.72*p.x)+cos(1.2*p.z))*.74);
+       if(season==1) return c*float3(.56,.95,1.25);
+       float patch=saturate(.46+.32*sin(p.x*.63+p.z*.37)+.27*cos(p.z*.93));
+       return lerp(c*float3(1.4,.78,.56),float3(.73,.235,.031)*(.4+c.g),patch);
+   }
+   if(id==LEAVES || id==BUDS){
+       if(season==0) return c*float3(1.5,1.45,.62);
+       if(season==1) return c*float3(.32,.80,1.05);
+       return lerp(float3(.82,.147,.014),float3(1,.59,.034),saturate(c.g*1.95-.51));
+   }
+   if(id==PINE){
+       if(season==3) return n.y>.26 ? snow*(.71+c.g) : c*float3(.7,.85,1.2);
+       if(season==0) return c*float3(1.16,1.15,.83);
+       return c;
+   }
+   if(id==STONE && season==3 && n.y>.45) return snow;
+   return c;
+ }
+
+ half4 frag(V i):SV_Target {
+   float3 ray=i.world-_WorldSpaceCameraPos;
+   float3 v=normalize(ray);
+   int id=(int)round(i.c.a*255);
+   int season=SeasonIndex();
+   float cold=season==3?1:0;
+   float day=_ForestTime.w>0?_ForestTime.x:1;
+   float dusk=_ForestTime.y;
+   float3 sun=_ForestTime.w>0?_ForestSun:float3(-.5,.8,.32);
+   float3 haze=lerp(float3(.046,.082,.165),float3(.68,.825,.83),day);
+   if(season==0) haze=lerp(haze,float3(.91,.86,.68),.54*day);
+   if(season==1) haze=lerp(haze,float3(.32,.74,.94),.46*day);
+   haze=lerp(haze,float3(.94,.367,.22),dusk*.83);
+   if(id==SKY) return half4(skyColor(v,sun,haze,day,dusk,cold),1);
+
+   Light light=GetMainLight(TransformWorldToShadowCoord(i.world));
+   float3 ambient=lerp(float3(.092,.149,.29),float3(.46,.56,.65),day);
+   ambient=lerp(ambient,float3(.34,.235,.34),.58*dusk);
+   float area=CampWeight(i.world);
+   float art=_CampStudy.x*area;
+   ambient=lerp(ambient,ambient*float3(.86,.86,1.24),art);
+   float3 c=surface(i.c.rgb,id,season,i.world,i.n);
+   if(art>0) c=CampSurface(c,i.world,i.n,id,art,cold);
+   float3 rgb=c*(ambient*(.85+.15*i.n.y)+light.color*saturate(dot(i.n,light.direction))*light.shadowAttenuation);
+   if(id==PATH && season!=3) rgb+=float3(.039,.057,.092)*(1-day);
+   if(id==LAKE || id==GLINT){
+       float3 lake=season==0?float3(.234,.61,.61):season==1?float3(.057,.37,.54):
+                   season==2?float3(.116,.405,.45):float3(.25,.406,.56);
+       float gleam=pow(saturate(dot(reflect(v,float3(0,1,0)),sun)),40);
+       rgb=lerp(float3(.022,.083,.15),lake,day);
+       rgb=lerp(rgb,haze,.28*saturate(1+v.y*3)+.31*dusk);
+       rgb+=float3(1,.59,.27)*gleam*(.24+dusk*.55);
+       if(id==GLINT) rgb*=i.c.r>.3?1.65:.76;
+   }
+   float3 lampDelta=i.world-_ForestLamp;
+   float flicker=1+_CampStudy.z*(.048*sin(CampBeat()*7)+.024*sin(CampBeat()*13));
+   float warmth=(1-day*.9)*flicker;
+   float r2=dot(lampDelta,lampDelta);
+   rgb+=c*float3(1,.355,.07)*warmth*max(0,5/(.55+r2)-.13)*_ForestTime.w;
+   if(id==FLAME) rgb=float3(1.6,.76,.19)*flicker;
+   // Warm light scattered around the lantern, only when the view reaches it.
+   float3 toLamp=_ForestLamp-_WorldSpaceCameraPos;
+   float t=clamp(dot(v,toLamp),0,length(ray));
+   float3 miss=toLamp-v*t;
+   rgb+=float3(1,.34,.065)*exp(-dot(miss,miss)*7)*warmth*.49*_ForestTime.w;
+   float d=length(ray);
+   float fog=1-exp(-.004*d-.000054*d*d);
+   return half4(lerp(rgb,haze,fog),1);
+ }
+ ENDHLSL
+ }
+ Pass {
+   Tags { "LightMode"="ShadowCaster" }
+   ColorMask 0
+   HLSLPROGRAM
+   #pragma vertex shadowVert
+   #pragma fragment empty
+   float3 _LightDirection;
+   float4 shadowVert(float4 p:POSITION,float3 n:NORMAL,float4 c:COLOR):SV_POSITION {
+       V o=vert(p,n,c);
+       return ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(o.world,o.n,_LightDirection)));
+   }
+   half4 empty():SV_Target { return 0; }
+   ENDHLSL
+ }
+ Pass {
+   Tags { "LightMode"="DepthOnly" }
+   Cull Off
+   ColorMask R
+   HLSLPROGRAM
+   #pragma vertex vert
+   #pragma fragment depth
+   float depth(V i):SV_Target { return i.pos.z; }
+   ENDHLSL
+ }
+ }
+}
+
+
+
+

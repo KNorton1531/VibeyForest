@@ -1,0 +1,24 @@
+# Vibey Forest
+
+Open **VibeyForest/** in Unity 6000.7.1f1. Open [Woodland.unity](VibeyForest/Assets/Woodland/Scenes/Woodland.unity) and press Play. Click the Game view, walk with WASD and look with the mouse. Escape frees the cursor. Click to resume.
+
+Start at the tent, follow the pines down to the lake and head back through the birches. The scene is already assembled.
+
+## Handheld picture
+
+Press **F6** to compare the original view and **F7** to cycle 360p, 270p and 192p. Open F1 to adjust colour strength independently. The default is 270p with 78% colour treatment.
+
+## Compare lighting and seasons
+
+Press **F1** in Play mode or the Windows player. Pick a time preset or drag the slider to hold that light, then switch seasons. F1 or Escape closes the panel and returns mouse look. F2 pauses or resumes time independently of walking. F3 adds an hour, F4 changes season, F5 jumps to noon.
+
+Start in autumn at 16:00. A full day takes 12 real minutes at 1×. Midnight keeps the season. **Sleep to 07:00** simulates the next morning and changes the season instantly. No bed interaction is required.
+
+The outer folder is the Git repository. Keep Assets, Packages and ProjectSettings in the nested Unity project. Local builds and captures go under Artifacts/ by milestone.
+
+- [Design direction](Woodland-Prototype.md)
+- [Development instructions](AGENTS.md)
+- [Generation and testing](Docs/PIPELINE.md)
+- [Current handoff and build](Docs/STATUS.md)
+
+

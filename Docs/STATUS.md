@@ -1,0 +1,79 @@
+# Vibey Forest · Campsite visual study
+
+27 December 2026 · Review the new look around the tent and first trail bend.
+
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) in Unity 6000.7.1f1. [Windows build](../Artifacts/02/CampStudy/20261227-161948/Vibey%20Forest.exe). The prior build remains available below.
+- WASD and mouse to explore. F1 opens the preview menu. Use Camp art to compare pixel motifs and local cool lighting. Scenery motion controls the 10 Hz grass, birch foliage and lantern. Shimmer defaults to 56% and adjusts centre sampling and small foliage vertex steps. F2 freezes time for comparisons, F6 bypasses the handheld pass and F7 cycles picture size.
+- CampStudy.hlsl paints original marks on the existing terrain, tent, trees and rocks. The pass uses the current scenery meshes. New foliage cards and asset remodels were deferred to keep the study small. Day/night and seasonal settings still work.
+- [Previous treatment](../Artifacts/02/CampStudy/20261227-161948/BeforeCampStudy.png) · [Study](../Artifacts/02/CampStudy/20261227-161948/Camp.png) · [Midnight](../Artifacts/02/CampStudy/20261227-161948/Hour0.png). The foreground dirt and canvas show more texture, and the lantern remains clear against cool shadows.
+- The isolated Windows build compiled and [both route checks](../Artifacts/02/CampStudy/20261227-161948/walk.log) passed with zero failures. Pixel grid, clock, seasons and collision regression checks passed. Fixed-camera frames at separate animation times differ. The main Editor Play session was left alone. The standalone capture bypasses manual input and does not verify comfort or the new menu controls by hand.
+- For review, pause the clock at dusk, turn slowly under the pines and try shimmer at 0%, 56% and 100%. Check where the movement starts to feel distracting.
+
+---
+## Archived handheld picture review
+
+27 December 2026 · First visual pass inspired by early handheld games.
+
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) under VibeyForest/ in Unity 6000.7.1f1. [Windows x64 build](../Artifacts/02/20261227-154120/Vibey%20Forest.exe). Previous builds remain intact.
+- WASD and mouse. F1 opens the [preview menu](../Artifacts/02/Menu.png). F2 pauses the clock. F6 bypasses or restores the entire treatment. F7 cycles 360, 270 and 192 lines. Colour adjusts grading, reduced palette and dithering without changing resolution. Settings reset on the next run.
+- Handheld.cs attaches a URP pass to ForestWalker only. ForestHandheld.shader averages four taps, warms highlights, cools shadows, increases saturation and applies 5-bit channel steps with ordered dithering. The 270p / 78% defaults are provisional. No edits to world placement, time or season logic.
+- [Original](../Artifacts/02/20261227-154120/Original.png) · [360p](../Artifacts/02/20261227-154120/Fine360.png) · [270p](../Artifacts/02/20261227-154120/Camp.png) · [192p](../Artifacts/02/20261227-154120/Chunky192.png) · [4:3](../Artifacts/02/20261227-154120/Classic4x3.png)
+- [Autumn ridge](../Artifacts/02/20261227-154120/Trail54.png) shows the stepped foliage and warmer light. [Midnight](../Artifacts/02/20261227-154120/Hour0.png) retains the lantern and cool trail. The [winter night path](../Artifacts/02/20261227-154120/WinterNight66.png) remains distinct from snow.
+- Verified with Unity CLI 1.4.0 and Pipeline 1.2.0. Fixed a reserved shader identifier. Play mode advanced, simulated F1/F2/F6/F7 and captured Game view. Stopped Play. Windows [walk and grid checks](../Artifacts/02/20261227-154120/walk.log) passed both directions and sampled equal-colour blocks at 1920 × 1080 and 1440 × 1080.
+- Final console reported no errors. Build warnings include the installed AI inference package and future collision pre-baking changes for the existing Moss and trail mesh. Ground contact passed in this player.
+- The camera renders at native resolution before the effect. No rendering speedup is assumed. Check fine foliage shimmer, slider feel and comfort in motion by hand. Choose a favourite resolution before further detailing.
+
+---
+## Archived lighting and seasons review
+
+27 December 2026 · Owner requested day/night and seasons before resolution experiments.
+
+## Play
+
+- Project **VibeyForest/** in Unity 6000.7.1f1, CLI 1.4.0, Pipeline 1.2.0. [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) or [Windows x64 build](../Artifacts/04/20261227-153014/Vibey%20Forest.exe). The first build remains available below.
+- WASD, mouse look, Escape to release, click to recapture. **F1** opens the [debug menu](../Artifacts/04/Menu.png). Select a time or drag to pause there. F1 or Escape closes the menu. F2 pauses or resumes, F3 adds one hour, F4 cycles seasons and F5 sets noon.
+- 16:00 autumn start, 12 real minutes per day, 1×/4×/12× playback. Midnight leaves the season alone. Sleep to 07:00 advances one morning and one season immediately, preserving the freeze setting. It simulates overnight sleep. No bed interaction, weather or persistence.
+- [Spring](../Artifacts/04/20261227-153014/Spring.png) · [Summer](../Artifacts/04/20261227-153014/Summer.png) · [Autumn](../Artifacts/04/20261227-153014/Autumn.png) · [Winter](../Artifacts/04/20261227-153014/Winter.png)
+- [Dawn](../Artifacts/04/20261227-153014/Hour6.png) · [Dusk](../Artifacts/04/20261227-153014/Hour18.png) · [Midnight](../Artifacts/04/20261227-153014/Hour0.png) · [Winter ridge](../Artifacts/04/20261227-153014/WinterNight66.png)
+
+## Verification and decisions
+
+- ForestTime.cs and ForestPreview.cs handle lighting and debug controls. ForestWalker.cs suspends look and movement while using the panel. The generator tags surface types for Canopy.shader. Seasonal switches reuse existing meshes and colliders. The scene still has 961 colliders and seven scenery meshes. Stored transform and collider dimensions matched Phase 01.
+- Unity CLI asset refresh, script recompile_status and console status passed. In Play, simulated F1, F2, F4, Escape and F5, observed advancing frames, pointer lock on close and winter sleep into spring at 07:00. The later Play session was left running. The final shader tweak may need Editor focus to refresh.
+- Built from an isolated copy to avoid disturbing Play. [Windows test log](../Artifacts/04/20261227-153014/walk.log) recorded zero failures. Autumn noon and winter midnight routes took 60.4 and 59.6 simulated seconds. Contact checks, pause, midnight, multi-day skip, clock rate, seasonal wrap and stable collider positions passed.
+- The first winter midnight test showed the trail disappearing against the snow. Removed its night brightening in winter. The final ridge capture shows a dark blue trail against lighter snow. The lantern casts a warm patch on the tent against a blue starry sky. Spring and summer have the closest palettes.
+- No manual comfort or pacing assessment. Automated movement follows known points. Review spring versus summer on the birch ridge and try following the trail after dark. Confirm which lighting and palette should guide the next art pass.
+
+---
+## Archived Phase 01 handoff
+
+27 December 2026 · First walk ready for owner review.
+
+## Open and walk
+
+- The outer directory is the local Git repository on main. Unity root is VibeyForest/. Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0, Pipeline 1.2.0, CLI 1.4.0 and Git 2.41.0.windows.3.
+- Open [Woodland](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) and press Play. It is the active scene and sole enabled build scene. SampleScene remains on disk.
+- [Windows x64 player](../Artifacts/01/20261227-151452/Vibey%20Forest.exe). Keep the folder intact. Earlier timestamped builds are superseded test runs. Artifacts are local and ignored.
+- WASD and mouse. Escape releases the cursor, click to recapture. Walker exposes speed (3 m/s), sensitivity and vertical FOV (68 degrees). Eye height is 1.6 m.
+
+## Scope
+
+A deterministic C# mesh generator creates the campsite, lantern, stone ring, pine descent, still lake, winding trail, birch ridge, mossy rocks, undergrowth and terrain. A custom URP shader shades the vertex colours with fixed sun, shadows and distance haze. The lantern is bright decorative geometry. The saved scene loads directly without generating on Play. See [pipeline](PIPELINE.md) before regenerating.
+
+No inventory, collectables, interaction, gameplay loop, weather, seasons or clock. Resolution experiments belong to Phase 02.
+
+## Checks and evidence
+
+- Verified the running Editor path with Unity CLI and tested additive scene creation and closure. Repeated assembly gave matching counts. After the route correction the generated root contains seven meshes and 961 colliders. Fixed a URP include error and replaced obsolete test APIs. Final Editor Play check showed zero current Console errors and warnings. The Editor log also contained unrelated service entitlement messages.
+- The first hidden screenshot attempt failed, then blank frames required explicit camera rendering. The first completed movement test caught a blocked return behind the tent. Moved the last bend south into the clearing and rebuilt.
+- [Final player log](../Artifacts/01/20261227-151452/walk.log) shows zero test errors. At simulated 60 Hz the actual controller completed the loop in 60.4 and 59.6 seconds and returned within 0.1 m of the route origin. Shore, south boundary and trunk contact passed. One camera, audio listener and directional light.
+- [Editor start](../Artifacts/01/Editor.png) shows the tent and lantern left of the trail and a narrow glimpse of water ahead. [Lake](../Artifacts/01/20261227-151452/Trail30.png) opens onto pale water with a hazy tree line. [Ridge](../Artifacts/01/20261227-151452/Trail54.png) has white trunks beside the uphill path. [Return](../Artifacts/01/20261227-151452/Trail78.png) shows the lantern just beyond the tent.
+- The scripted walk bypasses input and follows known points. It does not establish mouse comfort, cursor recapture, frame pacing, unaided navigation or every off-trail collision. No owner feedback yet.
+
+## Review
+
+Walk down to the lake and try finding camp through the birches. Where did the route become unclear, and how did the turn speed feel? Await direction before Phase 02.
+
+
+
+

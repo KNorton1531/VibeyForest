@@ -1,0 +1,178 @@
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+// Inert unless the standalone player is launched with -checkWalk.
+public sealed class WalkCheck : MonoBehaviour
+{
+    public Vector2[] route;
+    public float shoreZ;
+    IEnumerator Start()
+    {
+        var walker=GetComponent<ForestWalker>();
+        if(!walker.testing || Application.isEditor) yield break;
+        Application.runInBackground=true;
+        string folder=Path.GetDirectoryName(Application.dataPath);
+        var view=walker.eyes.transform;
+        var target=new RenderTexture(1920,1080,24);
+        walker.eyes.targetTexture=target;
+        var end=new WaitForEndOfFrame();
+        yield return null;
+        yield return end;
+        int errors=0;
+        void Shot(string name,int block=0)
+        {
+            walker.eyes.Render();
+            var tex=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+            var old=RenderTexture.active;
+            RenderTexture.active=target;
+            tex.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+            tex.Apply();
+            RenderTexture.active=old;
+            File.WriteAllBytes(Path.Combine(folder,name+".png"),tex.EncodeToPNG());
+            if (block>0)
+            {
+                int edges=0, broken=0;
+                for(int y=0;y<target.height;y+=block*5)
+                for(int x=0;x<target.width-block;x+=block)
+                {
+                    Color a=tex.GetPixel(x,y);
+                    if(a!=tex.GetPixel(x+block,y)) edges++;
+                    if(a!=tex.GetPixel(x+block-1,y+block-1)) broken++;
+                }
+                Check(edges>100 && broken==0,name+" pixel grid");
+            }
+            Destroy(tex);
+        }
+
+        var clock=FindAnyObjectByType<ForestTime>();
+        void Check(bool condition,string name)
+        {
+            if(condition) return;
+            Debug.LogError("Failed: "+name);
+            errors++;
+        }
+        clock.paused=true;
+        var picture=walker.picture;
+        picture.enabled=false;
+        Shot("Original");
+        picture.enabled=true;
+        picture.lines=Handheld.Lines.Fine;
+        Shot("Fine360",3);
+        picture.lines=Handheld.Lines.Chunky;
+        Shot("Chunky192");
+        picture.lines=Handheld.Lines.Classic;
+        Shot("Camp",4);
+        float shimmer=picture.shimmer;
+        picture.campStudy=false;
+        picture.sceneryMotion=false;
+        picture.shimmer=0;
+        Shot("BeforeCampStudy");
+        picture.campStudy=true;
+        picture.sceneryMotion=true;
+        picture.shimmer=shimmer;
+        yield return new WaitForSecondsRealtime(.34f);
+        Shot("CampMotion");
+        void Resize(int width,int height)
+        {
+            walker.eyes.targetTexture=null;
+            target.Release();
+            Destroy(target);
+            target=new RenderTexture(width,height,24);
+            walker.eyes.targetTexture=target;
+        }
+        Resize(1440,1080);
+        Shot("Classic4x3",4);
+        Resize(1280,720);
+        var colliders=FindObjectsByType<Collider>();
+        var positions=System.Array.ConvertAll(colliders,c=>c.transform.position);
+        var origin=transform.position;
+        clock.SetHour(12);
+        foreach(Season season in System.Enum.GetValues(typeof(Season)))
+        {
+            clock.SelectSeason(season);
+            clock.Apply();
+            yield return end;
+            Shot(season.ToString());
+            Check(transform.position==origin && FindObjectsByType<Collider>().Length==colliders.Length,"stable scene");
+            for(int i=0;i<colliders.Length;i++)
+                if(!colliders[i] || colliders[i].transform.position!=positions[i]) {Check(false,"collider moved"); break;}
+        }
+        clock.SetHour(23.999f);
+        double frozen=clock.Hours;
+        clock.Tick(120);
+        Check(clock.Hours==frozen,"freeze");
+        clock.paused=false;
+        int today=clock.Day;
+        clock.Tick(.1);
+        Check(clock.Day==today+1 && clock.Hour<.01 && clock.Current==Season.Winter,"midnight");
+        clock.Tick(clock.minutesPerDay*60*5);
+        Check(clock.Day==today+6 && clock.Current==Season.Winter,"multi-day skip");
+        double start=clock.Hours;
+        for(int i=0;i<600;i++) clock.Tick(1d/60);
+        Check(System.Math.Abs(clock.Hours-start-4d/clock.minutesPerDay)<.00001,"frame rate");
+        clock.paused=true;
+        clock.SleepOvernight();
+        Check(clock.Current==Season.Spring && clock.Hour==7 && clock.Day==today+7 && clock.paused,"sleep");
+        clock.SelectSeason(Season.Autumn);
+        foreach(int hour in new[]{6,18,0})
+        {
+            clock.SetHour(hour);
+            clock.Apply();
+            yield return end;
+            Shot("Hour"+hour);
+        }
+        if(FindObjectsByType<Camera>().Length!=1 ||
+           FindObjectsByType<AudioListener>().Length!=1 ||
+           FindObjectsByType<Light>().Length!=1) errors++;
+        Vector2 Here()=>new(transform.position.x,transform.position.z);
+        for(int sign=1;sign>=-1;sign-=2)
+        {
+            clock.SetHour(sign==1?12:0);
+            clock.SelectSeason(sign==1?Season.Autumn:Season.Winter);
+            clock.Apply();
+            int ticks=0;
+            for(int j=0;j<=route.Length;j++)
+            {
+                int index=(j*sign+route.Length)%route.Length;
+                int limit=180;
+                while(Vector2.Distance(Here(),route[index])>.1f && --limit>0)
+                {
+                    var d=(route[index]-Here()).normalized;
+                    var dir=new Vector3(d.x,0,d.y);
+                    transform.forward=dir;
+                    walker.Step(dir,1/60f);
+                    ticks++;
+                    if(transform.position.y<-.2f || transform.position.y>12) {errors++; break;}
+                }
+                if(limit==0) { Debug.LogError("Blocked near "+Here()); errors++; break; }
+                if(j%12==6)
+                {
+                    view.rotation=Quaternion.Euler(9,j==30?0:transform.eulerAngles.y,0);
+                    yield return end;
+                    Shot((sign==1?"Trail":"WinterNight")+index);
+                }
+                if(j%6==0) yield return null;
+            }
+            Debug.Log($"Route {sign} took {ticks/60f:F1} simulated seconds, ending {Here()}");
+        }
+        void Contact(Vector3 p,Vector3 direction,float distance)
+        {
+            var controller=GetComponent<CharacterController>();
+            controller.enabled=false;
+            transform.position=p;
+            controller.enabled=true;
+            for(int i=0;i<130;i++) walker.Step(direction,1/60f);
+            float moved=Vector3.Dot(transform.position-p,direction);
+            Debug.Log($"Contact at {p}, moved {moved}");
+            if(Mathf.Abs(moved-distance)>.7f) errors++;
+        }
+        Contact(new(20,.8f,shoreZ-3),Vector3.forward,2.5f);
+        Contact(new(0,7,-46),Vector3.back,1.2f);
+        Contact(new(-.7f,6,6),Vector3.forward,1.4f);
+        Debug.Log("WALK ERRORS "+errors);
+        Application.Quit(errors);
+    }
+}
+
+

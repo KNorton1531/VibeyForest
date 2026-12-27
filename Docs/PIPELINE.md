@@ -1,0 +1,83 @@
+# Unity implementation and test plan
+
+## Establish the project
+
+Work from the outer repository with VibeyForest/ as the Unity root. Locate the actual Assets, Packages and ProjectSettings before editing. If they exist elsewhere, adjust paths and ignore rules. Verify the Editor version in ProjectSettings/ProjectVersion.txt and the installed input and rendering packages. Keep the project's working versions.
+
+Check Git status and local Unity CLI availability. When available, run `unity pipeline editors` and inspect `unity command --project-path="<absolute Unity root>"`. Match the connected Editor to the exact project. If authorised for setup, install the missing Pipeline package from that project with `unity pipeline install`. See [Unity Pipeline](https://docs.unity.com/en-us/unity-cli/unity-pipeline/unity-pipeline-package).
+
+If unavailable, use C# editor scripts and the matching Unity executable with -batchmode, -projectPath, -executeMethod and -logFile for synchronous setup or builds. Never launch a second Editor against an occupied project. Use a graphics-capable run for visual checks. If access is limited, leave one repeatable Editor menu action, identify the blocker and complete independent checks.
+
+## Small project layout
+
+Create folders only when needed, relative to VibeyForest/Assets/Woodland/.
+
+| Path | Responsibility |
+| --- | --- |
+| Scenes/Woodland.unity | One maintained scene containing camp, route and player |
+| Runtime/Player | Movement, collision and mouse look |
+| Runtime/World | Clock and seasonal appearance, introduced in steps 03–04 |
+| Art | Shared URP shader. Edit movement values on Walker |
+| Editor | Deterministic scene assembly, validation and Windows build entry points |
+| Generated | Tool-owned meshes, textures, materials and prefabs |
+| Tests | Standalone route checks |
+
+Keep builds and captures under Artifacts/ at the outer root, separated by step and run. Track project settings, package manifests, scene assets, generators and .meta files. Never store credentials or local Unity caches in Git.
+
+## 01 · First walk
+
+Use metres. Try camp at (0, 0) in X/Z, a pine bend at (15, 24), the overlook at (35, 40), a birch ridge at (-14, 38) and a return bend at (-22, 12). Shape the terrain and actual distances by walking. Leave one flat clearing beside camp. Keep the shoreline visible from the overlook. Use gentle slopes before steep ones.
+
+Implement a grounded controller with gravity, pitch limits, WASD, mouse look, Escape to release and click to recapture. Respect the installed input backend. No interaction key, jump, sprint or head bob is needed. Use a single player camera and audio listener. Block entry to deep water and steep drops. Verify spawn clearance, direction, both route directions and boundary contact.
+
+Create cheap placeholder scenery with Unity primitives. Art comes after the walk. Use a stable scene root for generated scenery. Update only owned objects by stable identifiers and preserve overrides. Run assembly twice and check for duplicate cameras, lights and props. Include the scene in the Windows build. Log build failures explicitly.
+
+### Reproducing the walk
+
+- Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy and updates seven mesh assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
+- Geometry.cs builds flat-shaded meshes and vertex colours. Landscape.cs defines the loop, height field, lake and boundaries. Scenery.cs places the trees, rock clusters, grass and camp. Woodland.cs owns the seed, lighting, camera, controller and build. No runtime generation.
+- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/02/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
+- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check Artifacts/02/assembly.txt and builds.txt for completion even if the CLI times out.
+
+## 02 · The visual target
+
+The active picture pass lives in Runtime/Player/Handheld.cs and Art/Resources/ForestHandheld.shader. The player camera renders normally, then a Render Graph pass reduces the image to a screen-proportional grid and expands it with nearest sampling before the native preview menu. The resolution names indicate output grid height. Colour zero retains the grid. F6 restores the original frame. Use F7 to cycle resolutions at a fixed time. No renderer asset edits or scene assembly are required for this pass.
+
+The Windows -checkWalk run exports Original, Fine360, Camp and Chunky192 at 1920 × 1080, Classic4x3 at 1440 × 1080, then seasonal and route captures at 1280 × 720. WalkCheck samples interior pixel pairs and requires actual colour changes across cell boundaries for the integer-scale comparisons.
+
+Make one pine, one birch, a tent, a granite cluster and one terrain patch look good together. Use simple custom meshes and small original colour textures generated in Unity. Seed variations once and retain placements. Test low-resolution rendering on the world camera with point upscaling and native resolution debug text. Compare at 1920 × 1080 and a different aspect ratio. Inspect motion for flicker and avoid stretching. Capture both resolutions before extending the scene.
+
+### Campsite study
+
+CampStudy.hlsl draws grid-based marks in world space on the existing geometry. The study reaches from the tent to the first bend and fades at its edge. F1 exposes Camp art, Scenery motion and Shimmer. Camp art controls the surface pattern and local shadow tint. Scenery motion controls the 10 Hz foliage sway and lantern flicker. Shimmer adjusts sampling sharpness across the picture and fractional pixel vertex snapping on nearby foliage. F6 bypasses the handheld pass and vertex snapping. The study art and motion have their own switches.
+
+Forest Build writes review builds under Artifacts/02/CampStudy/. The -checkWalk comparison includes BeforeCampStudy, Camp and CampMotion from the same camera.
+
+## 03–04 · One clock, four appearances
+
+ForestTime on the generated root owns a double-precision elapsed hour count. Its day and hour derive from that value. The starting hour, season and real minutes per day are editable. Sunrise and sunset are 06:00 and 18:00. SleepOvernight advances to 07:00 on the following day and steps one season. Midnight and manual hour changes never change seasons. A future sleep interaction can call the same method.
+
+The C# generator stores surface IDs in vertex colour alpha. Keep Geometry.cs and Canopy.shader IDs aligned. The shader changes lighting, sky, lake, lantern and seasonal colours with global values. Colour, shadow and depth passes hide the same optional foliage. Do not regenerate on Play, redraw the shore or replace colliders when switching looks.
+
+| Key | Effect |
+| --- | --- |
+| F1 | Toggle the preview panel and release or recapture the pointer |
+| F2 | Freeze or resume time while retaining movement outside the panel |
+| F3 | Add one hour even while frozen |
+| F4 | Change season without moving the sun |
+| F5 | Set noon, preserving playback state |
+
+The panel provides 1×, 4× and 12× playback. The slider and dawn, noon, dusk and midnight buttons freeze the clock. Resume explicitly afterwards. The seasonal buttons and sleep preserve pause. These controls are for Editor and review builds.
+
+Run the Windows player with the verification arguments above. WalkCheck additionally verifies pause, midnight, a multi-day skip, elapsed time, winter sleep into spring, unchanged collider positions and player position. It captures four noon seasons and three lighting presets, then runs the outward loop in autumn at noon and the reverse loop at winter midnight.
+## 05 · Review evidence
+
+1. Run relevant tests and inspect new Console errors. Record the exact build path and launch the Windows player.
+2. Walk both ways. Check shoreline, ridge, camera recapture and visibility of camp at night. Confirm all route landmarks survive seasonal changes.
+3. Save four noon shots from one fixed viewpoint and dawn, dusk and midnight from camp. Check winter trail contrast, light continuity and unchanged tree positions. Include a short motion capture if available.
+4. Measure frame time on the test machine if possible. Note resolution and build type. Report measured values separately from impressions.
+5. Record issues and unrun checks in STATUS.md. Ask the owner which part of the walk felt least convincing. Wait for direction before adding weather or game systems.
+
+
+
+

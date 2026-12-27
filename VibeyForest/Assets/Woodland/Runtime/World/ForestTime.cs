@@ -1,0 +1,91 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public enum Season { Spring, Summer, Autumn, Winter }
+
+[DefaultExecutionOrder(-100)]
+public sealed class ForestTime : MonoBehaviour
+{
+    public Light sun;
+    public ForestWalker walker;
+    public Vector3 lantern;
+    [Min(.1f)] public float minutesPerDay = 12;
+    [Range(0,24)] public float startHour = 16;
+    public Season initialSeason = Season.Autumn;
+    public bool paused;
+    public float speed = 1;
+    public Season Current { get; private set; }
+    public double Hours { get; private set; }
+    public float Hour => (float)(Hours % 24);
+    public int Day => 1 + (int)(Hours / 24);
+    public bool MenuOpen { get; private set; }
+
+    void Awake()
+    {
+        Hours = startHour;
+        Current = initialSeason;
+        Apply();
+    }
+
+    public void Tick(double seconds)
+    {
+        if (!paused) Hours += seconds * speed * 24 / (60 * Math.Max(.1, minutesPerDay));
+    }
+
+    public void SetHour(float hour) => Hours = Math.Floor(Hours / 24) * 24 + Mathf.Clamp(hour,0,23.999f);
+    public void AdvanceHour() => Hours += 1;
+    public void SelectSeason(Season value) => Current = value;
+    public void NextSeason() => Current = (Season)(((int)Current + 1) % 4);
+
+    // The sleep action is deliberately separate from midnight and debug time changes.
+    public void SleepOvernight()
+    {
+        Hours = Day * 24.0 + 7;
+        NextSeason();
+    }
+
+    public void ToggleMenu()
+    {
+        MenuOpen = !MenuOpen;
+        walker.SetMenu(MenuOpen);
+    }
+
+    void Update()
+    {
+        var keys = Keyboard.current;
+        if (keys != null && !walker.testing)
+        {
+            if (keys.f1Key.wasPressedThisFrame || (MenuOpen && keys.escapeKey.wasPressedThisFrame)) ToggleMenu();
+            if (keys.f2Key.wasPressedThisFrame) paused = !paused;
+            if (keys.f3Key.wasPressedThisFrame) AdvanceHour();
+            if (keys.f4Key.wasPressedThisFrame) NextSeason();
+            if (keys.f5Key.wasPressedThisFrame) SetHour(12);
+        }
+        Tick(Time.deltaTime);
+    }
+
+    void LateUpdate() => Apply();
+
+    public void Apply()
+    {
+        float phase = (Hour - 6) * Mathf.PI / 12;
+        float altitude = Mathf.Sin(phase);
+        float day = Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.19f,.33f,altitude));
+        float dusk = 1 - Mathf.SmoothStep(0,1,Mathf.Abs(altitude) / .35f);
+        Vector3 east = new Vector3(-.55f,0,-.835f).normalized;
+        Vector3 direction = east * Mathf.Cos(phase) + new Vector3(-.49f,.81f,.323f).normalized * altitude;
+        sun.transform.rotation = Quaternion.LookRotation(-direction);
+        sun.intensity = Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.015f,.32f,altitude));
+        sun.color = Color.Lerp(new Color(1,.53f,.26f),new Color(1,.95f,.83f),Mathf.Clamp01(altitude*1.8f));
+        Shader.SetGlobalVector("_ForestTime",new Vector4(day,dusk,(int)Current,1));
+        Shader.SetGlobalVector("_ForestSun",direction);
+        Shader.SetGlobalVector("_ForestLamp",lantern);
+    }
+
+    void OnDisable()
+    {
+        Shader.SetGlobalVector("_ForestTime",Vector4.zero);
+        if (MenuOpen) ToggleMenu();
+    }
+}
