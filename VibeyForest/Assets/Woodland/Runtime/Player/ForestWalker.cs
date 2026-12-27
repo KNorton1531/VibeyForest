@@ -23,6 +23,8 @@ public sealed class ForestWalker : MonoBehaviour
 
     bool menuOpen;
     int menuFrame = -1;
+    public bool CanInteract => isActiveAndEnabled && !menuOpen &&
+        Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
 
     public void SetMenu(bool open)
     {

@@ -43,7 +43,19 @@ static partial class Woodland
     {
         Tri(a,b,c,tint); Tri(a,c,d,tint);
     }
-    static void Bake(string name,bool ground=false,bool shadow=true)
+    static GameObject Bake(string name,bool ground=false,bool shadow=true,V origin=default)
+    {
+        var mesh=BakeMesh(name,origin);
+        var go=Child(name,origin);
+        go.AddComponent<MeshFilter>().sharedMesh=mesh;
+        var renderer=go.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial=material;
+        if(!shadow) renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        if(ground) go.AddComponent<MeshCollider>().sharedMesh=mesh;
+        return go;
+    }
+
+    static Mesh BakeMesh(string name,V origin=default)
     {
         string path=Gen+name+".asset";
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -51,6 +63,8 @@ static partial class Woodland
         if(fresh) mesh=new Mesh {name=name};
         mesh.Clear();
         mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
+        if(origin!=V.zero)
+            for(int i=0;i<points.Count;i++) points[i]-=origin;
         mesh.SetVertices(points); mesh.SetColors(colors);
         var indices=new int[points.Count];
         for(int i=0;i<indices.Length;i++) indices[i]=i;
@@ -58,13 +72,8 @@ static partial class Woodland
         mesh.RecalculateNormals();
         if(fresh) AssetDatabase.CreateAsset(mesh,path);
         else EditorUtility.SetDirty(mesh);
-        var go=Child(name,V.zero);
-        go.AddComponent<MeshFilter>().sharedMesh=mesh;
-        var renderer=go.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial=material;
-        if(!shadow) renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-        if(ground) go.AddComponent<MeshCollider>().sharedMesh=mesh;
         points.Clear(); colors.Clear();
+        return mesh;
     }
     static V Rad(float a) => new V(Sin(a),0,Cos(a));
     static void Stem(V start,V end,float bottom,float top,Color col,int sides=6,float ragged=0)

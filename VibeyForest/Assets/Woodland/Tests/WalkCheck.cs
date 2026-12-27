@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 // Inert unless the standalone player is launched with -checkWalk.
@@ -84,7 +85,7 @@ public sealed class WalkCheck : MonoBehaviour
         Resize(1440,1080);
         Shot("Classic4x3",4);
         Resize(1280,720);
-        var colliders=FindObjectsByType<Collider>();
+        var colliders=FindObjectsByType<Collider>().Where(c=>!c.attachedRigidbody).ToArray();
         var positions=System.Array.ConvertAll(colliders,c=>c.transform.position);
         var origin=transform.position;
         clock.SetHour(12);
@@ -94,7 +95,7 @@ public sealed class WalkCheck : MonoBehaviour
             clock.Apply();
             yield return end;
             Shot(season.ToString());
-            Check(transform.position==origin && FindObjectsByType<Collider>().Length==colliders.Length,"stable scene");
+            Check(transform.position==origin && FindObjectsByType<Collider>().Count(c=>!c.attachedRigidbody)==colliders.Length,"stable scene");
             for(int i=0;i<colliders.Length;i++)
                 if(!colliders[i] || colliders[i].transform.position!=positions[i]) {Check(false,"collider moved"); break;}
         }
@@ -308,6 +309,58 @@ public sealed class WalkCheck : MonoBehaviour
         Contact(new(20,.8f,shoreZ-3),Vector3.forward,2.5f);
         Contact(new(0,7,-46),Vector3.back,1.2f);
         Contact(new(-.7f,6,6),Vector3.forward,1.4f);
+        var grabber=GetComponent<CampGrabber>();
+        if (!grabber)
+        {
+            Check(false,"camp grabber present");
+        }
+        else
+        {
+            var controller=GetComponent<CharacterController>();
+            clock.SetHour(17);
+            clock.SelectSeason(Season.Autumn);
+            clock.Weather.automatic=false;
+            clock.Weather.precipitation=0;
+            clock.Weather.clouds=.31f;
+            clock.Weather.automaticFog=false;
+            clock.Weather.fog=0;
+            foreach (var body in grabber.props.GetComponentsInChildren<Rigidbody>().OrderBy(b=>b.mass))
+            {
+                // Start each grab from a settled prop with an unobstructed centre ray.
+                Vector3 before=body.position;
+                controller.enabled=false;
+                transform.position=new Vector3(before.x,5.72f,before.z-1.34f);
+                transform.rotation=Quaternion.identity;
+                controller.enabled=true;
+                view.rotation=Quaternion.LookRotation(body.worldCenterOfMass-view.position);
+                Physics.SyncTransforms();
+                bool targeted=grabber.TryTarget(out var hit) && hit.rigidbody==body;
+                Check(targeted && grabber.TryGrab() && grabber.Held==body,"grab "+body.name);
+                if(!targeted) continue;
+                view.rotation=Quaternion.Euler(-12,24,0);
+                yield return new WaitForSecondsRealtime(.65f);
+                float lift=body.position.y-before.y;
+                Debug.Log($"Grab {body.name}: moved {(body.position-before).magnitude:F2} m, lifted {lift:F2} m.");
+                Check((body.position-before).magnitude>.11f,"moves "+body.name);
+                if(body.mass<4) Check(lift>.35f,"small rock lifts");
+                if(body.mass>25) Check(lift<.30f,"heavy rock stays low");
+                if(body==clock.movingLantern.GetComponentInParent<Rigidbody>())
+                {
+                    Vector4 lamp=Shader.GetGlobalVector("_ForestLamp");
+                    Check(Vector3.Distance(new(lamp.x,lamp.y,lamp.z),clock.movingLantern.position)<.06f,"lantern light follows prop");
+                }
+                grabber.Release();
+                Check(!grabber.Held,"release "+body.name);
+                yield return new WaitForSecondsRealtime(.48f);
+            }
+            controller.enabled=false;
+            transform.position=origin;
+            transform.rotation=Quaternion.Euler(0,20,0);
+            controller.enabled=true;
+            view.localRotation=Quaternion.Euler(7,0,0);
+            yield return end;
+            Shot("CampProps");
+        }
         Debug.Log("WALK ERRORS "+errors);
         Application.Quit(errors);
     }

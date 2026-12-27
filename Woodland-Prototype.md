@@ -8,7 +8,7 @@ Start beside a canvas tent in a Finnish-inspired pine forest. Through the trunks
 
 ## The boundary
 
-Build a small world, comfortable movement, a handheld-style picture, a day/night cycle and four seasons. Everything at camp is scenery. The player can walk and look. Time controls are development tools.
+Build a small world, comfortable movement, a handheld-style picture, a day/night cycle and four seasons. The first gameplay experiment lets the player grab and move the campsite lamppost and three rocks with different masses. Time controls are development tools.
 
 Later, discoveries and skills could unlock camp improvements and conveniences. A large collection of illustrated cards or log entries could give players reasons to return. Keep space around camp for that possibility. Leave the rules open.
 
@@ -16,7 +16,7 @@ Later, discoveries and skills could unlock camp improvements and conveniences. A
 
 Keep rain, snowfall, cloud cover and wind steady through the day. Visibility can change with the light and hour. On occasional calm mornings, let mist sit over the lake and low ground, then lift by late morning. Keep the nearby trail legible and let exceptionally clear dry days reveal more of the far shoreline.
 
-No pickups, inventory, card UI, skills, XP, upgrades, quests, NPCs, crafting, survival needs, save system or other gameplay loop.
+Keep the grab experiment limited to moving physical objects in the scene. Inventory, cards, skills, quests, crafting, survival and persistence are outside this milestone.
 
 ## One small, memorable place
 

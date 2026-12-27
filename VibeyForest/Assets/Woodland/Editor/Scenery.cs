@@ -94,8 +94,15 @@ static partial class Woodland
         }
         Bake("Granite and sedges");
     }
-    static V lampPosition;
     static void Camp()
+    {
+        CampCanvas();
+        Bake("Canvas and lantern");
+        V tent=P(-2.2f,2.55f)+new V(-.61f,0,.79f)*1.6f;
+        Block("Tent",tent+V.up,new(3.25f,2,3.3f),-38);
+    }
+
+    static void CampCanvas()
     {
         V t=P(-2.2f,2.55f), right=new(.79f,0,.61f),back=new(-.61f,0,.79f);
         V peak=t+V.up*2.24f, rear=back*3.3f;
@@ -112,15 +119,19 @@ static partial class Woodland
         }
         Tri(t-right*.98f+back*.04f,peak+back*.04f,t+right*.98f+back*.04f,C(0x382638));
         Stem(peak,peak+rear,.065f,.065f,trim);
-        Block("Tent",t+rear*1.6f/3.3f+V.up,new(3.25f,2,3.3f),-38);
         V ring=P(2.9f,1.5f);
         Stem(ring,ring+V.up*.04f,.79f,.79f,C(0x49392f),14);
         for(int i=0;i<12;i++) Boulder(ring+Rad(i*PI/6)*.81f,new(.24f,.22f,.24f),C(0x776860,R(.7f,1.22f)),5);
-        V post=P(-.37f,2.65f);
+    }
+
+    static Transform CampLantern()
+    {
+        var trim=C(0x613d30);
+        V post=P(-.37f,2.65f)+V.up*.055f;
+        Stem(post,post+V.up*.17f,.23f,.18f,C(0x666c62,1,Surface.Stone),8);
         Stem(post,post+V.up*1.78f,.075f,.064f,trim);
         Stem(post+V.up*1.72f-V.right*.12f,post+V.up*1.72f+V.right*.54f,.055f,.05f,trim);
         V lamp=post+V.up*1.16f+V.right*.41f;
-        lampPosition=lamp+V.up*.18f;
         Stem(lamp,lamp+V.up*.36f,.144f,.144f,C(0xffdf78,1,Surface.Flame),8);
         Stem(lamp-V.up*.06f,lamp,.18f,.18f,trim,8);
         Stem(lamp+V.up*.34f,lamp+V.up*.49f,.22f,.05f,trim,8);
@@ -130,7 +141,44 @@ static partial class Woodland
             V a=lamp+Rad(i*PI/2)*.143f;
             Stem(a,a+V.up*.36f,.016f,.016f,trim,4);
         }
-        Block("Post",post+V.up*.84f,new(.17f,1.8f,.17f));
-        Bake("Canvas and lantern");
+        var go=Bake("Movable lamppost",origin:post);
+        ColliderBox(go,V.up*.085f,new(.42f,.17f,.42f));
+        ColliderBox(go,V.up*.93f,new(.16f,1.7f,.16f));
+        ColliderBox(go,V.up*1.72f+V.right*.20f,new(.68f,.10f,.11f));
+        ColliderBox(go,lamp-post+V.up*.23f,new(.38f,.59f,.38f));
+        var body=CampBody(go,18);
+        body.centerOfMass=V.up*.54f;
+        var glow=new GameObject("Lantern glow anchor").transform;
+        glow.SetParent(go.transform,false);
+        glow.localPosition=lamp-post+V.up*.18f;
+        return glow;
+    }
+
+    static void ColliderBox(GameObject go,V center,V size)
+    {
+        var block=go.AddComponent<BoxCollider>();
+        block.center=center;
+        block.size=size;
+    }
+
+    static Rigidbody CampBody(GameObject go,float kg)
+    {
+        var body=go.AddComponent<Rigidbody>();
+        body.mass=kg;
+        body.interpolation=RigidbodyInterpolation.Interpolate;
+        body.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
+        body.angularDamping=.9f;
+        return body;
+    }
+
+    static void CampRock(string name,float x,float z,float radius,float kg)
+    {
+        V p=P(x,z)+V.up*(radius*.72f+.035f);
+        Boulder(p,new V(1,.72f,.86f)*radius,C(0x858782,1,Surface.Stone));
+        var go=Bake(name,origin:p);
+        var collider=go.AddComponent<MeshCollider>();
+        collider.sharedMesh=go.GetComponent<MeshFilter>().sharedMesh;
+        collider.convex=true;
+        CampBody(go,kg);
     }
 }

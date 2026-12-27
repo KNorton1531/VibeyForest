@@ -36,8 +36,8 @@ Create cheap placeholder scenery with Unity primitives. Art comes after the walk
 
 - Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy and updates seven mesh assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
 - Geometry.cs builds flat-shaded meshes and vertex colours. Landscape.cs defines the loop, height field, lake and boundaries. Scenery.cs places the trees, rock clusters, grass and camp. Woodland.cs owns the seed, lighting, camera, controller and build. No runtime generation.
-- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/06/Visibility/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
-- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/06/Visibility/ for completion even if the CLI times out.
+- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/07/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
+- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/07/ for completion even if the CLI times out.
 
 ## 02 · The visual target
 
@@ -102,3 +102,11 @@ WalkCheck captures light and heavy rain, light and heavy snowfall, strong wind a
 ForestWeather samples visibility independently of the daily precipitation, clouds and wind. A separate daily roll favours calm mornings and makes mist most likely in autumn, followed by spring. The morning curve peaks around 06:40 and clears by 09:12 in summer, 10:24 in spring and autumn, and 11:00 in winter. A spacing check avoids consecutive misty mornings within a season. Occasionally dry days with light cloud get extra visibility across the lake.
 
 In **F1 → Weather**, the **Ground fog** slider holds the selected fog amount independently of the daily forecast. **Fog auto** restores the time-of-day behaviour. Use the time slider on Visual preview to compare dawn and late morning on the same day. The shader weights fog toward lower ground and keeps a clear gap around the player. The route test checks the frequency, season ordering and noon clearing, and captures the same lake viewpoint with fog and without it at 07:00.
+
+## 07 · Grabbing camp objects
+
+The checked-in scene already contains the movable camp props. **Forest → Install Camp Physics** upgrades the earlier Woodland scene in place. It replaces the camp mesh's baked lamp and the old static post collider, adds owned props and a grabber, and preserves the surrounding scene. Full assembly also creates these objects.
+
+CampGrabber raycasts through the centre of the player camera. The first collider must belong to a rigidbody under Camp movable props. Hold middle mouse to apply a bounded spring force and torque at the aim point. The same force budget applies to every mass. Release the button, unlock the cursor, or open the preview menu to let go. The native-resolution dot and hand are rendered after the handheld view. The lantern's shader glow samples an anchor on the movable post.
+
+WalkCheck exercises the aim ray, grab, motion, lift limits, release, and moving glow anchor using the same physics methods as the interactive controls. Check button feel and the grab icon in an interactive session.

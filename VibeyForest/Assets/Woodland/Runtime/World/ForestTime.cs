@@ -10,6 +10,7 @@ public sealed class ForestTime : MonoBehaviour
     public Light sun;
     public ForestWalker walker;
     public Vector3 lantern;
+    public Transform movingLantern;
     [Min(.1f)] public float minutesPerDay = 12;
     [Range(0,24)] public float startHour = 16;
     public Season initialSeason = Season.Autumn;
@@ -87,7 +88,7 @@ public sealed class ForestTime : MonoBehaviour
         sun.color = Color.Lerp(new Color(1,.53f,.26f),new Color(1,.95f,.83f),Mathf.Clamp01(altitude*1.8f));
         Shader.SetGlobalVector("_ForestTime",new Vector4(day,dusk,(int)Current,1));
         Shader.SetGlobalVector("_ForestSun",direction);
-        Shader.SetGlobalVector("_ForestLamp",lantern);
+        Shader.SetGlobalVector("_ForestLamp",movingLantern ? movingLantern.position : lantern);
     }
 
     void OnDisable()

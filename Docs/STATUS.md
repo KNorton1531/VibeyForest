@@ -1,4 +1,16 @@
-# Vibey Forest · Visibility and morning mist
+# Vibey Forest · Camp physics
+
+27 December 2026 · First grab-and-move review on World-dev.
+
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) · [Windows review build](../Artifacts/07/20261227-173615/Vibey%20Forest.exe). WASD and mouse to move and look. Aim the centre dot at a nearby movable object. When the hand appears, hold **middle mouse** to grab. Walk or look to pull it and release the button to let go. Escape, opening the preview menu and losing window focus also release the grab.
+- Camp has 3 kg, 9 kg and 28 kg granite rocks. The 18 kg lamppost has a physical base and lantern colliders. The light follows it after it moves or tips. Grab force is limited and heavy props receive less upward support, so the bigger pieces drag while lighter rocks lift.
+- A targeted scene upgrade split the baked lamppost out of the campsite mesh and added the grab component and props. Terrain, route and other scenery remain in place. Restart Play to reset prop positions. The [pipeline](PIPELINE.md) documents the scene upgrade and rebuild.
+- [Camp before moving objects](../Artifacts/07/20261227-173615/Camp.png) · [Camp after the physics test](../Artifacts/07/20261227-173615/CampProps.png). The initial build barely moved the heavy rock. After tuning the pull budget, the final [walk log](../Artifacts/07/20261227-173615/walk.log) reported zero errors. In the scripted pull the 3 kg rock lifted about 2.1 m, the 28 kg rock moved about 0.25 m and stayed low, and the post moved and tipped with its glow.
+- Verified the Windows build, both walks, ray targets, force, release, relative lift and lantern anchor. The automated test called the shared grab methods and bypassed mouse input. The main Editor Play session was left alone. If Unity prompts about the external scene edit, leave Play and open the saved scene again.
+- Review by moving the small rock, then dragging the large one and tipping the post near dusk. Judge reach, button comfort and whether the weight difference matches the intended feel.
+
+---
+## Archived visibility and morning mist review
 
 27 December 2026 · Visibility review on World-dev.
 

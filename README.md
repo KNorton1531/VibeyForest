@@ -4,6 +4,10 @@ Open **VibeyForest/** in Unity 6000.7.1f1. Open [Woodland.unity](VibeyForest/Ass
 
 Start at the tent, follow the pines down to the lake and head back through the birches. The scene is already assembled.
 
+## Move camp objects
+
+Aim the centre dot at the lamppost or one of the three loose granite rocks near the fire ring. A hand appears when the object is in reach. Hold **middle mouse** while walking or looking to move it, then release to let go. Small rocks lift easily. Heavier objects tend to drag and tip.
+
 ## Handheld picture
 
 Press **F6** to bypass the handheld filter and **F7** to cycle 360p, 270p and 192p. Open **F1** to adjust colour and shimmer, or toggle Camp art and Scenery motion. The default is 270p with 78% colour treatment and 56% shimmer.
