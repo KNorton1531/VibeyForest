@@ -106,16 +106,16 @@ Keep this short and simple.
 4. Move each one a few steps to its outline. Hold left click to pitch the tent and build the fire. The lantern hangs instantly. The firewood is a prop here, not a resource.
 5. The clock holds at 16:00 until the lantern is hung, then the first evening begins.
 
-**Owner feedback, 27 December 2026.** The first prototype plays well and is a great start. The owner chose one bag to drag and unpack at camp instead of three trips up the hill. After playing that, the owner asked for a little more depth: a contained objective box in the top right that strikes out finished tasks, light flavour text, holding to unpack and build, and a mini compass for certain objectives only.
+**Owner feedback, 27 December 2026.** The first prototype plays well and is a great start. The owner chose one bag to drag and unpack at camp instead of three trips up the hill. After playing that, the owner asked for a little more depth: a contained objective box in the top right that strikes out finished tasks, light flavour text, holding to unpack and build, and a mini compass for certain objectives only. The owner called the result a "perfect prototyping start". Hold times, wording and layout can still change.
 
-**Needed with it:** a debug option to skip camp setup and start with a finished camp, so it doesn't have to be repeated in every build.
+**Built with it:** debug options in F1 to skip or restart camp setup, or always start with a finished camp, so it doesn't have to be repeated in every build.
 
 ## Roadmap
 
-A rough order. Only step 1 is agreed as next. Confirm each later step with the owner before starting it.
+A rough order. Step 1 is done as a prototype. Work is paused, and step 2 is the suggested next step. Confirm each step with the owner before starting it.
 
-1. **Camp setup.** Boat start, carry and snap, and the debug skip. *Prototype and one-backpack version played and liked. Objectives, holding to work and the compass are awaiting the owner's playtest.*
-2. **First finds.** *Suggestion:* a few bugs, in the open and under stones, with one collection log page and saving.
+1. **Camp setup.** *Done as a prototype and liked by the owner.* Boat start, dragging the backpack, holding to unpack and build, objectives, compass and the debug skip.
+2. **First finds.** *Next to confirm. Suggestion:* a few bugs, in the open and under stones, with one collection log page and saving.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.
@@ -123,6 +123,16 @@ A rough order. Only step 1 is agreed as next. Confirm each later step with the o
 7. **Grow it.** More groups, gadgets, events, skills and home upgrades, up to the log cabin.
 
 ## Decide later
+
+### Before first finds
+
+- Which few bugs come first, and where and when each one appears.
+- How you catch one, such as a click, a hold like camp setup, or a net.
+- What the collection log looks like and how it opens.
+- What gets saved, and whether camp setup should stay finished once it's done. Nothing in the world is saved yet.
+- Whether objectives and the compass continue after camp setup, and for what.
+
+### Later on
 
 - Starting season, and how many days a season lasts. Sleeping currently moves to the next season every time.
 - Who the research contact is, how you talk to them, and what each home upgrade asks for.

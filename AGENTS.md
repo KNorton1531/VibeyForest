@@ -2,7 +2,7 @@
 
 Use the repository as the handoff between chats and agents. Follow the owner's current brief. The [idea sheet and roadmap](Docs/IDEAS.md) holds the current game direction and supersedes earlier mushroom, cottage, collection and Blender milestones. Keep it flexible.
 
-**Current focus: first gameplay.** The owner opened gameplay on 27 December 2026. Follow the [idea sheet and roadmap](Docs/IDEAS.md), which is loose on purpose. Its suggestions and later roadmap steps are not approved work, so confirm each step with the owner before starting it. Update the sheet when the owner changes direction. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
+**Current focus: paused after camp setup.** The owner opened gameplay on 27 December 2026. Roadmap step 1, camp setup, is done as a prototype, and the owner then asked to pause. First finds is the suggested next step and needs the owner's go-ahead. Follow the [idea sheet and roadmap](Docs/IDEAS.md), which is loose on purpose. Its suggestions and later roadmap steps are not approved work, so confirm each step with the owner before starting it. Update the sheet when the owner changes direction. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
 
 ## Start or resume work
 
@@ -13,13 +13,22 @@ Use the repository as the handoff between chats and agents. Follow the owner's c
 ## Your responsibility
 
 - The owner directs by prompt, reviews screenshots and playtests. Implement the requested step end to end. Create original assets, code, prefabs, materials and scene connections. Minimise manual Editor steps. Do not require Blender.
-- Use the smallest change that completes the current step. Build the current milestone only unless asked to continue. Never add gameplay from later roadmap steps, item assets, interactable props, a HUD or weather on your own initiative.
+- Use the smallest change that completes the current step. Build the current milestone only unless asked to continue. Never add gameplay from later roadmap steps, item assets, interactable props, more HUD or weather on your own initiative.
 - Keep the camera first person. Treat the reference games as visual inspiration. Do not copy characters, scenes or assets.
 - Inspect the workspace, installed versions, project root and Git state. Preserve existing user changes and Unity metadata. Prefer reversible local decisions. Never overwrite a hand-edited scene, install paid dependencies, publish or push without authorisation.
 - Separate the stable layout from its seasonal appearance. Avoid generic engines, procedural world streaming and services for hypothetical future mechanics. Put tuning values in a small number of editable settings.
 - Use supported Editor APIs. Generate repeatable outputs under a clearly owned path. Keep artist overrides outside generated content. Do not regenerate the world on Play or on season changes.
 - **The owner playtests and wants to save usage.** Don't build, launch the game or run `-checkWalk` unless the owner asks. Do one cheap compile check, such as reading the open Editor's log. Say what was not run and give the owner a short list of what to try.
 - Record what you actually saw and what you did not run. Preserve the last working build. Never claim a screenshot verifies camera comfort or a successful compile verifies a playable route.
+
+## Working beside the open Editor
+
+- Check Unity's Play state, unsaved scene changes and Git state before editing. From the nested project, `unity command editor status` shows `playMode` and `sceneDirty`.
+- Never edit scripts or the scene while the owner is in Play, and don't stop Play yourself. Prepare the change in a separate project copy under `Artifacts/`, then ask the owner to stop.
+- If the open scene has unsaved changes, stop and tell the owner.
+- Change the scene with a targeted upgrade such as **Forest → Install Camp Setup**. Don't regenerate the world.
+- Don't commit `ProjectSettings.asset` changes that Unity makes when saving. Check `git status` before each commit.
+- Write simple, junior-level code with full if/else blocks and no conditional shorthand.
 
 ## Before handing off
 

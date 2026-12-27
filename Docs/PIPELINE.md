@@ -63,7 +63,7 @@ Start-Process $unity -ArgumentList $arguments -Wait
 3. `Output` is relative to the project, so the copy writes its build under `Artifacts/Verify/Artifacts/`. Read `builds.txt` there for the result and the exe path, then run the exe with the `-checkWalk` arguments above.
 4. Confirm the log contains `WALK ERRORS 0`. The exit code is the error count.
 
-Never edit the copy. Change the tracked project and copy again.
+Never edit this build copy. Change the tracked project and copy again. If the owner is in Play, prepare changes in a different copy, as described in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor).
 
 ### Measuring frame time
 

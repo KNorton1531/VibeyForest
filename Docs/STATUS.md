@@ -1,17 +1,37 @@
 # Vibey Forest · Current handoff
 
-27 December 2026 · Camp setup now has objectives, holding to work and a compass, awaiting the owner's playtest.
+27 December 2026 · Paused at the owner's request. The camp setup prototype is done and nothing is half finished.
 
 ## Start here
 
-- **Focus.** The owner has opened gameplay. The [idea sheet and roadmap](IDEAS.md) holds the direction. It is loose on purpose, and its suggestions are not approved work.
-- **Next action.** Get the owner's playtest feedback on [the objectives, holds and compass](#latest-change--objectives-holding-and-compass) and tune them. Confirm roadmap step 2 with the owner before starting it. Nothing is half finished.
-- **Branch.** Work on `World-dev`. The last game change adds objectives, holding to work and the compass to camp setup, which has not been played. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
+- **Where things stand.** The owner called camp setup a "perfect prototyping start", is merging it to `main`, and asked to pause. No work is in progress.
+- **Next action.** Roadmap step 2, first finds: a few bugs in the open and under stones, one collection log page, and saving. This is a suggestion. Agree the details with the owner before building anything. The questions to ask are under [Before first finds](IDEAS.md#before-first-finds).
+- **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
 
+## Gotchas
+
+The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor). These are the current facts behind them.
+
+- **Play state.** The owner often has Unity open and playing. Check before touching scripts or the scene, and never edit either during Play.
+- **ProjectSettings.asset.** Saving the scene from the open Editor once rewrote this file with older settings. That sets `enableFrameTimingStats` to 0, which breaks the CPU and GPU times on F8. The committed value of 1 is correct. Don't commit Unity's version.
+- **Footsteps error after a recompile during Play.** Known and not fixed. ForestWalker creates its footsteps in Awake, so a recompile clears them and movement logs an error every frame. Restarting Play clears it.
+- **Test copy.** `Artifacts/CampSetup` is over 2 GB, ignored by Git and safe for the owner to delete. It holds the only copy of the scripts used to test camp setup, so later tests would need new ones. Agents shouldn't delete it.
+- **Skipping the opening.** F1 has **Start with camp ready**, which is remembered between runs. If the opening doesn't appear, check whether it is on.
+
+## What is done
+
+- **World.** Lake, trails and camp in a stepped pixel-texture style, with a day and night cycle, four seasons, daily weather and morning mist.
+- **Movement.** Walk, sprint, jump, footsteps, and grabbing rocks and the hanging lantern by weight.
+- **Camp setup, roadmap step 1.** Boat start, dragging the backpack, holding to unpack and build, objectives, compass, and the F1 skip, restart and start-ready options. [Details](#latest-change--objectives-holding-and-compass)
+- **Performance tools.** F8 readout, `-showFps` logging, and a frame limit with F1 buttons.
+
+There are no finds, collection logs, skills or saving yet. Only the start-ready option is remembered between runs.
+
 ## What is approved
 
+- The camp setup prototype as a starting point: the boat start, backpack, holding to unpack and build, objectives and compass. The owner didn't comment on individual details such as hold times, wording or sizes, so treat those as adjustable.
 - The stepped pixel-texture style, seasonal daily weather and current world layout. [Texture reference](Reference/ApprovedTrail.png)
 - A fixed lamppost with a lantern swinging from its chain.
 - The quieter footsteps and wider step spacing, for now.
@@ -22,11 +42,14 @@ These come from earlier reviews. None is approved work, so ask before starting o
 
 - **Owner to judge by playing:** shimmer strength at dusk, preferred picture size (360p, 270p or 192p), left-click grab feel, rock markings while turning, and footstep volume.
 - **Possible world work:** lighting and water polish, which the owner named as future directions. Foliage cards were deferred from the campsite study. Spring and summer look the most alike.
+- **Small camp setup flaw:** some grass pokes through the boat.
 - **Not measured:** frame time while walking, in heavy weather, in other seasons or on slower hardware.
 
 ## Last verification
 
-- **Not built or run:** camp setup and the frame limit. The build and `-checkWalk` results below are from before both. That includes the backpack, objectives and compass.
+- **Never checked in a Windows build or with `-checkWalk`:** the frame limit, the readout fix after a recompile, and all of camp setup. The build and check results below are from before those changes.
+- **Camp setup** was checked by compiling in the open Editor, by scripted tests and still pictures in a separate copy, and by the owner playing it. The owner didn't report on specific cases. Still unconfirmed are uneven frame rates, Escape or focus loss partway through a hold, the F1 buttons at each stage, and the remembered start-ready option.
+- **Frame limit** compiles, but there is no recorded test or owner feedback for its F1 buttons.
 - On 27 December 2026 the Windows build with the framerate readout succeeded and its automated check passed with `WALK ERRORS 0` and exit code 0. The build of `ec4688b` before it passed too. The check covers both routes, sprint, jump, grabbing, weather, footsteps and the readout. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
 - Both were built from a separate project copy while the owner's Editor stayed open, using the [pipeline steps](PIPELINE.md#building-while-the-editor-is-open) as written. The first build took about three and a half minutes, including creating `Library`. The second took 25 seconds.
 - **Frame time.** Standing at camp at 1920 x 1080 windowed with VSync off, two five-second samples gave 987 and 999 FPS, about 1.0 ms average, with slowest frames of 4.5 and 13.6 ms. CPU was about 0.5 ms and GPU 0.7 ms. The PC has an RTX 4070 Ti and an i7-13700K, and the Unity Editor was open. The run ended normally after about 18 seconds instead of the planned 30, probably because the window was closed.
@@ -40,50 +63,31 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - **Objective box.** Top right, one page at a time: find a spot for camp, unpack, then the tent, fire and lantern together. Finished objectives are struck out, the page holds for 1.6 seconds, then the next one appears. It replaces the hint text and moves below the F8 readout. "Camp is ready" still appears at the end.
 - **Holding.** The bag, tent and firewood settle at their outline and wait. Aim and hold left click for 2, 3 and 2.5 seconds. Progress stays if the player lets go or looks away, and it needs a fresh press, so dragging can't run into it. The item shakes and the tent rises. The tent only becomes solid when finished. The lantern hangs instantly.
 - **Compass.** Top centre, only for "Find a spot for camp". The tent marker stops at the nearer end when camp is out of view. It hides while F1 is open, because the panel can reach it in a narrow window.
-- **Checked.** The scripts compile without errors in the open Editor, and its scene was upgraded through the menu. Tested in a separate project copy with an Editor script that calls the real setup, grab and hold code. Skip and restart passed from nine stages, including partway through a hold. Fresh press, kept progress, cancelling, the objective order, compass direction and distance, the clock hold and starting with camp ready passed. The eight simulated drags still reached camp. Still pictures at 800 x 600, 1024 x 768, 1280 x 720 and 1920 x 1080 showed no overlaps, including with F1 and F8 open.
-- **Not run.** No Play session, build or `-checkWalk`. Real mouse input, Escape and focus loss during a hold, animation and fades in motion are untested.
-- **Playtest request.**
-  1. Is the objective box easy to read, and is the strike-out held long enough?
-  2. Does the compass help on the way to camp without getting in the way?
-  3. Are the holds the right length, and is it clear that you let go and press again?
-  4. Pitch the tent from a few sides. Does it look right as it rises?
-  5. Try Escape, F1, Restart and Skip partway through a hold.
+- **Owner feedback on this version.** "Yep, perfect prototyping start."
+- **Checked.** The scripts compile without errors in the open Editor, and its scene was upgraded through the menu. Tested in a separate project copy with an Editor script that calls the real setup, grab and hold code. Skip and restart passed from nine stages, including partway through a hold. Fresh press, kept progress, cancelling, the objective order, compass direction and distance, the clock hold and starting with camp ready passed. The eight simulated drags still reached camp. Still pictures at 800 x 600, 1024 x 768, 1280 x 720 and 1920 x 1080 showed no overlaps. F1 and F8 were open together in the first three sizes.
+- **Not run by the agent.** No Play session, build or `-checkWalk`. See [Last verification](#last-verification) for what is still unconfirmed.
 
 ## Earlier change · One backpack for camp setup
 
 The owner played this version and called it great progress. The bag now waits to be unpacked, as described above.
-
 
 - **Owner feedback.** The first camp setup plays well and is a great start. Instead of dragging each part up the hill, the owner wants one bag to drag to camp and unpack there.
 - **What it does.** One 18 kg backpack starts beside the boat. At its outline in the clearing it unpacks into the tent, lantern and firewood, and their outlines appear. The flattened bag stays as scenery with no collider. The clock hold, "Camp is ready", F1 buttons, `-skipCamp` and `-checkWalk` start work as before.
 - **Dragging.** The bag slides along the ground and pulls harder when it falls behind. It passes through the player, and sprinting is off while holding it. Rocks and the hanging lantern keep their grab settings.
 - **Positions (X, Z).** Backpack start (23.0, 54.6), backpack outline (0.8, 0.4). The five unpack spots are around the outline, and spots near the player are skipped.
 - **Checked.** The scripts compile without errors in the open Editor. The saved scene was tested in a separate project copy with an Editor script that calls the real grab, movement and setup code. Eight simulated drags at walking speed reached camp with no drops or stalls: both trail directions and the open ground, looking level, ahead and down. The bag stayed put when released on slopes up to 15 degrees. Skip and restart worked packed, unpacked and partly placed. Unpacked items came to rest apart, and never overlapped the player from 96 positions around the bag.
-- **Not run.** No Play session, build or `-checkWalk`. Mouse feel, uneven frame rates, messages and the F1 buttons in play are untested.
-- **Playtest request.**
-  1. Drag the bag up the open ground, then restart from F1 and try the trail. Is it weighty without being a chore?
-  2. Does losing sprint while dragging feel right?
-  3. Is the bag's outline easy to find, and does unpacking feel good?
-  4. Place all three items. Are they easy to pick up and clear of each other?
-  5. Press Restart and Skip partway through.
+- **Not run at the time.** No Play session, build or `-checkWalk`. Mouse feel, uneven frame rates, messages and the F1 buttons in play are untested.
 
 ## Earlier change · Camp setup prototype
 
 The owner has played this version. Its three loose supplies are replaced by the backpack above.
 
-
 - **What it does.** The player starts on the shore beside a rowing boat. A tent (8 kg), lantern (2.4 kg) and firewood (5 kg) snap into outlines in the clearing, in any order. A short line of text says to carry them up, and "Camp is ready" appears at the end. Time holds at 16:00 until the lantern is hung.
 - **Debug.** F1 has **Skip camp setup**, **Restart camp setup** and **Start with camp ready**, which is remembered. `-skipCamp` works in a build. Details are in the [README](../README.md#set-up-camp) and [pipeline](PIPELINE.md#camp-setup).
 - **Positions (X, Z).** Shore start (24.5, 56.3), boat (21.9, 56.2), tent (-3.2, 3.8), lantern (0.0, 2.7), fire (2.9, 1.5). Camp start is unchanged at (-1, -2).
 - **Checked.** The scripts and shaders compile without errors in the open Editor. The saved scene was reopened in a separate project copy. References, starting states and ground heights were right, and nothing blocks the spawn, supplies or the step onto the trail. Placing, returning from the lake, stepping the player out of the tent, the clock hold, skip and restart passed when called from an Editor script. Still pictures of the shore and camp looked right.
-- **Not run.** No Play session, build or `-checkWalk`. Carrying with the mouse, how the supplies settle and handle on the hill, the F1 buttons, messages, the remembered toggle and the moving flames are untested in play.
+- **Not run at the time.** No Play session, build or `-checkWalk`. Carrying with the mouse, how the supplies settle and handle on the hill, the F1 buttons, messages, the remembered toggle and the moving flames are untested in play.
 - **Known limits.** Some grass pokes through the boat. Placing the tent while standing on its spot moves the player out in front. Nothing is saved, so camp starts again each run unless the toggle is on.
-- **Playtest request.**
-  1. Press Play. Is it clear what to pick up and which way to go?
-  2. Carry each item up. Is the walk too long, or any item awkward on the hill?
-  3. Do the outlines read well, and does the snap feel right?
-  4. Hang the lantern last and check that time starts and the lantern still swings.
-  5. Try the three F1 buttons, then restart Play with **Start with camp ready** on.
 
 ## Earlier change · Frame limit
 
