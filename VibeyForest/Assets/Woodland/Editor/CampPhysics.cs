@@ -20,6 +20,8 @@ static partial class Woodland
         if (scene.path!=ScenePath)
             throw new InvalidOperationException("Open the saved Woodland scene first.");
         root=scene.GetRootGameObjects().Single(g => g.name==Owner).transform;
+        // Camp setup already includes these props.
+        if (root.Find(SetupName)) return;
         var clock=root.GetComponent<ForestTime>();
         var campMesh=root.Find("Canvas and lantern").GetComponent<MeshFilter>();
         var props=root.Find(PropsName);

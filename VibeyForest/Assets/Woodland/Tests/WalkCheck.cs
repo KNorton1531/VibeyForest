@@ -53,6 +53,8 @@ public sealed class WalkCheck : MonoBehaviour
             Debug.LogError("Failed: "+name);
             errors++;
         }
+        var camp=FindAnyObjectByType<CampSetup>();
+        Check(camp && camp.Ready && !clock.held,"starts with camp ready");
         clock.paused=true;
         var picture=walker.picture;
         picture.enabled=false;

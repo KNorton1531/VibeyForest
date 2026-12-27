@@ -23,8 +23,8 @@ public sealed class CampGrabber : MonoBehaviour
         if (props)
         {
             var properties=new MaterialPropertyBlock();
-            foreach(var body in props.GetComponentsInChildren<Rigidbody>())
-            foreach(var renderer in body.GetComponentsInChildren<MeshRenderer>())
+            foreach(var body in props.GetComponentsInChildren<Rigidbody>(true))
+            foreach(var renderer in body.GetComponentsInChildren<MeshRenderer>(true))
             {
                 renderer.GetPropertyBlock(properties);
                 properties.SetFloat("_PropLocalDetail",1);
@@ -150,10 +150,14 @@ public sealed class CampGrabber : MonoBehaviour
             GUI.DrawTexture(new Rect(rect.x+1,rect.y+2,size,size),hand);
             GUI.color=held ? new Color(1,.79f,.44f) : Color.white;
             GUI.DrawTexture(rect,hand);
-            var label=new Rect(center.x-50,rect.yMax+2,100,24);
+            var label=new Rect(center.x-150,rect.yMax+2,300,24);
             weightStyle ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleCenter };
             weightStyle.fontSize=Mathf.Clamp(Mathf.RoundToInt(Screen.height/55f),12,20);
             string weight=item.mass.ToString("0.#",System.Globalization.CultureInfo.InvariantCulture)+" kg";
+            if (item.TryGetComponent<CampSupply>(out var supply))
+            {
+                weight=supply.label+"  "+weight;
+            }
             GUI.color=Color.white;
             weightStyle.normal.textColor=new Color(0,0,0,.88f);
             GUI.Label(new Rect(label.x+1,label.y+1,label.width,label.height),weight,weightStyle);

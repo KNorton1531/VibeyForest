@@ -37,6 +37,23 @@ public sealed class ForestWalker : MonoBehaviour
         Capture(!open);
     }
 
+    // Move without the controller blocking the jump to a new place.
+    public void Teleport(Vector3 position)
+    {
+        body.enabled = false;
+        transform.position = position;
+        body.enabled = true;
+        vertical = 0;
+    }
+
+    public void StartAt(Transform spot)
+    {
+        Teleport(spot.position);
+        transform.rotation = spot.rotation;
+        pitch = 7;
+        eyes.transform.localRotation = Quaternion.Euler(pitch,0,0);
+    }
+
     void Capture(bool active)
     {
         Cursor.lockState = active ? CursorLockMode.Locked : CursorLockMode.None;

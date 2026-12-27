@@ -15,6 +15,9 @@ public sealed class ForestTime : MonoBehaviour
     [Range(0,24)] public float startHour = 16;
     public Season initialSeason = Season.Autumn;
     public bool paused;
+    // Camp setup holds the afternoon until the lantern is hung. F2 also ends the hold.
+    [HideInInspector] public bool held;
+    public bool Frozen => paused || held;
     public float speed = 1;
     public Season Current { get; private set; }
     public double Hours { get; private set; }
@@ -34,10 +37,16 @@ public sealed class ForestTime : MonoBehaviour
 
     public void Tick(double seconds)
     {
-        if (!paused) Hours += seconds * speed * 24 / (60 * Math.Max(.1, minutesPerDay));
+        if (!Frozen) Hours += seconds * speed * 24 / (60 * Math.Max(.1, minutesPerDay));
     }
 
     public void SetHour(float hour) => Hours = Math.Floor(Hours / 24) * 24 + Mathf.Clamp(hour,0,23.999f);
+    public void TogglePause()
+    {
+        paused = !Frozen;
+        held = false;
+    }
+
     public void AdvanceHour() => Hours += 1;
     public void AdvanceDay() => Hours += 24;
     public void SelectSeason(Season value) => Current = value;
@@ -62,7 +71,7 @@ public sealed class ForestTime : MonoBehaviour
         if (keys != null && !walker.testing)
         {
             if (keys.f1Key.wasPressedThisFrame || (MenuOpen && keys.escapeKey.wasPressedThisFrame)) ToggleMenu();
-            if (keys.f2Key.wasPressedThisFrame) paused = !paused;
+            if (keys.f2Key.wasPressedThisFrame) TogglePause();
             if (keys.f3Key.wasPressedThisFrame) AdvanceHour();
             if (keys.f4Key.wasPressedThisFrame) NextSeason();
             if (keys.f5Key.wasPressedThisFrame) SetHour(12);
@@ -88,7 +97,17 @@ public sealed class ForestTime : MonoBehaviour
         sun.color = Color.Lerp(new Color(1,.53f,.26f),new Color(1,.95f,.83f),Mathf.Clamp01(altitude*1.8f));
         Shader.SetGlobalVector("_ForestTime",new Vector4(day,dusk,(int)Current,1));
         Shader.SetGlobalVector("_ForestSun",direction);
-        Shader.SetGlobalVector("_ForestLamp",movingLantern ? movingLantern.position : lantern);
+        Vector3 lamp = lantern;
+        if (movingLantern)
+        {
+            lamp = movingLantern.position;
+            if (!movingLantern.gameObject.activeInHierarchy)
+            {
+                // The lantern isn't hung yet, so move its glow far out of sight.
+                lamp = Vector3.down * 5000;
+            }
+        }
+        Shader.SetGlobalVector("_ForestLamp",lamp);
     }
 
     void OnDisable()

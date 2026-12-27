@@ -104,6 +104,12 @@ static partial class Woodland
 
     static void CampCanvas()
     {
+        CampTent();
+        CampRing();
+    }
+
+    static void CampTent()
+    {
         V t=P(-2.2f,2.55f), right=new(.79f,0,.61f),back=new(-.61f,0,.79f);
         V peak=t+V.up*2.24f, rear=back*3.3f;
         var canvas=C(0xda8343);
@@ -119,6 +125,10 @@ static partial class Woodland
         }
         Tri(t-right*.98f+back*.04f,peak+back*.04f,t+right*.98f+back*.04f,C(0x382638));
         Stem(peak,peak+rear,.065f,.065f,trim);
+    }
+
+    static void CampRing()
+    {
         V ring=P(2.9f,1.5f);
         Stem(ring,ring+V.up*.04f,.79f,.79f,C(0x49392f),14);
         for(int i=0;i<12;i++) Boulder(ring+Rad(i*PI/6)*.81f,new(.24f,.22f,.24f),C(0x776860,R(.7f,1.22f)),5);
@@ -151,15 +161,7 @@ static partial class Woodland
                     middle+side*(.031f*Sin(b))+V.up*(.044f*Cos(b)),.009f,.009f,chain,4);
             }
         }
-        Stem(lamp,lamp+V.up*.36f,.144f,.144f,C(0xffdf78,1,Surface.Flame),8);
-        Stem(lamp-V.up*.06f,lamp,.18f,.18f,trim,8);
-        Stem(lamp+V.up*.34f,lamp+V.up*.49f,.22f,.05f,trim,8);
-        Stem(lamp+V.up*.48f,lamp+V.up*.59f,.022f,.022f,trim);
-        for(int i=0;i<4;i++)
-        {
-            V a=lamp+Rad(i*PI/2)*.143f;
-            Stem(a,a+V.up*.36f,.016f,.016f,trim,4);
-        }
+        LanternBody(lamp,C(0xffdf78,1,Surface.Flame));
         var go=Bake("Swinging lantern",origin:hinge);
         ColliderBox(go,lamp-hinge+V.up*.23f,new(.38f,.59f,.38f));
         var body=CampBody(go,2.4f);
@@ -179,6 +181,20 @@ static partial class Woodland
         glow.SetParent(go.transform,false);
         glow.localPosition=lamp-hinge+V.up*.18f;
         return glow;
+    }
+
+    static void LanternBody(V lamp,Color glass)
+    {
+        var trim=C(0x613d30);
+        Stem(lamp,lamp+V.up*.36f,.144f,.144f,glass,8);
+        Stem(lamp-V.up*.06f,lamp,.18f,.18f,trim,8);
+        Stem(lamp+V.up*.34f,lamp+V.up*.49f,.22f,.05f,trim,8);
+        Stem(lamp+V.up*.48f,lamp+V.up*.59f,.022f,.022f,trim);
+        for(int i=0;i<4;i++)
+        {
+            V a=lamp+Rad(i*PI/2)*.143f;
+            Stem(a,a+V.up*.36f,.016f,.016f,trim,4);
+        }
     }
 
     static void ColliderBox(GameObject go,V center,V size)

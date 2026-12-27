@@ -3,6 +3,7 @@ using UnityEngine;
 public sealed class ForestPreview : MonoBehaviour
 {
     public ForestTime clock;
+    public CampSetup camp;
     readonly string[] seasons = { "Spring", "Summer", "Autumn", "Winter" };
     readonly string[] times = { "Dawn", "Noon", "Dusk", "Midnight" };
     readonly float[] hours = { 6,12,18,0 };
@@ -57,6 +58,32 @@ public sealed class ForestPreview : MonoBehaviour
         if (Button(267, 496, 77, "No limit", limiter.Current == FrameLimit.Unlimited))
         {
             limiter.Apply(FrameLimit.Unlimited);
+        }
+    }
+
+    // Shortcuts for testing, so the opening doesn't have to be played every time.
+    void CampRows()
+    {
+        if (camp == null)
+        {
+            return;
+        }
+        if (Button(18, 538, 157, "Skip camp setup", camp.Ready))
+        {
+            camp.Skip();
+        }
+        if (Button(186, 538, 158, "Restart camp setup"))
+        {
+            camp.Restart();
+        }
+        string startLabel = "Start with camp ready: Off";
+        if (CampSetup.StartReady)
+        {
+            startLabel = "Start with camp ready: On";
+        }
+        if (Button(18, 576, 326, startLabel, CampSetup.StartReady))
+        {
+            CampSetup.StartReady = !CampSetup.StartReady;
         }
     }
 
@@ -166,9 +193,9 @@ public sealed class ForestPreview : MonoBehaviour
         if (!clock.MenuOpen) return;
         label ??= new GUIStyle(GUI.skin.label) { padding=new RectOffset() };
         var old=GUI.matrix;
-        float scale=Mathf.Min(Mathf.Clamp(Screen.height/800f,1,1.65f),Screen.width/386f,Screen.height/611f);
+        float scale=Mathf.Min(Mathf.Clamp(Screen.height/800f,1,1.65f),Screen.width/386f,Screen.height/677f);
         GUI.matrix=Matrix4x4.TRS(new Vector3(12*scale,12*scale,0),Quaternion.identity,Vector3.one*scale);
-        Fill(new Rect(0,0,362,586),ink);
+        Fill(new Rect(0,0,362,652),ink);
         Fill(new Rect(0,0,362,3),accent);
         Text(new Rect(18,10,164,32),"VIBEY FOREST",12,muted);
         if(Button(182,10,108,weatherPage?"Visual preview":"Weather",weatherPage)) weatherPage=!weatherPage;
@@ -194,7 +221,7 @@ public sealed class ForestPreview : MonoBehaviour
             if(Button(18+83*i,225,77,seasons[i],(int)clock.Current==i))
                 clock.SelectSeason((Season)i);
         }
-        if(Button(18,150,122,clock.paused?"Resume   F2":"Pause   F2")) clock.paused=!clock.paused;
+        if(Button(18,150,122,clock.Frozen?"Resume   F2":"Pause   F2")) clock.TogglePause();
         for(int i=0;i<3;i++)
             if(Button(147+i*68,150,61,speeds[i]+"x",clock.speed==speeds[i])) clock.speed=speeds[i];
         Text(new Rect(18,195,310,22),"SEASON    /    F4 TO CYCLE",12,muted);
@@ -219,7 +246,8 @@ public sealed class ForestPreview : MonoBehaviour
         if(Button(18,454,157,"Camp art",picture.campStudy)) picture.campStudy=!picture.campStudy;
         if(Button(186,454,158,"Scenery motion",picture.sceneryMotion)) picture.sceneryMotion=!picture.sceneryMotion;
         FrameRateRow();
-        Text(new Rect(18,546,330,26),"F3   +1 hour      F5   Noon      Esc   Back to walk",13,muted);
+        CampRows();
+        Text(new Rect(18,616,330,26),"F3   +1 hour      F5   Noon      Esc   Back to walk",13,muted);
         GUI.matrix=old;
     }
 }

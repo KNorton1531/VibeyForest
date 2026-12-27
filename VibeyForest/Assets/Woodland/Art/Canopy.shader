@@ -17,6 +17,7 @@ Shader "Vibey/Canopy"
  float _WeatherPuddles;
  float4 _ForestVisibility; // ground mist, exceptional clarity
  float3 _ForestSun, _ForestLamp;
+ float4 _ForestFire; // position, brightness. Zero until the campfire is lit.
  TEXTURE2D(_TerrainBlend);
  SAMPLER(sampler_TerrainBlend);
  CBUFFER_START(UnityPerMaterial)
@@ -280,6 +281,8 @@ Shader "Vibey/Canopy"
    float warmth=(1-day*.9)*flicker;
    float r2=dot(lampDelta,lampDelta);
    rgb+=c*float3(1,.355,.07)*warmth*max(0,5/(.55+r2)-.13)*_ForestTime.w;
+   float3 fireDelta=i.world-_ForestFire.xyz;
+   rgb+=c*float3(1,.33,.06)*(1-day*.88)*max(0,4.2/(.7+dot(fireDelta,fireDelta))-.13)*_ForestFire.w;
    if(id==FLAME) rgb=float3(1.6,.76,.19)*flicker;
    // Warm light scattered around the lantern, only when the view reaches it.
    float3 toLamp=_ForestLamp-_WorldSpaceCameraPos;
