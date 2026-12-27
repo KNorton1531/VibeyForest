@@ -6,16 +6,18 @@
 
 ## The idea
 
-A cozy, first-person collecting game on a smallish island, with the nostalgic feel of a 2000s handheld. Each day you wander out to see what is new, find things, fill your collection logs and slowly turn a tent into a log cabin.
+A cozy, first-person collecting game on a smallish island, with the nostalgic feel of a 2000s handheld. You are a researcher sent to study the island. Each day you wander out to see what is new, find things, fill your collection logs and slowly turn a tent into a log cabin.
 
-Fun and charm beat realism. The game doesn't always have to make logical sense. Mining a fallen star might give you a toy or a new skin for your tent. Animal Crossing is the reference for that mix of logic and silliness, and Old School RuneScape for skills, loot rolls and collection logs. Use both as inspiration and copy nothing.
+Fun and charm beat realism. The game doesn't always have to make logical sense. Mining a fallen star might give you a toy or a new skin for your tent. Animal Crossing is the reference for that mix of logic and silliness, and Old School RuneScape for skills, loot rolls and collection logs. Nintendogs is the reference for finding odd items you can play with in different ways. Use them all as inspiration and copy nothing.
+
+Slight fantasy is welcome when it adds fun, such as a gadget that pauses time at night. No spells or magic system.
 
 ## A day on the island
 
 1. Wake up at home and see what the day is like.
 2. Go exploring. What you find depends on the time of day, the season and any event.
 3. Look closely. Move a stone, check a log, mine a rock, follow something flying past.
-4. Bring your finds home. Log them, display them, or put them towards progress.
+4. Bring your finds home. Log them, report them to your contact and put them on display. You always keep what you find.
 5. Sleep, and the island refreshes.
 
 | Carries over to the next day | Fresh each day |
@@ -55,12 +57,32 @@ Collection logs are a big part of the game. Every group should be fun to find an
 | Fish | Fishing in the lake | Tanks and displays |
 | Plants | Foraging around the forest | Pots and pressed displays |
 | Fossils and minerals | Mining | Build up a skeleton or display piece by piece |
-| Toys | Surprise drops from stars, storms and rare rolls | Pick them up, throw them and play with them |
+| Toys | Surprise drops from stars, storms and rare rolls | Each one plays differently. Throw it, roll it, wind it up |
+| Gadgets | Rare surprise finds from anywhere, weighted by how useful they are | Do something odd or handy, such as pausing time |
 | Skins | Surprise drops, such as a new look for your tent | Change how home looks |
 | Trophies | *Suggestion:* earned from milestones | Trophy cases |
 | Tools | *Suggestion:* upgrades from the catalogue | Reach better finds |
 | Decor and furniture | Catalogue and surprise finds | Make home yours |
 | Materials | Undecided. No resource grind such as chopping wood | Could be rare parts for displays |
+
+## Gadgets and handy finds
+
+Fun items you never need, but are glad to find. Some just make you smile, and some make life easier. Which ones turn up, and when, is a bit random, so every playthrough gets its own perks.
+
+- Pause time, for example to make a good night last longer.
+- Change the weather for the next day.
+- *Suggestion:* a detector that hums near hidden things, or a jar that attracts night bugs.
+
+The more useful a gadget is, the rarer it should be. *Suggestion:* give the strong ones a limit, such as one use a day, and never make one a requirement for progress.
+
+## Your research contact
+
+You are in touch with someone off the island who is interested in what you find. Report a discovery and they reward you. There is no selling and no need for a currency, and you never give up your collection.
+
+- Rewards help with upgrades, decor and tools.
+- *Suggestion:* they write by letter or radio, and rewards arrive by the same boat that dropped you off.
+- *Suggestion:* they sometimes ask about something specific, such as a moth seen on misty mornings. This gives a gentle goal for the day.
+- *Suggestion:* new discoveries and finished log pages give the best rewards.
 
 ## Skills
 
@@ -70,9 +92,9 @@ Levelling should feel like OSRS, but cozy. *Suggestion:* start with Mining, Bug 
 
 - Start with a **tent and a fire**. Work up to a **log cabin**.
 - You can go inside your home. The tent is a tiny room, and each upgrade gives more space.
-- Free building in the world is not a focus. At most, a **catalogue** lets you add things such as trophy cases or a place to sell your items.
-- Upgrades come from **selling finds** or from something like **researching** them, not from gathering wood.
-- *Suggestion:* use both. Selling duplicates buys decor and furniture. Researching new finds unlocks the next home upgrade.
+- Free building in the world is not a focus. At most, a **catalogue** lets you add things such as trophy cases and displays.
+- Upgrades come from **research rewards**, not from selling finds or gathering wood.
+- *Suggestion:* reaching a research milestone unlocks the next home upgrade.
 
 ## Opening · Setting up camp
 
@@ -94,13 +116,15 @@ A rough order. Only step 1 is agreed as next. Confirm each later step with the o
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.
-6. **Progress.** Selling or researching, the catalogue and the first home upgrade.
-7. **Grow it.** More groups, events, skills and home upgrades, up to the log cabin.
+6. **Progress.** The research contact, rewards, the catalogue and the first home upgrade.
+7. **Grow it.** More groups, gadgets, events, skills and home upgrades, up to the log cabin.
 
 ## Decide later
 
 - Starting season, and how many days a season lasts. Sleeping currently moves to the next season every time.
-- Whether progress comes from selling, researching or both, and what each home upgrade asks for.
+- Who the research contact is, how you talk to them, and what each home upgrade asks for.
+- What duplicate finds are good for, now that nothing is sold.
+- Which gadgets exist, how rare they are and whether they have limits.
 - What the materials group is for, if it stays.
 - Whether animals are caught, befriended or just spotted.
 - How far to turn the map into a full island. Some edges are currently closed off by woodland instead of water.
