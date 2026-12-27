@@ -1,19 +1,19 @@
 # Standing instructions for development agents
 
-Use the repository as the handoff between chats and agents. Follow the owner's current brief. This world-only plan supersedes earlier mushroom, cottage, collection and Blender milestones. Keep the game direction flexible.
+Use the repository as the handoff between chats and agents. Follow the owner's current brief. The [idea sheet and roadmap](Docs/IDEAS.md) holds the current game direction and supersedes earlier mushroom, cottage, collection and Blender milestones. Keep it flexible.
 
-**Current focus: the world and its atmosphere.** The owner will add gameplay once the world is fleshed out. There is deliberately no gameplay loop plan yet, so don't write one or treat it as missing work. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
+**Current focus: first gameplay.** The owner opened gameplay on 27 December 2026. Follow the [idea sheet and roadmap](Docs/IDEAS.md), which is loose on purpose. Its suggestions and later roadmap steps are not approved work, so confirm each step with the owner before starting it. Update the sheet when the owner changes direction. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
 
 ## Start or resume work
 
-1. Check the current Git branch, working tree and recent commits. Read [the current handoff](Docs/STATUS.md), [the design brief](Woodland-Prototype.md) and [the Unity pipeline](Docs/PIPELINE.md) before editing.
+1. Check the current Git branch, working tree and recent commits. Read [the current handoff](Docs/STATUS.md), [the idea sheet](Docs/IDEAS.md), [the design brief](Woodland-Prototype.md) and [the Unity pipeline](Docs/PIPELINE.md) before editing.
 2. Confirm the active milestone and next action against the owner's latest request and the actual project. Record any durable decision made in chat in the appropriate project document.
 3. Keep `main` playable. Do development on the current work branch or a short-lived branch from `main`. Preserve the owner's local edits and branch choice. The owner reviews and merges through Fork.
 
 ## Your responsibility
 
 - The owner directs by prompt, reviews screenshots and playtests. Implement the requested step end to end. Create original assets, code, prefabs, materials and scene connections. Minimise manual Editor steps. Do not require Blender.
-- Use the smallest change that makes the current walk more convincing. Build the current milestone only unless asked to continue. Never add future gameplay, item assets, interactable props, a HUD or weather on your own initiative.
+- Use the smallest change that completes the current step. Build the current milestone only unless asked to continue. Never add gameplay from later roadmap steps, item assets, interactable props, a HUD or weather on your own initiative.
 - Keep the camera first person. Treat the reference games as visual inspiration. Do not copy characters, scenes or assets.
 - Inspect the workspace, installed versions, project root and Git state. Preserve existing user changes and Unity metadata. Prefer reversible local decisions. Never overwrite a hand-edited scene, install paid dependencies, publish or push without authorisation.
 - Separate the stable layout from its seasonal appearance. Avoid generic engines, procedural world streaming and services for hypothetical future mechanics. Put tuning values in a small number of editable settings.
@@ -25,5 +25,5 @@ Use the repository as the handoff between chats and agents. Follow the owner's c
 
 - A session can end without warning. Commit finished steps to the work branch as you go, and record unfinished work in STATUS.md before starting anything long.
 - Update [Docs/STATUS.md](Docs/STATUS.md) for each meaningful change and before pausing incomplete work. Keep its top section current. Record what changed, what remains, checks actually run and their results, any blocker or owner feedback, and the next concrete action. For a playable change, include the scene or build, relevant controls and a focused playtest request.
-- Update [README.md](README.md) for changed setup or controls, [Docs/PIPELINE.md](Docs/PIPELINE.md) for changed build or verification procedures, and [Woodland-Prototype.md](Woodland-Prototype.md) for approved design changes. Update this file for durable workflow rules. Keep client-specific agent files as pointers to this file.
+- Update [README.md](README.md) for changed setup or controls, [Docs/PIPELINE.md](Docs/PIPELINE.md) for changed build or verification procedures, [Docs/IDEAS.md](Docs/IDEAS.md) for game direction and roadmap changes, and [Woodland-Prototype.md](Woodland-Prototype.md) for approved world and visual changes. Update this file for durable workflow rules. Keep client-specific agent files as pointers to this file.
 - Include the relevant docs with the corresponding change in Git so the handoff follows the branch. Label screenshots, logs and builds under `Artifacts/` as local and give a way to reproduce important checks from a fresh clone. Keep older review notes below the current handoff when they are still useful.

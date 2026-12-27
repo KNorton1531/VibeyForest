@@ -36,7 +36,8 @@ The outer folder is the Git repository. Keep Assets, Packages and ProjectSetting
 
 Open the repository root in your agent and say: “Read AGENTS.md and Docs/STATUS.md, check the current branch, and continue from the current handoff.” If the client does not load repository instructions automatically, attach or point it to those files.
 
-- [Design direction](Woodland-Prototype.md)
+- [Idea sheet and roadmap](Docs/IDEAS.md)
+- [World and visual direction](Woodland-Prototype.md)
 - [Development instructions](AGENTS.md)
 - [Generation and testing](Docs/PIPELINE.md)
 - [Current handoff and build](Docs/STATUS.md)

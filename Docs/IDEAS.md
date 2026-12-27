@@ -1,0 +1,107 @@
+# Vibey Forest · Idea sheet and roadmap
+
+27 December 2026 · A loose starting point. Everything here can change.
+
+**How to read this.** Plain text is the owner's direction. Lines marked *Suggestion* are ideas the owner has not confirmed. Anything under [Decide later](#decide-later) is open, so ask before settling it.
+
+## The idea
+
+A cozy, first-person collecting game on a smallish island, with the nostalgic feel of a 2000s handheld. Each day you wander out to see what is new, find things, fill your collection logs and slowly turn a tent into a log cabin.
+
+Fun and charm beat realism. The game doesn't always have to make logical sense. Mining a fallen star might give you a toy or a new skin for your tent. Animal Crossing is the reference for that mix of logic and silliness, and Old School RuneScape for skills, loot rolls and collection logs. Use both as inspiration and copy nothing.
+
+## A day on the island
+
+1. Wake up at home and see what the day is like.
+2. Go exploring. What you find depends on the time of day, the season and any event.
+3. Look closely. Move a stone, check a log, mine a rock, follow something flying past.
+4. Bring your finds home. Log them, display them, or put them towards progress.
+5. Sleep, and the island refreshes.
+
+| Carries over to the next day | Fresh each day |
+| --- | --- |
+| Home, decor and displays | Mineable rocks |
+| Skills, tools and unlocks | Bugs, animals and plants to find |
+| Collection logs and items you own | What is hiding under stones and logs |
+| | Weather and events |
+
+The island's land stays the same so players get to know it. The lake is the barrier around it.
+
+## Finding things
+
+- **Out in the open.** Some bugs fly or crawl around the world, ready to spot and catch.
+- **Hidden.** Some only appear when you interact, such as moving a stone or rolling a log. This uses the existing grab physics.
+- **Mining.** Rocks around the island, refreshed daily.
+- **Loot rolls.** If you meet the requirements, you roll a loot table. Skill level, tool, time, season and events can all affect it.
+- *Suggestion:* slowly raise the odds of a rare find during a dry streak.
+
+## Events
+
+Events give a reason to drop everything and go and look. Several can build on weather the game already has.
+
+- **Shooting star.** Lands somewhere on the island. Go and mine it for a chance at something special or silly.
+- **Storm.** *Suggestion:* washes odd things ashore and shakes things out of the trees.
+- **Misty morning.** *Suggestion:* brings out rare moths and animals.
+- **Heavy rain.** *Suggestion:* frogs gather around puddles.
+
+## Collection groups
+
+Collection logs are a big part of the game. Every group should be fun to find and fun to show off.
+
+| Group | How you find it | What makes it fun |
+| --- | --- | --- |
+| Bugs | Catch them in the open or under stones and logs. Depends on season and time of day | Display cases, and some only come out at night |
+| Animals | *Suggestion:* watch or befriend them instead of catching | Rare ones could follow you home |
+| Fish | Fishing in the lake | Tanks and displays |
+| Plants | Foraging around the forest | Pots and pressed displays |
+| Fossils and minerals | Mining | Build up a skeleton or display piece by piece |
+| Toys | Surprise drops from stars, storms and rare rolls | Pick them up, throw them and play with them |
+| Skins | Surprise drops, such as a new look for your tent | Change how home looks |
+| Trophies | *Suggestion:* earned from milestones | Trophy cases |
+| Tools | *Suggestion:* upgrades from the catalogue | Reach better finds |
+| Decor and furniture | Catalogue and surprise finds | Make home yours |
+| Materials | Undecided. No resource grind such as chopping wood | Could be rare parts for displays |
+
+## Skills
+
+Levelling should feel like OSRS, but cozy. *Suggestion:* start with Mining, Bug Catching, Fishing and Foraging. Woodcutting is out, because the owner doesn't want to gather resources like wood.
+
+## Home and progression
+
+- Start with a **tent and a fire**. Work up to a **log cabin**.
+- You can go inside your home. The tent is a tiny room, and each upgrade gives more space.
+- Free building in the world is not a focus. At most, a **catalogue** lets you add things such as trophy cases or a place to sell your items.
+- Upgrades come from **selling finds** or from something like **researching** them, not from gathering wood.
+- *Suggestion:* use both. Selling duplicates buys decor and furniture. Researching new finds unlocks the next home upgrade.
+
+## Opening · Setting up camp
+
+Keep this short and simple.
+
+1. The player starts near a boat on the shore, with camp supplies beside it.
+2. Carry the tent, lantern and firewood up to the clearing using the grab physics.
+3. Drop each one near its outline and it snaps into place. The firewood is a prop here, not a resource.
+4. *Suggestion:* hold the clock at late afternoon until the lantern is hung, then let the first evening begin.
+
+**Needed with it:** a debug option to skip camp setup and start with a finished camp, so it doesn't have to be repeated in every build.
+
+## Roadmap
+
+A rough order. Only step 1 is agreed as next. Confirm each later step with the owner before starting it.
+
+1. **Camp setup.** Boat start, carry and snap, and the debug skip.
+2. **First finds.** *Suggestion:* a few bugs, in the open and under stones, with one collection log page and saving.
+3. **Fresh days.** Finds that depend on time and season, and refresh each day.
+4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
+5. **Go inside the tent.** A tiny room with a first display.
+6. **Progress.** Selling or researching, the catalogue and the first home upgrade.
+7. **Grow it.** More groups, events, skills and home upgrades, up to the log cabin.
+
+## Decide later
+
+- Starting season, and how many days a season lasts. Sleeping currently moves to the next season every time.
+- Whether progress comes from selling, researching or both, and what each home upgrade asks for.
+- What the materials group is for, if it stays.
+- Whether animals are caught, befriended or just spotted.
+- How far to turn the map into a full island. Some edges are currently closed off by woodland instead of water.
+- The final list of skills and how levels work.

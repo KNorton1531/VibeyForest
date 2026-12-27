@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-27 December 2026 · Framerate readout and frame limit added, ready for the next world or atmosphere brief.
+27 December 2026 · Gameplay idea sheet and roadmap written, camp setup is next.
 
 ## Start here
 
-- **Focus.** The owner is getting the world and atmosphere right first. Gameplay comes later and has no plan yet, on purpose. Don't propose or build a gameplay loop unless asked.
-- **Next action.** Take the owner's next world or atmosphere brief. Nothing is half finished. If there is no brief, offer one or two items from the open list below and wait for a choice.
+- **Focus.** The owner has opened gameplay. The [idea sheet and roadmap](IDEAS.md) holds the direction. It is loose on purpose, and its suggestions are not approved work.
+- **Next action.** Wait for the owner's go-ahead on the idea sheet, then build roadmap step 1, [camp setup](IDEAS.md#opening--setting-up-camp), including a debug option to skip it. No gameplay has been built yet. Nothing is half finished.
 - **Branch.** Work on `World-dev`. The last game change is a fix for the framerate readout, which compiles but has not been confirmed in Play. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.

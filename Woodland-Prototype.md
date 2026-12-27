@@ -10,7 +10,7 @@ Start beside a canvas tent in a Finnish-inspired pine forest. Through the trunks
 
 Build a small world, comfortable movement, a handheld-style picture, a day/night cycle and four seasons. The first gameplay experiment lets the player swing the chain-hung campsite lantern and move three rocks with different masses. Time controls are development tools.
 
-Later, discoveries and skills could unlock camp improvements and conveniences. A large collection of illustrated cards or log entries could give players reasons to return. Keep space around camp for that possibility. Leave the rules open. The world and its atmosphere come first, and gameplay planning waits until the owner asks for it.
+Later, discoveries and skills could unlock camp improvements and conveniences. A large collection of illustrated cards or log entries could give players reasons to return. Keep space around camp for that possibility. Leave the rules open. The owner has since opened gameplay planning. See the [idea sheet and roadmap](Docs/IDEAS.md), which takes priority over this brief on gameplay.
 
 **Atmospheric weather.** Each day rolls a season-weighted sky and only cloudy days can get precipitation. Summer is usually clearer and drier. Rain varies from drizzle to heavy rain in spring, summer and autumn. Winter uses snowfall instead. Wind varies on clear and cloudy days and occasionally carries visible streaks. Puddles spread on flatter ground in heavier rain. Winter ground cover belongs to the seasonal appearance.
 
