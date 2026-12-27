@@ -117,6 +117,24 @@ Shader "Vibey/Canopy"
    return c;
  }
 
+ float2 TerrainCoverage(float2 world, float2 uv, float2 softCoverage)
+ {
+   // World-aligned texels give the edge small steps without following the terrain mesh grid.
+   const float cellsPerMetre=9;
+   float2 cell=floor(world*cellsPerMetre);
+   float2 origin=(cell+.5)/cellsPerMetre;
+   float2 footprintX=ddx(uv), footprintY=ddy(uv);
+   float2 snappedUV=uv+(origin-world)/float2(150,120);
+   float2 coverage=SAMPLE_TEXTURE2D_GRAD(_TerrainBlend,sampler_TerrainBlend,snappedUV,
+       footprintX,footprintY).rg;
+   coverage=smoothstep(.11,.89,coverage);
+   float2 variation=float2(CampHash(cell),CampHash(cell+31))-.5;
+   float2 bands=floor(coverage*4+.5+variation*.92)*.25;
+   float footprint=max(length(ddx(world)),length(ddy(world)))*cellsPerMetre;
+   float strength=.72*(1-smoothstep(.65,1.75,footprint));
+   return lerp(softCoverage,saturate(bands),strength);
+ }
+
  half4 frag(V i):SV_Target {
    float3 ray=i.world-_WorldSpaceCameraPos;
    float3 v=normalize(ray);
@@ -146,6 +164,7 @@ Shader "Vibey/Canopy"
    {
        float2 uv=(i.world.xz+float2(75,57.5))/float2(150,120);
        float3 blend=SAMPLE_TEXTURE2D(_TerrainBlend,sampler_TerrainBlend,uv).rgb;
+       blend.rg=TerrainCoverage(i.world.xz,uv,blend.rg);
        pathWeight=blend.r*(1-blend.g);
        float3 mossBase=lerp(float3(.117,.231,.064),float3(.294,.414,.103),blend.b);
        float3 dirtBase=float3(.485,.328,.165)*lerp(.91,1.09,blend.b);

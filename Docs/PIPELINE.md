@@ -58,6 +58,7 @@ The -checkWalk comparison includes BeforeCampStudy, Camp and CampMotion from the
 **Forest → Bake Terrain Appearance** updates the tracked `Generated/Terrain Blend.png` mask and its material binding without editing the scene. Assembly also calls this bake. The mask uses the existing spline, clearing and shoreline. Its linear RGB channels store dirt coverage, sand coverage and broad moss variation. Canopy.shader samples them with mipmaps and blends the seasonal colours and pixel motifs in world space. Keep its sampling bounds aligned with TerrainAppearance.cs and Landscape.cs.
 
 Camp art controls the pixel marks, strongest near camp. The trail and beach keep their blended base when Camp art is off.
+Canopy.shader also samples dirt and sand coverage on a fine world-space grid and blends those stepped values with the continuous mask. The stepped contribution fades as texels become smaller on screen. Adjust `TerrainCoverage` for the edge treatment.
 
 ## 03–04 · One clock, four appearances
 

@@ -2,6 +2,11 @@
 
 27 December 2026 · Terrain texture pass on World-dev.
 
+- **Current review** — The owner asked for a middle ground between the original hard squares and the smooth gradient. Dirt and sand now blend through small, irregular pixel steps near the player. The steps soften at distance. Compare the [updated trail](../Artifacts/02/SurfaceDetail/20261227-164845/Trail6.png) with the [smooth pass](../Artifacts/02/SurfaceDetail/20261227-164013/Trail6.png).
+- [Current Windows build](../Artifacts/02/SurfaceDetail/20261227-164845/Vibey%20Forest.exe) · [Lakeshore](../Artifacts/02/SurfaceDetail/20261227-164845/Trail30.png) · [Winter midnight](../Artifacts/02/SurfaceDetail/20261227-164845/WinterNight66.png). The build compiled and [both automated routes passed](../Artifacts/02/SurfaceDetail/20261227-164845/walk.log) with zero errors. The main Play session was left alone. Restart Play to check the edge in motion.
+
+### Previous surface pass
+
 - The owner liked the campsite texture direction and asked for softer ground borders and more detail on existing assets. Lighting, water and weather are directions for future visual work.
 - Dirt, moss and beach sand now share a continuous mask baked from the existing trail, clearing and shoreline. Seasonal colours, pixel marks and night trail visibility follow the same blend. The scene, collision and handheld resolution are unchanged.
 - Added small grit, mineral flecks, foliage marks and a canvas weave. Camp art controls their visibility. The base terrain blend stays active. The shader keeps these motifs crisp nearby and fades them as they recede.
