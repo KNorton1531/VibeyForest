@@ -8,7 +8,7 @@ Start beside a canvas tent in a Finnish-inspired pine forest. Through the trunks
 
 ## The boundary
 
-Build a small world, comfortable movement, a handheld-style picture, a day/night cycle and four seasons. The first gameplay experiment lets the player grab and move the campsite lamppost and three rocks with different masses. Time controls are development tools.
+Build a small world, comfortable movement, a handheld-style picture, a day/night cycle and four seasons. The first gameplay experiment lets the player swing the chain-hung campsite lantern and move three rocks with different masses. Time controls are development tools.
 
 Later, discoveries and skills could unlock camp improvements and conveniences. A large collection of illustrated cards or log entries could give players reasons to return. Keep space around camp for that possibility. Leave the rules open.
 

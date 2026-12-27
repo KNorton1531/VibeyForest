@@ -3,6 +3,7 @@ Shader "Vibey/Canopy"
  Properties {
    [HideInInspector] _TerrainBlend("Terrain Blend", 2D) = "black" {}
    [HideInInspector] _HasTerrainBlend("Has Terrain Blend", Float) = 0
+   [HideInInspector] _PropLocalDetail("Prop Local Detail", Float) = 0
  }
  SubShader {
  Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -20,6 +21,7 @@ Shader "Vibey/Canopy"
  SAMPLER(sampler_TerrainBlend);
  CBUFFER_START(UnityPerMaterial)
  float _HasTerrainBlend;
+ float _PropLocalDetail;
  CBUFFER_END
  // IDs baked by Woodland.Surface. Collapse the same faces in all three passes.
  #define SKY 0
@@ -35,7 +37,14 @@ Shader "Vibey/Canopy"
  #define FLAME 10
  #define SHORE 11
  #define MOSS 12
- struct V {float4 pos:SV_POSITION; float3 world:TEXCOORD0; float3 n:TEXCOORD1; float4 c:COLOR;};
+ struct V {
+   float4 pos:SV_POSITION;
+   float3 world:TEXCOORD0;
+   float3 n:TEXCOORD1;
+   float3 detailPosition:TEXCOORD2;
+   float3 detailNormal:TEXCOORD3;
+   float4 c:COLOR;
+ };
  int SeasonIndex() { return _ForestTime.w>0 ? (int)_ForestTime.z : 2; }
  V vert(float4 p:POSITION,float3 n:NORMAL,float4 c:COLOR){
    V o;
@@ -54,6 +63,8 @@ Shader "Vibey/Canopy"
    }
    o.pos=TransformWorldToHClip(o.world);
    o.n=TransformObjectToWorldNormal(n);
+   o.detailPosition=lerp(o.world,p.xyz,_PropLocalDetail);
+   o.detailNormal=lerp(o.n,n,_PropLocalDetail);
    o.c=c;
    return o;
  }
@@ -246,8 +257,8 @@ Shader "Vibey/Canopy"
    }
    else
    {
-       c=surface(i.c.rgb,id,season,i.world,i.n);
-       if(textureWeight>0) c=CampSurface(c,i.world,i.n,id,textureWeight,cold);
+       c=surface(i.c.rgb,id,season,i.world,i.detailNormal);
+       if(textureWeight>0) c=CampSurface(c,i.detailPosition,i.detailNormal,id,textureWeight,cold);
    }
    if(terrain || id==STONE)
        c*=lerp(1,.73,_WoodlandWeather.x*(1-_WoodlandWeather.w));

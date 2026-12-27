@@ -324,10 +324,18 @@ public sealed class WalkCheck : MonoBehaviour
             clock.Weather.clouds=.31f;
             clock.Weather.automaticFog=false;
             clock.Weather.fog=0;
+            var stand=grabber.props.Find("Anchored lamppost");
+            var standPosition=stand.position;
+            var standRotation=stand.rotation;
+            Check(!stand.GetComponent<Rigidbody>(),"post stays fixed");
             foreach (var body in grabber.props.GetComponentsInChildren<Rigidbody>().OrderBy(b=>b.mass))
             {
+                var materialProperties=new MaterialPropertyBlock();
+                body.GetComponent<MeshRenderer>().GetPropertyBlock(materialProperties);
+                Check(materialProperties.GetFloat("_PropLocalDetail")==1,"object-space texture for "+body.name);
                 // Start each grab from a settled prop with an unobstructed centre ray.
-                Vector3 before=body.position;
+                Vector3 before=body.worldCenterOfMass;
+                var chain=body.GetComponent<CharacterJoint>();
                 controller.enabled=false;
                 transform.position=new Vector3(before.x,5.72f,before.z-1.34f);
                 transform.rotation=Quaternion.identity;
@@ -339,19 +347,26 @@ public sealed class WalkCheck : MonoBehaviour
                 if(!targeted) continue;
                 view.rotation=Quaternion.Euler(-12,24,0);
                 yield return new WaitForSecondsRealtime(.65f);
-                float lift=body.position.y-before.y;
-                Debug.Log($"Grab {body.name}: moved {(body.position-before).magnitude:F2} m, lifted {lift:F2} m.");
-                Check((body.position-before).magnitude>.11f,"moves "+body.name);
-                if(body.mass<4) Check(lift>.35f,"small rock lifts");
+                float lift=body.worldCenterOfMass.y-before.y;
+                float motion=(body.worldCenterOfMass-before).magnitude;
+                Debug.Log($"Grab {body.name}: moved {motion:F2} m, lifted {lift:F2} m.");
+                Check(motion>.11f,"moves "+body.name);
+                if(body.mass<4 && !chain) Check(lift>.35f,"small rock lifts");
                 if(body.mass>25) Check(lift<.30f,"heavy rock stays low");
                 if(body==clock.movingLantern.GetComponentInParent<Rigidbody>())
                 {
+                    Check(chain && Vector3.Distance(body.transform.TransformPoint(chain.anchor),chain.connectedAnchor)<.08f,
+                        "lantern stays chained to the post");
+                    Check(stand.position==standPosition && stand.rotation==standRotation,"fixed post during pull");
                     Vector4 lamp=Shader.GetGlobalVector("_ForestLamp");
                     Check(Vector3.Distance(new(lamp.x,lamp.y,lamp.z),clock.movingLantern.position)<.06f,"lantern light follows prop");
                 }
                 grabber.Release();
                 Check(!grabber.Held,"release "+body.name);
                 yield return new WaitForSecondsRealtime(.48f);
+                if(chain)
+                    Check(Vector3.Distance(body.transform.TransformPoint(chain.anchor),chain.connectedAnchor)<.08f,
+                        "swing stays attached after release");
             }
             controller.enabled=false;
             transform.position=origin;

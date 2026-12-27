@@ -12,12 +12,25 @@ public sealed class CampGrabber : MonoBehaviour
     Rigidbody held;
     Vector3 grip;
     float holdDistance;
-    bool canGrab;
+    Rigidbody hovered;
+    CharacterJoint suspension;
     Texture2D hand;
+    GUIStyle weightStyle;
 
     // The grab hint is drawn at the display resolution, after the handheld effect.
     void Awake()
     {
+        if (props)
+        {
+            var properties=new MaterialPropertyBlock();
+            foreach(var body in props.GetComponentsInChildren<Rigidbody>())
+            foreach(var renderer in body.GetComponentsInChildren<MeshRenderer>())
+            {
+                renderer.GetPropertyBlock(properties);
+                properties.SetFloat("_PropLocalDetail",1);
+                renderer.SetPropertyBlock(properties);
+            }
+        }
         string[] rows = {
             ".....##.........", "....####........", "....####........", "....####........",
             "....####.##.....", "....########....", "....##########..", "....###########.",
@@ -40,13 +53,13 @@ public sealed class CampGrabber : MonoBehaviour
         if (!walker.CanInteract || mouse==null)
         {
             Release();
-            canGrab=false;
+            hovered=null;
             return;
         }
 
-        canGrab = !held && TryTarget(out _);
-        if (mouse.middleButton.wasPressedThisFrame && !held) TryGrab();
-        if (held && !mouse.middleButton.isPressed) Release();
+        hovered = !held && TryTarget(out var target) ? target.rigidbody : null;
+        if (mouse.leftButton.wasPressedThisFrame && !held) TryGrab();
+        if (held && !mouse.leftButton.isPressed) Release();
     }
 
     internal bool TryTarget(out RaycastHit hit)
@@ -61,19 +74,24 @@ public sealed class CampGrabber : MonoBehaviour
     {
         if (held || !TryTarget(out var hit)) return false;
         held=hit.rigidbody;
+        suspension=held.GetComponent<CharacterJoint>();
         grip=held.transform.InverseTransformPoint(hit.point);
         holdDistance=Mathf.Clamp(hit.distance,1.2f,2.5f);
         held.WakeUp();
         return true;
     }
 
-    internal void Release() => held=null;
+    internal void Release()
+    {
+        held=null;
+        suspension=null;
+    }
     internal Rigidbody Held => held;
 
     void FixedUpdate()
     {
         if (!held) return;
-        if (!walker.testing && (!walker.CanInteract || Mouse.current?.middleButton.isPressed != true))
+        if (!walker.testing && (!walker.CanInteract || Mouse.current?.leftButton.isPressed != true))
         {
             Release();
             return;
@@ -93,6 +111,13 @@ public sealed class CampGrabber : MonoBehaviour
 
         Vector3 target=eyes.position+eyes.forward*distance;
         Vector3 force=(target-anchor)*245-held.GetPointVelocity(anchor)*31;
+        if (suspension)
+        {
+            // Pull across the chain's arc so the spring does not fight the fixed anchor.
+            var chain=(held.worldCenterOfMass-suspension.connectedAnchor).normalized;
+            held.AddForce(Vector3.ClampMagnitude(Vector3.ProjectOnPlane(force,chain),42),ForceMode.Force);
+            return;
+        }
         // Heavy props stay partly loaded against the ground. Looking up still helps them slide or tip.
         if (held.mass>=16)
             force.y=Mathf.Min(force.y,held.mass*Physics.gravity.magnitude*.58f);
@@ -109,24 +134,31 @@ public sealed class CampGrabber : MonoBehaviour
 
     void OnGUI()
     {
-        if (Event.current.type!=EventType.Repaint || !walker.CanInteract) return;
+        if (Event.current.type!=EventType.Repaint) return;
         var center=new Vector2(Screen.width*.5f,Screen.height*.5f);
         Color old=GUI.color;
-        if (held || canGrab)
+        GUI.color=new Color(0,0,0,.7f);
+        GUI.DrawTexture(new Rect(center.x-2,center.y-2,5,5),Texture2D.whiteTexture);
+        GUI.color=new Color(1,1,1,.9f);
+        GUI.DrawTexture(new Rect(center.x-1,center.y-1,3,3),Texture2D.whiteTexture);
+        var item=held ? held : hovered;
+        if (walker.CanInteract && item)
         {
             int size=Mathf.Clamp(Mathf.RoundToInt(Screen.height/38f),16,34);
-            var rect=new Rect(center.x-size*.5f,center.y-size*.5f,size,size);
+            var rect=new Rect(center.x-size*.5f,center.y+9,size,size);
             GUI.color=new Color(0,0,0,.8f);
             GUI.DrawTexture(new Rect(rect.x+1,rect.y+2,size,size),hand);
             GUI.color=held ? new Color(1,.79f,.44f) : Color.white;
             GUI.DrawTexture(rect,hand);
-        }
-        else
-        {
-            GUI.color=new Color(0,0,0,.7f);
-            GUI.DrawTexture(new Rect(center.x-2,center.y-2,5,5),Texture2D.whiteTexture);
-            GUI.color=new Color(1,1,1,.86f);
-            GUI.DrawTexture(new Rect(center.x-1,center.y-1,3,3),Texture2D.whiteTexture);
+            var label=new Rect(center.x-50,rect.yMax+2,100,24);
+            weightStyle ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleCenter };
+            weightStyle.fontSize=Mathf.Clamp(Mathf.RoundToInt(Screen.height/55f),12,20);
+            string weight=item.mass.ToString("0.#",System.Globalization.CultureInfo.InvariantCulture)+" kg";
+            GUI.color=Color.white;
+            weightStyle.normal.textColor=new Color(0,0,0,.88f);
+            GUI.Label(new Rect(label.x+1,label.y+1,label.width,label.height),weight,weightStyle);
+            weightStyle.normal.textColor=new Color(1,.96f,.85f);
+            GUI.Label(label,weight,weightStyle);
         }
         GUI.color=old;
     }

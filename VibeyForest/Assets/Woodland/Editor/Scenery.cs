@@ -127,11 +127,30 @@ static partial class Woodland
     static Transform CampLantern()
     {
         var trim=C(0x613d30);
-        V post=P(-.37f,2.65f)+V.up*.055f;
+        V post=P(-.37f,2.65f);
         Stem(post,post+V.up*.17f,.23f,.18f,C(0x666c62,1,Surface.Stone),8);
         Stem(post,post+V.up*1.78f,.075f,.064f,trim);
         Stem(post+V.up*1.72f-V.right*.12f,post+V.up*1.72f+V.right*.54f,.055f,.05f,trim);
-        V lamp=post+V.up*1.16f+V.right*.41f;
+        var stand=Bake("Anchored lamppost",origin:post);
+        stand.isStatic=true;
+        ColliderBox(stand,V.up*.085f,new(.42f,.17f,.42f));
+        ColliderBox(stand,V.up*.93f,new(.16f,1.7f,.16f));
+        ColliderBox(stand,V.up*1.72f+V.right*.20f,new(.68f,.10f,.11f));
+
+        V hinge=post+V.up*1.67f+V.right*.41f;
+        V lamp=hinge-V.up*.92f;
+        Color chain=C(0x655a47);
+        for(int link=0;link<5;link++)
+        {
+            V middle=hinge-V.up*(.034f+.071f*link);
+            V side=link%2==0?V.right:V.forward;
+            for(int edge=0;edge<8;edge++)
+            {
+                float a=edge*PI/4, b=(edge+1)*PI/4;
+                Stem(middle+side*(.031f*Sin(a))+V.up*(.044f*Cos(a)),
+                    middle+side*(.031f*Sin(b))+V.up*(.044f*Cos(b)),.009f,.009f,chain,4);
+            }
+        }
         Stem(lamp,lamp+V.up*.36f,.144f,.144f,C(0xffdf78,1,Surface.Flame),8);
         Stem(lamp-V.up*.06f,lamp,.18f,.18f,trim,8);
         Stem(lamp+V.up*.34f,lamp+V.up*.49f,.22f,.05f,trim,8);
@@ -141,16 +160,24 @@ static partial class Woodland
             V a=lamp+Rad(i*PI/2)*.143f;
             Stem(a,a+V.up*.36f,.016f,.016f,trim,4);
         }
-        var go=Bake("Movable lamppost",origin:post);
-        ColliderBox(go,V.up*.085f,new(.42f,.17f,.42f));
-        ColliderBox(go,V.up*.93f,new(.16f,1.7f,.16f));
-        ColliderBox(go,V.up*1.72f+V.right*.20f,new(.68f,.10f,.11f));
-        ColliderBox(go,lamp-post+V.up*.23f,new(.38f,.59f,.38f));
-        var body=CampBody(go,18);
-        body.centerOfMass=V.up*.54f;
+        var go=Bake("Swinging lantern",origin:hinge);
+        ColliderBox(go,lamp-hinge+V.up*.23f,new(.38f,.59f,.38f));
+        var body=CampBody(go,2.4f);
+        body.angularDamping=.55f;
+        body.maxAngularVelocity=6;
+        var joint=go.AddComponent<CharacterJoint>();
+        joint.autoConfigureConnectedAnchor=false;
+        joint.anchor=V.zero;
+        joint.connectedAnchor=hinge;
+        joint.lowTwistLimit=new SoftJointLimit { limit=-45 };
+        joint.highTwistLimit=new SoftJointLimit { limit=45 };
+        joint.swing1Limit=new SoftJointLimit { limit=45 };
+        joint.swing2Limit=new SoftJointLimit { limit=45 };
+        joint.enableProjection=true;
+        joint.projectionDistance=.035f;
         var glow=new GameObject("Lantern glow anchor").transform;
         glow.SetParent(go.transform,false);
-        glow.localPosition=lamp-post+V.up*.18f;
+        glow.localPosition=lamp-hinge+V.up*.18f;
         return glow;
     }
 

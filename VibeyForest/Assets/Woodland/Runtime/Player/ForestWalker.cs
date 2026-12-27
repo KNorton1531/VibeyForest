@@ -23,7 +23,7 @@ public sealed class ForestWalker : MonoBehaviour
 
     bool menuOpen;
     int menuFrame = -1;
-    public bool CanInteract => isActiveAndEnabled && !menuOpen &&
+    public bool CanInteract => isActiveAndEnabled && !menuOpen && menuFrame!=Time.frameCount &&
         Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
 
     public void SetMenu(bool open)
@@ -54,7 +54,11 @@ public sealed class ForestWalker : MonoBehaviour
         if (keys.escapeKey.wasPressedThisFrame) Capture(false);
         if (Cursor.lockState != CursorLockMode.Locked)
         {
-            if (mouse.leftButton.wasPressedThisFrame) Capture(true);
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                menuFrame=Time.frameCount;
+                Capture(true);
+            }
             return;
         }
         var delta = mouse.delta.ReadValue() * sensitivity;

@@ -6,7 +6,7 @@ Start at the tent, follow the pines down to the lake and head back through the b
 
 ## Move camp objects
 
-Aim the centre dot at the lamppost or one of the three loose granite rocks near the fire ring. A hand appears when the object is in reach. Hold **middle mouse** while walking or looking to move it, then release to let go. Small rocks lift easily. Heavier objects tend to drag and tip.
+Aim the centre dot at the hanging lantern or one of the three loose granite rocks near the fire ring. A hand and the item's weight appear beneath the dot when it's in reach. Hold **left click** while walking or looking to move it, then release to let go. The lantern swings from its chain, and the post stays planted. Small rocks lift easily, and heavier rocks tend to drag and tip. After Escape, click once to recapture the cursor before grabbing.
 
 ## Handheld picture
 

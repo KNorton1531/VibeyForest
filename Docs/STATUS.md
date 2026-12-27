@@ -1,4 +1,16 @@
-# Vibey Forest · Camp physics
+# Vibey Forest · Hanging lantern and grab polish
+
+27 December 2026 · Camp physics follow-up on World-dev.
+
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) · [Windows review build](../Artifacts/07/HangingLantern/20261227-174800/Vibey%20Forest.exe). WASD and mouse to move. The centre dot stays visible in Play. A hand and the weight appear below when a movable object is in reach. Hold **left mouse** to grab and release to drop. After Escape, the first click recaptures the cursor.
+- The fixed post holds a 2.4 kg lantern on a short chain. The joint limits its swing and keeps the pivot attached when released. Its glow follows the lantern. The three rocks remain 3, 9 and 28 kg.
+- The previous live preview had zero movable bodies and no grabber because it was running a stale copy of the scene. Reloaded the saved scene and verified four movable bodies in Unity. [Editor capture of dot, hand and 2.4 kg label](../Artifacts/07/HangingLantern/EditorHover.png). The capture predates the input change and depicts the same crosshair layout.
+- Rock details were projected in world space. Moving props now project markings in object space so they follow translation and rotation. Lighting still responds to the object's world orientation. The terrain continues to use world-space patterns.
+- The [latest standalone test](../Artifacts/07/HangingLantern/20261227-174800/walk.log) passed both routes and checked target acquisition, weight, release, lantern pivot and glow, and local mapping on all four props. The computer-use check of the final left-click change was stopped with Escape. Hand-test left-click and watch the rock markings during rotation.
+- Reopen or restart Play if an older scene is still showing. If Unity prompts about the external scene edit, choose Reload when the scene has no unsaved changes. See the [pipeline](PIPELINE.md) to rebuild.
+
+---
+## Archived first camp physics review
 
 27 December 2026 · First grab-and-move review on World-dev.
 

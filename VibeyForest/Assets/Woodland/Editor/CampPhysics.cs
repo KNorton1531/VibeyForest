@@ -22,19 +22,41 @@ static partial class Woodland
         root=scene.GetRootGameObjects().Single(g => g.name==Owner).transform;
         var clock=root.GetComponent<ForestTime>();
         var campMesh=root.Find("Canvas and lantern").GetComponent<MeshFilter>();
-        if (root.Find(PropsName) && clock.movingLantern && clock.walker.GetComponent<CampGrabber>()) return;
-        var oldPost=root.Find("Post");
-        if (!oldPost || !oldPost.GetComponent<BoxCollider>() || root.Find(PropsName))
-            throw new InvalidOperationException("The expected original camp is missing or has already been edited.");
-
+        var props=root.Find(PropsName);
         material=campMesh.GetComponent<MeshRenderer>().sharedMaterial;
         random=new System.Random(1976);
         points.Clear();
         colors.Clear();
+        if (props)
+        {
+            if (props.Find("Swinging lantern") && props.Find("Anchored lamppost") &&
+                clock.movingLantern && clock.walker.GetComponent<CampGrabber>()) return;
+            var movablePost=props.Find("Movable lamppost");
+            if (!movablePost) throw new InvalidOperationException("The previous movable camp post was not found.");
+            var owner=root;
+            root=props;
+            Transform anchor;
+            try { anchor=CampLantern(); }
+            finally { root=owner; }
+            clock.movingLantern=anchor;
+            clock.lantern=anchor.position;
+            Object.DestroyImmediate(movablePost.gameObject);
+            SaveCampUpgrade(scene);
+            return;
+        }
+        var oldPost=root.Find("Post");
+        if (!oldPost || !oldPost.GetComponent<BoxCollider>())
+            throw new InvalidOperationException("The expected original camp is missing or has already been edited.");
+
         CampCanvas();
         campMesh.sharedMesh=BakeMesh("Canvas and lantern");
         Object.DestroyImmediate(oldPost.gameObject);
         AddCampProps(clock);
+        SaveCampUpgrade(scene);
+    }
+
+    static void SaveCampUpgrade(Scene scene)
+    {
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(scene);
         if (!EditorSceneManager.SaveScene(scene))
