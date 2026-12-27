@@ -1,26 +1,21 @@
 using UnityEngine;
 
-// One item the player carries from the boat to camp.
+// Something the player moves to its outline at camp: the backpack, or an item from inside it.
 [RequireComponent(typeof(Rigidbody))]
 public sealed class CampSupply : MonoBehaviour
 {
     public string label;
     [Min(.1f)] public float snapDistance = 1.2f;
+    [Tooltip("Height of the object's middle when it rests on the ground.")]
+    public float restHeight = .2f;
+    [Tooltip("Extra pull when it trails behind the player. 0 for light items, about 1 for the backpack.")]
+    [Range(0,2)] public float catchUp;
+    // Where it starts, and where it returns if it gets lost.
+    public Transform home;
     // The see-through outline at camp, and the real object that replaces it.
     public GameObject ghost;
     public GameObject finished;
     [HideInInspector] public bool placed;
-
-    Rigidbody body;
-    Vector3 startPosition;
-    Quaternion startRotation;
-
-    void Awake()
-    {
-        body = GetComponent<Rigidbody>();
-        startPosition = transform.position;
-        startRotation = transform.rotation;
-    }
 
     // Ignore height, so it doesn't matter how high the item is being carried.
     public bool IsNearGhost()
@@ -40,21 +35,33 @@ public sealed class CampSupply : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    public void Restore()
+    // Show it in the world, ready to be moved.
+    public void PutOut()
     {
         placed = false;
         finished.SetActive(false);
         ghost.SetActive(true);
         gameObject.SetActive(true);
-        ReturnToBoat();
+        GoHome();
     }
 
-    public void ReturnToBoat()
+    // Hide it completely while it is still packed in the bag.
+    public void PutAway()
     {
+        placed = false;
+        finished.SetActive(false);
+        ghost.SetActive(false);
+        gameObject.SetActive(false);
+    }
+
+    public void GoHome()
+    {
+        Vector3 position = home.position + home.up * (restHeight + .03f);
+        var body = GetComponent<Rigidbody>();
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
-        body.position = startPosition;
-        body.rotation = startRotation;
-        transform.SetPositionAndRotation(startPosition, startRotation);
+        body.position = position;
+        body.rotation = home.rotation;
+        transform.SetPositionAndRotation(position, home.rotation);
     }
 }

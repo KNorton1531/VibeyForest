@@ -14,6 +14,7 @@ public sealed class CampGrabber : MonoBehaviour
     float holdDistance;
     Rigidbody hovered;
     CharacterJoint suspension;
+    CampSupply heldSupply;
     Texture2D hand;
     GUIStyle weightStyle;
 
@@ -75,6 +76,7 @@ public sealed class CampGrabber : MonoBehaviour
         if (held || !TryTarget(out var hit)) return false;
         held=hit.rigidbody;
         suspension=held.GetComponent<CharacterJoint>();
+        heldSupply=held.GetComponent<CampSupply>();
         grip=held.transform.InverseTransformPoint(hit.point);
         holdDistance=Mathf.Clamp(hit.distance,1.2f,2.5f);
         held.WakeUp();
@@ -85,6 +87,7 @@ public sealed class CampGrabber : MonoBehaviour
     {
         held=null;
         suspension=null;
+        heldSupply=null;
     }
     internal Rigidbody Held => held;
 
@@ -118,10 +121,19 @@ public sealed class CampGrabber : MonoBehaviour
             held.AddForce(Vector3.ClampMagnitude(Vector3.ProjectOnPlane(force,chain),42),ForceMode.Force);
             return;
         }
+        float strength=pullForce;
+        float lift=.58f;
+        if (heldSupply)
+        {
+            // The backpack is pulled harder as it falls behind, so it hops over bumps and rocks.
+            float behind=Mathf.InverseLerp(.8f,2,(target-anchor).magnitude)*heldSupply.catchUp;
+            strength+=pullForce*behind;
+            lift+=behind;
+        }
         // Heavy props stay partly loaded against the ground. Looking up still helps them slide or tip.
         if (held.mass>=16)
-            force.y=Mathf.Min(force.y,held.mass*Physics.gravity.magnitude*.58f);
-        force=Vector3.ClampMagnitude(force,pullForce);
+            force.y=Mathf.Min(force.y,held.mass*Physics.gravity.magnitude*lift);
+        force=Vector3.ClampMagnitude(force,strength);
         // A fixed force budget makes a heavier body slower and limits what can be lifted.
         Vector3 lever=anchor-held.worldCenterOfMass;
         held.AddForce(force,ForceMode.Force);

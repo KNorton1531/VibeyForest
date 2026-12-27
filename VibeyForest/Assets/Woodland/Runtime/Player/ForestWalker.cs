@@ -14,6 +14,8 @@ public sealed class ForestWalker : MonoBehaviour
     CharacterController body;
     float pitch = 7, vertical;
     public bool testing { get; private set; }
+    // Off while dragging the heavy backpack.
+    internal bool canSprint = true;
     internal ForestFootsteps Footsteps { get; private set; }
 
     void Awake()
@@ -102,6 +104,10 @@ public sealed class ForestWalker : MonoBehaviour
     public bool Step(Vector3 direction, float dt, bool jump=false, bool sprint=false)
     {
         const float gravity=18;
+        if (!canSprint)
+        {
+            sprint=false;
+        }
         bool wasGrounded=body.isGrounded && vertical<=0;
         if(wasGrounded)
             vertical=jump ? Mathf.Sqrt(2*gravity*jumpHeight) : -4;
