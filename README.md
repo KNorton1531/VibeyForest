@@ -6,7 +6,7 @@ Start at the tent, follow the pines down to the lake and head back through the b
 
 ## Handheld picture
 
-Press **F6** to compare the original view and **F7** to cycle 360p, 270p and 192p. Open F1 to adjust colour strength independently. The default is 270p with 78% colour treatment.
+Press **F6** to bypass the handheld filter and **F7** to cycle 360p, 270p and 192p. Open **F1** to adjust colour and shimmer, or toggle Camp art and Scenery motion. The default is 270p with 78% colour treatment and 56% shimmer.
 
 ## Compare lighting and seasons
 
@@ -15,6 +15,10 @@ Press **F1** in Play mode or the Windows player. Pick a time preset or drag the 
 Start in autumn at 16:00. A full day takes 12 real minutes at 1×. Midnight keeps the season. **Sleep to 07:00** simulates the next morning and changes the season instantly. No bed interaction is required.
 
 The outer folder is the Git repository. Keep Assets, Packages and ProjectSettings in the nested Unity project. Local builds and captures go under Artifacts/ by milestone.
+
+## Resume in a new chat
+
+Open the repository root in your agent and say: “Read AGENTS.md and Docs/STATUS.md, check the current branch, and continue from the current handoff.” If the client does not load repository instructions automatically, attach or point it to those files.
 
 - [Design direction](Woodland-Prototype.md)
 - [Development instructions](AGENTS.md)

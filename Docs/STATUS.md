@@ -2,6 +2,9 @@
 
 27 December 2026 · Review the new look around the tent and first trail bend.
 
+- **Handoff** — The owner liked the direction of the campsite study. The next review is to choose a shimmer strength while walking at dusk. Foliage cards remain an experiment for a later pass. No additional world changes were requested in the documentation pass.
+- **Git** — The playable baseline on `main` was published to GitHub as `8446cc6` (`Initial prototype`). The documentation pass started on the owner's `World-dev` branch. Check the live branch and working tree when resuming.
+- **Fresh clone** — Open the tracked scene in Unity and press Play. The build, screenshot and log links in this handoff are local outputs. Use the build and verification instructions to reproduce them. [Unity pipeline](PIPELINE.md)
 - [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) in Unity 6000.7.1f1. [Windows build](../Artifacts/02/CampStudy/20261227-161948/Vibey%20Forest.exe). The prior build remains available below.
 - WASD and mouse to explore. F1 opens the preview menu. Use Camp art to compare pixel motifs and local cool lighting. Scenery motion controls the 10 Hz grass, birch foliage and lantern. Shimmer defaults to 56% and adjusts centre sampling and small foliage vertex steps. F2 freezes time for comparisons, F6 bypasses the handheld pass and F7 cycles picture size.
 - CampStudy.hlsl paints original marks on the existing terrain, tent, trees and rocks. The pass uses the current scenery meshes. New foliage cards and asset remodels were deferred to keep the study small. Day/night and seasonal settings still work.
