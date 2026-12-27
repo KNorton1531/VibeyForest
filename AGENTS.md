@@ -2,6 +2,8 @@
 
 Use the repository as the handoff between chats and agents. Follow the owner's current brief. This world-only plan supersedes earlier mushroom, cottage, collection and Blender milestones. Keep the game direction flexible.
 
+**Current focus: the world and its atmosphere.** The owner will add gameplay once the world is fleshed out. There is deliberately no gameplay loop plan yet, so don't write one or treat it as missing work. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
+
 ## Start or resume work
 
 1. Check the current Git branch, working tree and recent commits. Read [the current handoff](Docs/STATUS.md), [the design brief](Woodland-Prototype.md) and [the Unity pipeline](Docs/PIPELINE.md) before editing.
@@ -20,6 +22,7 @@ Use the repository as the handoff between chats and agents. Follow the owner's c
 
 ## Before handing off
 
+- A session can end without warning. Commit finished steps to the work branch as you go, and record unfinished work in STATUS.md before starting anything long.
 - Update [Docs/STATUS.md](Docs/STATUS.md) for each meaningful change and before pausing incomplete work. Keep its top section current. Record what changed, what remains, checks actually run and their results, any blocker or owner feedback, and the next concrete action. For a playable change, include the scene or build, relevant controls and a focused playtest request.
 - Update [README.md](README.md) for changed setup or controls, [Docs/PIPELINE.md](Docs/PIPELINE.md) for changed build or verification procedures, and [Woodland-Prototype.md](Woodland-Prototype.md) for approved design changes. Update this file for durable workflow rules. Keep client-specific agent files as pointers to this file.
 - Include the relevant docs with the corresponding change in Git so the handoff follows the branch. Label screenshots, logs and builds under `Artifacts/` as local and give a way to reproduce important checks from a fresh clone. Keep older review notes below the current handoff when they are still useful.

@@ -10,7 +10,7 @@ Start beside a canvas tent in a Finnish-inspired pine forest. Through the trunks
 
 Build a small world, comfortable movement, a handheld-style picture, a day/night cycle and four seasons. The first gameplay experiment lets the player swing the chain-hung campsite lantern and move three rocks with different masses. Time controls are development tools.
 
-Later, discoveries and skills could unlock camp improvements and conveniences. A large collection of illustrated cards or log entries could give players reasons to return. Keep space around camp for that possibility. Leave the rules open.
+Later, discoveries and skills could unlock camp improvements and conveniences. A large collection of illustrated cards or log entries could give players reasons to return. Keep space around camp for that possibility. Leave the rules open. The world and its atmosphere come first, and gameplay planning waits until the owner asks for it.
 
 **Atmospheric weather.** Each day rolls a season-weighted sky and only cloudy days can get precipitation. Summer is usually clearer and drier. Rain varies from drizzle to heavy rain in spring, summer and autumn. Winter uses snowfall instead. Wind varies on clear and cloudy days and occasionally carries visible streaks. Puddles spread on flatter ground in heavier rain. Winter ground cover belongs to the seasonal appearance.
 
@@ -38,14 +38,14 @@ Borrow the low-resolution intimacy of **Nintendogs**, the clear silhouettes and 
 
 - Start with broad, faceted shapes, irregular layered pines, white birches, rounded granite and clusters of moss. A few readable shapes beat a carpet of noisy detail.
 - Compare 640 × 360 and 480 × 270 at 16:9. Render the scene at low resolution, upscale with nearest-neighbour sampling and keep tools sharp. Preserve other aspect ratios. Choose the look while walking.
-- Start with a steady camera, no head bob, a 1.6 m eye height and 3 m/s walking speed. Keep sensitivity and field of view adjustable.
+- Start with a steady camera, no head bob, a 1.6 m eye height and 3 m/s walking speed. Shift sprints at 4.8 m/s and Space gives a short 0.4 m jump. Keep sensitivity and field of view adjustable.
 - Limit warm amber accents to camp. Let pale water draw the eye on the outward walk. Keep a cool, visible path after dark.
 
 ### Approved texture style
 
 Use the stepped terrain blend approved in commit `07924b6` as the texture reference for all new or revised world assets. Keep broad colour shapes readable and use small, irregular pixel clusters for grain, marks and material transitions. Where materials meet, aim for several visible steps across a soft edge. Avoid large square borders, perfectly smooth gradients and evenly scattered noise.
 
-Match the apparent scale and contrast of the trail detail when adding bark, stone, foliage or fabric. Let each surface have its own pattern and pixel size. Keep the marks crisp nearby and let fine detail fade with distance so silhouettes stay readable while walking. Review from player eye height in motion and in daylight and low light. [Approved trail capture, stored locally](Artifacts/02/SurfaceDetail/20261227-164845/Trail6.png)
+Match the apparent scale and contrast of the trail detail when adding bark, stone, foliage or fabric. Let each surface have its own pattern and pixel size. Keep the marks crisp nearby and let fine detail fade with distance so silhouettes stay readable while walking. Review from player eye height in motion and in daylight and low light. [Approved trail capture](Docs/Reference/ApprovedTrail.png)
 
 ## World time
 
@@ -70,6 +70,7 @@ Keep the same trees, paths, shore and collision in every season. Expose debug co
 | 04 · Seasons | Four appearances, overnight changes and quick previews | Identify each season from the same viewpoint without labels. Winter rolls into spring without moving scenery |
 | 05 · Playable review | Rebuild Windows, test the route, capture comparisons | Verify the first walk and identify any visibility or navigation problems |
 | 06 · Atmospheric weather | Variable rain, winter snowfall, wind and cloud cover | Light and heavy conditions read differently, and the trail remains visible |
+| 07 · Camp objects and movement | Swinging lantern, three movable rocks, sprint, jump and footsteps | Weights feel different, the lantern stays on its chain and the full route still passes |
 
 **Review in five minutes.** Launch the build. Walk to the lake, turn around and find camp. Pause at the ridge, compare all seasons at noon, then check midnight. Resume and move across a season boundary. Check that the path, terrain and camera remain stable. Give feedback on what drew your eye, where you lost your bearings and which scene you would revisit.
 

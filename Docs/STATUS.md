@@ -1,13 +1,34 @@
-# Vibey Forest · Claude handoff
+# Vibey Forest · Current handoff
 
-27 December 2026 · Playable baseline ready for the next brief.
+27 December 2026 · Playable baseline, ready for the next world or atmosphere brief.
 
 ## Start here
 
-- Open the outer repository on `World-dev` and the nested `VibeyForest/` project in Unity 6000.7.1f1. Open [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) and start a fresh Play session. The last implementation commit is `8e9bc4c`. At handoff the local tracking ref `origin/main` was at `cae6844`, before the camp physics and movement changes. Check the branch before starting so those changes are present.
-- **Owner-approved baseline.** Keep the stepped pixel-texture treatment, seasonal daily weather and the current world layout. The lamppost is fixed and its lantern swings from a chain. The owner accepted the quieter footsteps and wider spacing for now.
-- **Next action.** Wait for the owner's next gameplay or polish brief. There is no unfinished implementation task from the audio pass. Resume with [AGENTS.md](../AGENTS.md) and the [Unity build and test pipeline](PIPELINE.md).
-- **Verification.** The latest Windows build and automated routes passed. The scripted checks cover movement, grab physics, weather and footstep selection and cadence. They bypass physical input and do not prove camera comfort or the subjective audio mix. Builds and logs live under ignored `Artifacts/` and can be recreated from the tracked project.
+- **Focus.** The owner is getting the world and atmosphere right first. Gameplay comes later and has no plan yet, on purpose. Don't propose or build a gameplay loop unless asked.
+- **Next action.** Take the owner's next world or atmosphere brief. Nothing is half finished. If there is no brief, offer one or two items from the open list below and wait for a choice.
+- **Branch.** Work on `World-dev`. The last game change is `8e9bc4c`, and later commits up to this handoff only change documentation. `main` stops at `cae6844`, before camp physics, sprint, jump and footsteps. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
+- **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
+- **Build and test.** Follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
+
+## What is approved
+
+- The stepped pixel-texture style, seasonal daily weather and current world layout. [Texture reference](Reference/ApprovedTrail.png)
+- A fixed lamppost with a lantern swinging from its chain.
+- The quieter footsteps and wider step spacing, for now.
+
+## Open list
+
+These come from earlier reviews. None is approved work, so ask before starting one.
+
+- **Owner to judge by playing:** shimmer strength at dusk, preferred picture size (360p, 270p or 192p), left-click grab feel, rock markings while turning, and footstep volume.
+- **Possible world work:** lighting and water polish, which the owner named as future directions. Foliage cards were deferred from the campsite study. Spring and summer look the most alike.
+- **Not measured:** frame time on the owner's PC.
+
+## Last verification
+
+- The latest Windows build passed its automated check with `WALK ERRORS 0` on 27 December 2026. It covers both routes, sprint, jump, grabbing, weather and footsteps. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
+- The handover update after it changed documentation only. Unity was not run for it, and the build steps for a separate project copy were written from earlier build logs and not re-run.
+- Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
 ## Latest change · Softer footsteps
 

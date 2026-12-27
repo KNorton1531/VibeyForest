@@ -24,20 +24,43 @@ Create folders only when needed, relative to VibeyForest/Assets/Woodland/.
 
 Keep builds and captures under Artifacts/ at the outer root, separated by step and run. Track project settings, package manifests, scene assets, generators and .meta files. Never store credentials or local Unity caches in Git.
 
-## 01 · First walk
+## 01 · The walk as built
 
-Use metres. Try camp at (0, 0) in X/Z, a pine bend at (15, 24), the overlook at (35, 40), a birch ridge at (-14, 38) and a return bend at (-22, 12). Shape the terrain and actual distances by walking. Leave one flat clearing beside camp. Keep the shoreline visible from the overlook. Use gentle slopes before steep ones.
+This step is finished. Keep it working when you change the world.
 
-Implement a grounded controller with gravity, pitch limits, WASD, mouse look, Escape to release and click to recapture. Respect the installed input backend. No interaction key, jump, sprint or head bob is needed. Use a single player camera and audio listener. Block entry to deep water and steep drops. Verify spawn clearance, direction, both route directions and boundary contact.
-
-Create cheap placeholder scenery with Unity primitives. Art comes after the walk. Use a stable scene root for generated scenery. Update only owned objects by stable identifiers and preserve overrides. Run assembly twice and check for duplicate cameras, lights and props. Include the scene in the Windows build. Log build failures explicitly.
+- **Layout.** Units are metres. Camp is at (0, 0) in X/Z. The loop runs through the points in `bends` in Landscape.cs, which also defines the terrain height, shoreline and boundary walls. The owner has approved the current layout, so change it only when asked.
+- **Movement.** ForestWalker uses a CharacterController with WASD, mouse look and gravity. Walking is 3 m/s, holding Shift sprints at 4.8 m/s and Space jumps about 0.4 m from the ground. Pitch stops at 82 degrees up or down. There is no head bob.
+- **Cursor.** Escape releases the cursor and a click recaptures it. Left click also grabs camp objects, as described in step 07.
+- **Input.** Read devices through the installed Input System package, as ForestWalker does.
+- **Scene rules.** Keep one player camera, one audio listener and one directional light. Keep the lake and steep edges blocked. After assembly, check that none of these were duplicated.
+- **Checks.** WalkCheck walks the loop in both directions and tests boundary contact, sprint and jump.
 
 ### Reproducing the walk
 
-- Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy and updates seven mesh assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
+- Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy, including the camp props, and updates the generated assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
 - Geometry.cs builds flat-shaded meshes and vertex colours. Landscape.cs defines the loop, height field, lake and boundaries. Scenery.cs places the trees, rock clusters, grass and camp. Woodland.cs owns the seed, lighting, camera, controller and build. No runtime generation.
 - **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/07/MovementAudio/SoftSteps/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
 - For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/07/MovementAudio/SoftSteps/ for completion even if the CLI times out.
+- The output folder is the `Output` constant in Editor/Woodland.cs. When a new piece of work starts, point it at a new folder under Artifacts/ and update the paths in this section.
+
+### Building while the Editor is open
+
+Unity can't open the same project twice. Earlier builds used a separate copy so the owner's Play session could keep running.
+
+1. Copy `Assets`, `Packages` and `ProjectSettings` from VibeyForest/ to `Artifacts/Verify/VibeyForest/`. Replace those three folders on every run so deleted files don't linger. Unity recreates `Library`, so the first run is slow.
+2. From the repository root, run this in PowerShell. Adjust the Editor path if Unity is installed elsewhere.
+
+```powershell
+$root = (Get-Location).Path
+$unity = "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe"
+$arguments = "-batchmode -quit -projectPath `"$root\Artifacts\Verify\VibeyForest`" -executeMethod Woodland.Build -logFile `"$root\Artifacts\Verify\build.log`""
+Start-Process $unity -ArgumentList $arguments -Wait
+```
+
+3. `Output` is relative to the project, so the copy writes its build under `Artifacts/Verify/Artifacts/`. Read `builds.txt` there for the result and the exe path, then run the exe with the `-checkWalk` arguments above.
+4. Confirm the log contains `WALK ERRORS 0`. The exit code is the error count.
+
+Never edit the copy. Change the tracked project and copy again.
 
 ## 02 · The visual target
 
