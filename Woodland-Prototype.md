@@ -37,6 +37,12 @@ Borrow the low-resolution intimacy of **Nintendogs**, the clear silhouettes and 
 - Start with a steady camera, no head bob, a 1.6 m eye height and 3 m/s walking speed. Keep sensitivity and field of view adjustable.
 - Limit warm amber accents to camp. Let pale water draw the eye on the outward walk. Keep a cool, visible path after dark.
 
+### Approved texture style
+
+Use the stepped terrain blend approved in commit `07924b6` as the texture reference for all new or revised world assets. Keep broad colour shapes readable and use small, irregular pixel clusters for grain, marks and material transitions. Where materials meet, aim for several visible steps across a soft edge. Avoid large square borders, perfectly smooth gradients and evenly scattered noise.
+
+Match the apparent scale and contrast of the trail detail when adding bark, stone, foliage or fabric. Let each surface have its own pattern and pixel size. Keep the marks crisp nearby and let fine detail fade with distance so silhouettes stay readable while walking. Review from player eye height in motion and in daylight and low light. [Approved trail capture, stored locally](Artifacts/02/SurfaceDetail/20261227-164845/Trail6.png)
+
 ## World time
 
 Use an accelerated local clock for quick testing. Start at 16:00 in early autumn. Try a **12-minute day** with sunrise at 06:00 and sunset at 18:00. A natural first walk should reach dusk around the return to camp. Only sleeping overnight advances the season. Apply the new appearance immediately on waking. Midnight alone leaves the season unchanged. These are test values. Leave real-world time and long-term pacing undecided.

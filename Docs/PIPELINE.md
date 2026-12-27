@@ -60,6 +60,8 @@ The -checkWalk comparison includes BeforeCampStudy, Camp and CampMotion from the
 Camp art controls the pixel marks, strongest near camp. The trail and beach keep their blended base when Camp art is off.
 Canopy.shader also samples dirt and sand coverage on a fine world-space grid and blends those stepped values with the continuous mask. The stepped contribution fades as texels become smaller on screen. Adjust `TerrainCoverage` for the edge treatment.
 
+The owner approved the result in `07924b6`. Use it as the visual reference for texture scale, contrast and edge softness across assets. Open Woodland, press Play, pause at noon with F5 and F2, and compare surfaces near the first trail bend at the default 270p setting. Check the new work while walking and repeat at dusk. [Approved texture style](../Woodland-Prototype.md#approved-texture-style)
+
 ## 03–04 · One clock, four appearances
 
 ForestTime on the generated root owns a double-precision elapsed hour count. Its day and hour derive from that value. The starting hour, season and real minutes per day are editable. Sunrise and sunset are 06:00 and 18:00. SleepOvernight advances to 07:00 on the following day and steps one season. Midnight and manual hour changes never change seasons. A future sleep interaction can call the same method.

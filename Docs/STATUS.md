@@ -2,7 +2,7 @@
 
 27 December 2026 · Terrain texture pass on World-dev.
 
-- **Current review** — The owner asked for a middle ground between the original hard squares and the smooth gradient. Dirt and sand now blend through small, irregular pixel steps near the player. The steps soften at distance. Compare the [updated trail](../Artifacts/02/SurfaceDetail/20261227-164845/Trail6.png) with the [smooth pass](../Artifacts/02/SurfaceDetail/20261227-164013/Trail6.png).
+- **Approved texture target** — The owner approved the stepped terrain blend in `07924b6` and asked to use this level of texture detail across the game. Follow the [texture style in the brief](../Woodland-Prototype.md#approved-texture-style) for future asset work. The [approved trail capture](../Artifacts/02/SurfaceDetail/20261227-164845/Trail6.png) is the local visual reference.
 - [Current Windows build](../Artifacts/02/SurfaceDetail/20261227-164845/Vibey%20Forest.exe) · [Lakeshore](../Artifacts/02/SurfaceDetail/20261227-164845/Trail30.png) · [Winter midnight](../Artifacts/02/SurfaceDetail/20261227-164845/WinterNight66.png). The build compiled and [both automated routes passed](../Artifacts/02/SurfaceDetail/20261227-164845/walk.log) with zero errors. The main Play session was left alone. Restart Play to check the edge in motion.
 
 ### Previous surface pass
