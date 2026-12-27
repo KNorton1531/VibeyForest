@@ -36,8 +36,8 @@ Create cheap placeholder scenery with Unity primitives. Art comes after the walk
 
 - Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy and updates seven mesh assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
 - Geometry.cs builds flat-shaded meshes and vertex colours. Landscape.cs defines the loop, height field, lake and boundaries. Scenery.cs places the trees, rock clusters, grass and camp. Woodland.cs owns the seed, lighting, camera, controller and build. No runtime generation.
-- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/06/Daily/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
-- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/06/Daily/ for completion even if the CLI times out.
+- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/06/Visibility/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
+- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/06/Visibility/ for completion even if the CLI times out.
 
 ## 02 · The visual target
 
@@ -96,3 +96,9 @@ Auto rolls clear, cloudy or overcast for each day and season, using a seed picke
 ForestWeather owns separate bounded world-space emitters for precipitation and gust streaks. Seasonal changes clear the previous precipitation type. Canopy.shader uses the same intensities for moving clouds, canopy sway, overcast lighting, rain-darkened ground, and haze. On flatter terrain, small shader pools grow with rain intensity and shrink as the ground dries. Snow clears the rain pools immediately.
 
 WalkCheck captures light and heavy rain, light and heavy snowfall, strong wind and clouds over the lake. It samples the daily probabilities with a fixed seed and checks same-day stability, cloud gating, intensity, puddle growth and seasonal cleanup.
+
+### Visibility
+
+ForestWeather samples visibility independently of the daily precipitation, clouds and wind. A separate daily roll favours calm mornings and makes mist most likely in autumn, followed by spring. The morning curve peaks around 06:40 and clears by 09:12 in summer, 10:24 in spring and autumn, and 11:00 in winter. A spacing check avoids consecutive misty mornings within a season. Occasionally dry days with light cloud get extra visibility across the lake.
+
+In **F1 → Weather**, the **Ground fog** slider holds the selected fog amount independently of the daily forecast. **Fog auto** restores the time-of-day behaviour. Use the time slider on Visual preview to compare dawn and late morning on the same day. The shader weights fog toward lower ground and keeps a clear gap around the player. The route test checks the frequency, season ordering and noon clearing, and captures the same lake viewpoint with fog and without it at 07:00.

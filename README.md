@@ -16,6 +16,8 @@ Start in autumn at 16:00. A full day takes 12 real minutes at 1×. Midnight keep
 
 Open **F1 → Weather** to preview rain or snow, cloud cover and wind. Moving a slider switches to Manual. Select **Auto** and use **Next day** to compare season-weighted daily forecasts. Clear days stay dry. On cloudy days, winter can get snow and the other seasons can get rain.
 
+**Ground fog** has its own override. Use **Fog auto** to restore occasional morning mist and especially clear dry days. Switch to Visual preview to compare the same day at different hours.
+
 The outer folder is the Git repository. Keep Assets, Packages and ProjectSettings in the nested Unity project. Local builds and captures go under Artifacts/ by milestone.
 
 ## Resume in a new chat

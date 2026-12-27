@@ -1,4 +1,15 @@
-# Vibey Forest · Daily forecasts and rain puddles
+# Vibey Forest · Visibility and morning mist
+
+27 December 2026 · Visibility review on World-dev.
+
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) · [Windows review build](../Artifacts/06/Visibility/20261227-171921/Vibey%20Forest.exe). WASD and mouse to walk. In **F1 → Weather**, adjust **Ground fog** to compare densities or select **Fog auto** to restore the daily visibility roll. The control is independent of the weather forecast.
+- Rain, snowfall, clouds and wind keep their daily amounts while visibility can change with the time of day. Mist favours calm mornings, peaks around 06:40, and lifts by late morning. Autumn and spring have more mist than summer. Automatic mist mornings cannot occur consecutively within a season. Most days use regular visibility, and a few dry days reveal more of the far shoreline.
+- A height-weighted shader keeps mist stronger around the lake and low land. The nearby trail retains its contrast, and the handheld texture treatment remains active. [07:00 with mist](../Artifacts/06/Visibility/20261227-171921/MorningMist.png) · [07:00 without mist](../Artifacts/06/Visibility/20261227-171921/MorningMistOff.png) · [Exceptionally clear noon](../Artifacts/06/Visibility/20261227-171921/CrispLake.png).
+- The isolated Windows build and [route checks](../Artifacts/06/Visibility/20261227-171921/walk.log) passed. Across 1,024 sample days per season, mist occurred on 30 summer, 53 spring, 60 autumn and 32 winter mornings. Denser mist occurred on about 1–2% of days per season and was gone by noon in every sample. Checks also verified that a fog override leaves the weather amounts alone. The comparison captures use controlled visibility values.
+- Review the walk from camp to the lake around 07:00 and then scrub toward noon. Check how much the far view opens up while the nearby path stays legible. Manual comfort and menu input remain for owner playtest. Local outputs can be reproduced using the [Unity pipeline](PIPELINE.md).
+
+---
+## Archived daily forecast review
 
 27 December 2026 · Daily weather review on World-dev.
 

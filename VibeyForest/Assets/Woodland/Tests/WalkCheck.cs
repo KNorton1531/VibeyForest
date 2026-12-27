@@ -145,6 +145,31 @@ public sealed class WalkCheck : MonoBehaviour
         }
         Check(summerWet<autumnWet && summerClear>autumnClear,"summer is clearer and drier");
         Debug.Log($"Forecast sample (240 days): summer {summerClear} clear, {summerWet} wet; autumn {autumnClear} clear, {autumnWet} wet.");
+        int summerFog=0, autumnFog=0;
+        foreach(Season season in System.Enum.GetValues(typeof(Season)))
+        {
+            int mist=0, dense=0, crisp=0;
+            bool valid=true, previousMisty=false;
+            for(int day=0;day<1024;day++)
+            {
+                double dawn=day*24+6.5;
+                var forecast=ForestWeather.Sample(dawn,season,forecastSeed);
+                var early=ForestWeather.SampleVisibility(dawn,season,forecastSeed,forecast);
+                var noon=ForestWeather.SampleVisibility(day*24+12,season,forecastSeed,forecast);
+                bool misty=early.x>0;
+                valid&=noon.x==0 && (!misty || !previousMisty) &&
+                    (early.y==0 || (forecast.x==0 && !misty && early.y==noon.y));
+                if(misty) mist++;
+                if(early.x>.48f) dense++;
+                if(early.y>0) crisp++;
+                previousMisty=misty;
+            }
+            Check(valid && mist>0 && mist<155 && dense<45 && crisp>0,"rare dawn fog and clearer days in "+season);
+            if(season==Season.Summer) summerFog=mist;
+            if(season==Season.Autumn) autumnFog=mist;
+            Debug.Log($"Visibility sample (1024 {season} days): {mist} misty mornings, {dense} denser mornings, {crisp} especially clear.");
+        }
+        Check(summerFog<autumnFog,"mist is less common in summer");
         clock.SetHour(12);
         int forecastDay=clock.Day;
         clock.AdvanceDay();
@@ -154,6 +179,12 @@ public sealed class WalkCheck : MonoBehaviour
         weather.precipitation=1;
         clock.Apply();
         Check(weather.Amounts.x==0,"manual precipitation requires clouds");
+        Vector3 dryForecast=weather.Amounts;
+        weather.automaticFog=false;
+        weather.fog=.8f;
+        clock.Apply();
+        Check(weather.Amounts==dryForecast && Mathf.Approximately(weather.Visibility.x,.8f),"fog override leaves forecast alone");
+        weather.automaticFog=true;
         weather.wind=.16f;
         yield return new WaitForSecondsRealtime(1.5f);
         int lightWind=weather.LiveWind;
@@ -240,7 +271,23 @@ public sealed class WalkCheck : MonoBehaviour
                         view.rotation=Quaternion.Euler(-9,0,0);
                         yield return end;
                         Shot("CloudsOverLake");
+                        weather.clouds=.26f;
+                        weather.wind=.18f;
+                        weather.automaticFog=false;
+                        weather.fog=.64f;
+                        clock.SetHour(7);
+                        view.rotation=Quaternion.Euler(2,0,0);
+                        yield return end;
+                        Shot("MorningMist");
+                        weather.fog=0;
+                        yield return end;
+                        Shot("MorningMistOff");
+                        clock.SetHour(12);
+                        yield return end;
+                        Shader.SetGlobalVector("_ForestVisibility",new Vector4(0,.82f,0,0));
+                        Shot("CrispLake");
                         weather.automatic=true;
+                        weather.automaticFog=true;
                     }
                 }
                 if(j%6==0) yield return null;

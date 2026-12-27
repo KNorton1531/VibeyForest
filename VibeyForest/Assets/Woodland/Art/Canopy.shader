@@ -14,6 +14,7 @@ Shader "Vibey/Canopy"
  float4 _WoodlandWeather; // precipitation, cloud cover, wind, winter
  float _WeatherCloudTravel;
  float _WeatherPuddles;
+ float4 _ForestVisibility; // ground mist, exceptional clarity
  float3 _ForestSun, _ForestLamp;
  TEXTURE2D(_TerrainBlend);
  SAMPLER(sampler_TerrainBlend);
@@ -183,6 +184,12 @@ Shader "Vibey/Canopy"
    return lerp(ground,water,pool*.88);
  }
 
+ float MistLayer(float height)
+ {
+   // The bank and lake retain more mist than the ridge.
+   return .23+.77*exp(-max(height-.8,0)*.19);
+ }
+
  half4 frag(V i):SV_Target {
    float3 ray=i.world-_WorldSpaceCameraPos;
    float3 v=normalize(ray);
@@ -198,7 +205,14 @@ Shader "Vibey/Canopy"
    haze=lerp(haze,float3(.94,.367,.22),dusk*.83);
    haze=lerp(haze,lerp(float3(.06,.082,.13),float3(.49,.57,.62),day),
        _WoodlandWeather.y*.26+_WoodlandWeather.x*.24);
-   if(id==SKY) return half4(skyColor(v,sun,haze,day,dusk,cold),1);
+   float3 mistTint=lerp(float3(.075,.112,.176),
+       lerp(float3(.65,.76,.76),float3(.73,.72,.64),dusk*.6),day);
+   if(id==SKY)
+   {
+       float3 sky=skyColor(v,sun,haze,day,dusk,cold);
+       float horizon=1-smoothstep(.015,.28,abs(v.y));
+       return half4(lerp(sky,mistTint,horizon*_ForestVisibility.x*.78),1);
+   }
 
    Light light=GetMainLight(TransformWorldToShadowCoord(i.world));
    float3 ambient=lerp(float3(.092,.149,.29),float3(.46,.56,.65),day);
@@ -246,7 +260,7 @@ Shader "Vibey/Canopy"
                    season==2?float3(.116,.405,.45):float3(.25,.406,.56);
        float gleam=pow(saturate(dot(reflect(v,float3(0,1,0)),sun)),40);
        rgb=lerp(float3(.022,.083,.15),lake,day);
-       rgb=lerp(rgb,haze,.28*saturate(1+v.y*3)+.31*dusk);
+       rgb=lerp(rgb,haze,lerp(.28,.16,_ForestVisibility.y)*saturate(1+v.y*3)+.31*dusk);
        rgb+=float3(1,.59,.27)*gleam*(.24+dusk*.55);
        if(id==GLINT) rgb*=i.c.r>.3?1.65:.76;
    }
@@ -262,8 +276,17 @@ Shader "Vibey/Canopy"
    float3 miss=toLamp-v*t;
    rgb+=float3(1,.34,.065)*exp(-dot(miss,miss)*7)*warmth*.49*_ForestTime.w;
    float d=length(ray);
-   float fog=1-exp(-(.004+.006*_WoodlandWeather.x)*d-.000054*d*d);
-   return half4(lerp(rgb,haze,fog),1);
+   float baseline=(.004*d+.000054*d*d)*lerp(1,.31,_ForestVisibility.y);
+   float rainDepth=.006*_WoodlandWeather.x*d;
+   rgb=lerp(rgb,haze,1-exp(-baseline-rainDepth));
+   if(_ForestVisibility.x>0)
+   {
+       float eyeHeight=_WorldSpaceCameraPos.y;
+       float layer=(MistLayer(eyeHeight)+4*MistLayer((eyeHeight+i.world.y)*.5)+MistLayer(i.world.y))/6;
+       float mistDepth=max(0,d-3.5)*.037*_ForestVisibility.x*layer;
+       rgb=lerp(rgb,mistTint,1-exp(-mistDepth));
+   }
+   return half4(rgb,1);
  }
  ENDHLSL
  }

@@ -8,8 +8,11 @@ public sealed class ForestWeather
     public float precipitation = .35f;
     public float clouds = .55f;
     public float wind = .4f;
+    public bool automaticFog = true;
+    public float fog;
 
     public Vector3 Amounts { get; private set; }
+    public Vector2 Visibility { get; private set; }
     public int LiveParticles => emitter != null ? emitter.particleCount : 0;
     public int LiveWind => windEmitter != null ? windEmitter.particleCount : 0;
     public float PuddleAmount { get; private set; }
@@ -62,11 +65,47 @@ public sealed class ForestWeather
         return ((mixed ^ (mixed >> 16)) >> 8) / 16777216f;
     }
 
+    // x is ground mist density, y is extra clarity in distant scenery.
+    public static Vector2 SampleVisibility(double hours, Season season, int seed, Vector3 weather)
+    {
+        int day = (int)System.Math.Floor(hours / 24);
+        float hour = (float)(hours - day * 24.0);
+        float chance = season switch
+        {
+            Season.Spring => .09f,
+            Season.Summer => .035f,
+            Season.Autumn => .135f,
+            _ => .07f,
+        };
+        uint state = VisibilityState(day, season, seed);
+        uint yesterday = VisibilityState(day - 1, season, seed);
+        float morningRoll = NextRoll(ref state);
+        float densityRoll = NextRoll(ref state);
+        float clarityRoll = NextRoll(ref state);
+        // Space out misty mornings and favour calm or lightly breezy days.
+        bool misty = morningRoll < chance && NextRoll(ref yesterday) >= chance &&
+            weather.z < .54f && weather.x < .5f;
+        if (misty)
+        {
+            float liftHour = season == Season.Summer ? 9.2f : season == Season.Winter ? 11f : 10.4f;
+            float morning = Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.1f,6.4f,hour));
+            morning *= 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(6.7f,liftHour,hour));
+            return new Vector2(Mathf.Lerp(.24f,.72f,densityRoll*densityRoll) * morning, 0);
+        }
+        bool crisp = weather.x == 0 && weather.y < .62f && clarityRoll < .20f;
+        return new Vector2(0, crisp ? Mathf.Lerp(.53f,.88f,densityRoll) : 0);
+    }
+
+    static uint VisibilityState(int day, Season season, int seed) =>
+        unchecked((uint)seed ^ 0xE7BA91A3u ^ ((uint)day * 0xD1B54A35u) ^ ((uint)season * 0x94D049BBu));
+
     public void Apply(double hours, Season season, float elapsed)
     {
         float manualCover = Mathf.Clamp01(clouds);
         Amounts = automatic ? Sample(hours, season, forecastSeed) : new Vector3(
             manualCover >= CloudThreshold ? Mathf.Clamp01(precipitation) : 0, manualCover, Mathf.Clamp01(wind));
+        Visibility = automaticFog ? SampleVisibility(hours, season, forecastSeed, Amounts) :
+            new Vector2(Mathf.Clamp01(fog), 0);
         float rain = season == Season.Winter ? 0 : Amounts.x;
         PuddleAmount = season == Season.Winter ? 0 :
             Mathf.MoveTowards(PuddleAmount, rain, elapsed * (rain > PuddleAmount ? .7f : .26f));
@@ -74,6 +113,7 @@ public sealed class ForestWeather
         Shader.SetGlobalVector("_WoodlandWeather", new Vector4(Amounts.x, Amounts.y, Amounts.z, season == Season.Winter ? 1 : 0));
         Shader.SetGlobalFloat("_WeatherCloudTravel", cloudTravel);
         Shader.SetGlobalFloat("_WeatherPuddles", PuddleAmount);
+        Shader.SetGlobalVector("_ForestVisibility", new Vector4(Visibility.x, Visibility.y, 0, 0));
     }
 
     public void Attach(Transform camera)
@@ -174,5 +214,6 @@ public sealed class ForestWeather
         Shader.SetGlobalVector("_WoodlandWeather", Vector4.zero);
         Shader.SetGlobalFloat("_WeatherCloudTravel", 0);
         Shader.SetGlobalFloat("_WeatherPuddles", 0);
+        Shader.SetGlobalVector("_ForestVisibility", Vector4.zero);
     }
 }

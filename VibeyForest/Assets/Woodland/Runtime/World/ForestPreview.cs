@@ -80,9 +80,9 @@ public sealed class ForestPreview : MonoBehaviour
         }
         Vector3 amounts=weather.automatic ? weather.Amounts :
             new Vector3(weather.precipitation,weather.clouds,weather.wind);
-        bool fell=WeatherSlider(195,winter?"Snow":"Rain",ref amounts.x);
-        bool changed=WeatherSlider(244,"Cloud cover",ref amounts.y) | fell;
-        changed|=WeatherSlider(293,"Wind",ref amounts.z);
+        bool fell=WeatherSlider(174,winter?"Snow":"Rain",ref amounts.x);
+        bool changed=WeatherSlider(211,"Cloud cover",ref amounts.y) | fell;
+        changed|=WeatherSlider(248,"Wind",ref amounts.z);
         if(changed)
         {
             if(fell && amounts.x>0) amounts.y=Mathf.Max(amounts.y,ForestWeather.CloudThreshold);
@@ -92,8 +92,17 @@ public sealed class ForestPreview : MonoBehaviour
             weather.wind=amounts.z;
         }
         if(!weather.automatic && amounts.y<ForestWeather.CloudThreshold && amounts.x>0)
-            Text(new Rect(18,323,326,23),winter?"Snow held by low cloud cover":"Rain held by low cloud cover",12,muted);
-        Text(new Rect(18,351,326,26),"COMPARE SEASONS",12,muted);
+            Text(new Rect(18,275,326,23),winter?"Snow held by low cloud cover":"Rain held by low cloud cover",12,muted);
+        float fog=weather.automaticFog ? weather.Visibility.x : weather.fog;
+        if(WeatherSlider(304,"Ground fog",ref fog))
+        {
+            weather.fog=fog;
+            weather.automaticFog=false;
+        }
+        if(Button(18,340,115,"Fog auto",weather.automaticFog)) weather.automaticFog=true;
+        string visibility=weather.Visibility.x>.35f?"Misty":weather.Visibility.x>.025f?"Light mist":
+            weather.Visibility.y>0?"Exceptionally clear":"Normal visibility";
+        Text(new Rect(149,340,195,32),visibility,13,muted);
         for(int i=0;i<seasons.Length;i++)
             if(Button(18+83*i,389,77,seasons[i],(int)clock.Current==i))
                 clock.SelectSeason((Season)i);
