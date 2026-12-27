@@ -26,8 +26,9 @@ These come from earlier reviews. None is approved work, so ask before starting o
 
 ## Last verification
 
-- The latest Windows build passed its automated check with `WALK ERRORS 0` on 27 December 2026. It covers both routes, sprint, jump, grabbing, weather and footsteps. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
-- The handover update after it changed documentation only. Unity was not run for it, and the build steps for a separate project copy were written from earlier build logs and not re-run.
+- On 27 December 2026 the Windows build of commit `ec4688b` succeeded and its automated check passed with `WALK ERRORS 0` and exit code 0. It covers both routes, sprint, jump, grabbing, weather and footsteps. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
+- It was built from a separate project copy while the owner's Editor stayed open, using the [pipeline steps](PIPELINE.md#building-while-the-editor-is-open) as written. The first build took about three and a half minutes, including creating `Library`.
+- The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
 ## Latest change · Softer footsteps
