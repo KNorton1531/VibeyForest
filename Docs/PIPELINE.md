@@ -36,8 +36,8 @@ Create cheap placeholder scenery with Unity primitives. Art comes after the walk
 
 - Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy and updates seven mesh assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
 - Geometry.cs builds flat-shaded meshes and vertex colours. Landscape.cs defines the loop, height field, lake and boundaries. Scenery.cs places the trees, rock clusters, grass and camp. Woodland.cs owns the seed, lighting, camera, controller and build. No runtime generation.
-- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/02/CampStudy/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
-- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/02/CampStudy/ for completion even if the CLI times out.
+- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/02/SurfaceDetail/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
+- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/02/SurfaceDetail/ for completion even if the CLI times out.
 
 ## 02 · The visual target
 
@@ -51,7 +51,13 @@ Make one pine, one birch, a tent, a granite cluster and one terrain patch look g
 
 CampStudy.hlsl draws grid-based marks in world space on the existing geometry. The study reaches from the tent to the first bend and fades at its edge. F1 exposes Camp art, Scenery motion and Shimmer. Camp art controls the surface pattern and local shadow tint. Scenery motion controls the 10 Hz foliage sway and lantern flicker. Shimmer adjusts sampling sharpness across the picture and fractional pixel vertex snapping on nearby foliage. F6 bypasses the handheld pass and vertex snapping. The study art and motion have their own switches.
 
-Forest Build writes review builds under Artifacts/02/CampStudy/. The -checkWalk comparison includes BeforeCampStudy, Camp and CampMotion from the same camera.
+The -checkWalk comparison includes BeforeCampStudy, Camp and CampMotion from the same camera. BeforeCampStudy turns off the optional surface marks, scenery motion and shimmer. The ground blend is part of the base material in all modes.
+
+### Ground blending
+
+**Forest → Bake Terrain Appearance** updates the tracked `Generated/Terrain Blend.png` mask and its material binding without editing the scene. Assembly also calls this bake. The mask uses the existing spline, clearing and shoreline. Its linear RGB channels store dirt coverage, sand coverage and broad moss variation. Canopy.shader samples them with mipmaps and blends the seasonal colours and pixel motifs in world space. Keep its sampling bounds aligned with TerrainAppearance.cs and Landscape.cs.
+
+Camp art controls the pixel marks, strongest near camp. The trail and beach keep their blended base when Camp art is off.
 
 ## 03–04 · One clock, four appearances
 

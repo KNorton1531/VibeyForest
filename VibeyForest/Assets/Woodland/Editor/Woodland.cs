@@ -13,7 +13,7 @@ static partial class Woodland
     const string ScenePath="Assets/Woodland/Scenes/Woodland.unity";
     const string Gen="Assets/Woodland/Generated/";
     const string Owner="Vibey Forest (generated)";
-    const string Output="../Artifacts/02/CampStudy/";
+    const string Output="../Artifacts/02/SurfaceDetail/";
 
     [MenuItem("Forest/Assemble")]
     public static void Assemble()
@@ -37,7 +37,7 @@ static partial class Woodland
             material=new Material(Shader.Find("Vibey/Canopy"));
             AssetDatabase.CreateAsset(material,Gen+"Forest.mat");
         }
-        Trace();
+        BakeTerrainAppearance();
         Land();
         Forest();
         Camp();
@@ -90,5 +90,3 @@ static partial class Woodland
         if(report.summary.result!=BuildResult.Succeeded) Debug.LogError("Windows build failed: "+report.summary.result);
     }
 }
-
-

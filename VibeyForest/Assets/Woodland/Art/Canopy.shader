@@ -1,5 +1,9 @@
 Shader "Vibey/Canopy"
 {
+ Properties {
+   [HideInInspector] _TerrainBlend("Terrain Blend", 2D) = "black" {}
+   [HideInInspector] _HasTerrainBlend("Has Terrain Blend", Float) = 0
+ }
  SubShader {
  Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
  HLSLINCLUDE
@@ -8,6 +12,11 @@ Shader "Vibey/Canopy"
  #include "CampStudy.hlsl"
  float4 _ForestTime; // daylight, twilight, season, clock active
  float3 _ForestSun, _ForestLamp;
+ TEXTURE2D(_TerrainBlend);
+ SAMPLER(sampler_TerrainBlend);
+ CBUFFER_START(UnityPerMaterial)
+ float _HasTerrainBlend;
+ CBUFFER_END
  // IDs baked by Woodland.Surface. Collapse the same faces in all three passes.
  #define SKY 0
  #define GROUND 1
@@ -129,10 +138,35 @@ Shader "Vibey/Canopy"
    float area=CampWeight(i.world);
    float art=_CampStudy.x*area;
    ambient=lerp(ambient,ambient*float3(.86,.86,1.24),art);
-   float3 c=surface(i.c.rgb,id,season,i.world,i.n);
-   if(art>0) c=CampSurface(c,i.world,i.n,id,art,cold);
+   float3 c;
+   float pathWeight=id==PATH?1:0;
+   float textureWeight=_CampStudy.x*lerp(.52,1,area);
+   bool terrain=id==GROUND || id==PATH || id==SHORE;
+   if(terrain && _HasTerrainBlend>.5)
+   {
+       float2 uv=(i.world.xz+float2(75,57.5))/float2(150,120);
+       float3 blend=SAMPLE_TEXTURE2D(_TerrainBlend,sampler_TerrainBlend,uv).rgb;
+       pathWeight=blend.r*(1-blend.g);
+       float3 mossBase=lerp(float3(.117,.231,.064),float3(.294,.414,.103),blend.b);
+       float3 dirtBase=float3(.485,.328,.165)*lerp(.91,1.09,blend.b);
+       float3 moss=surface(mossBase,GROUND,season,i.world,i.n);
+       float3 dirt=surface(dirtBase,PATH,season,i.world,i.n);
+       float3 sand=surface(float3(.572,.497,.294),SHORE,season,i.world,i.n);
+       if(textureWeight>0)
+       {
+           moss=CampSurface(moss,i.world,i.n,GROUND,textureWeight,cold);
+           dirt=CampSurface(dirt,i.world,i.n,PATH,textureWeight,cold);
+           sand=CampSurface(sand,i.world,i.n,PATH,textureWeight*.55,cold);
+       }
+       c=lerp(lerp(moss,dirt,blend.r),sand,blend.g);
+   }
+   else
+   {
+       c=surface(i.c.rgb,id,season,i.world,i.n);
+       if(textureWeight>0) c=CampSurface(c,i.world,i.n,id,textureWeight,cold);
+   }
    float3 rgb=c*(ambient*(.85+.15*i.n.y)+light.color*saturate(dot(i.n,light.direction))*light.shadowAttenuation);
-   if(id==PATH && season!=3) rgb+=float3(.039,.057,.092)*(1-day);
+   if(season!=3) rgb+=float3(.039,.057,.092)*(1-day)*pathWeight;
    if(id==LAKE || id==GLINT){
        float3 lake=season==0?float3(.234,.61,.61):season==1?float3(.057,.37,.54):
                    season==2?float3(.116,.405,.45):float3(.25,.406,.56);

@@ -1,4 +1,17 @@
-# Vibey Forest · Campsite visual study
+# Vibey Forest · Ground and surface detail
+
+27 December 2026 · Terrain texture pass on World-dev.
+
+- The owner liked the campsite texture direction and asked for softer ground borders and more detail on existing assets. Lighting, water and weather are directions for future visual work.
+- Dirt, moss and beach sand now share a continuous mask baked from the existing trail, clearing and shoreline. Seasonal colours, pixel marks and night trail visibility follow the same blend. The scene, collision and handheld resolution are unchanged.
+- Added small grit, mineral flecks, foliage marks and a canvas weave. Camp art controls their visibility. The base terrain blend stays active. The shader keeps these motifs crisp nearby and fades them as they recede.
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) · [Windows build](../Artifacts/02/SurfaceDetail/20261227-164013/Vibey%20Forest.exe). WASD and mouse to explore. F1 opens the preview controls, F2 pauses time, and F6 toggles the handheld filter.
+- The isolated Windows build succeeded and its [walk log](../Artifacts/02/SurfaceDetail/20261227-164013/walk.log) reports zero errors for the route, collision, clock, seasons and pixel grid. Checked the saved texture binding and left the main Editor Play session alone. Restart Play to preview the latest changes there.
+- [Autumn trail](../Artifacts/02/SurfaceDetail/20261227-164013/Trail6.png) · [Shore](../Artifacts/02/SurfaceDetail/20261227-164013/Trail30.png) · [Winter ridge at midnight](../Artifacts/02/SurfaceDetail/20261227-164013/WinterNight66.png). The trail reads through the softer edges in the captures. Motion and readability on the owner's display remain for manual review.
+- For review, walk from the tent to the lake and look down at the edge of the trail. Check whether it feels naturally worn and whether the details look busy in motion. Local builds and captures can be recreated using the [Unity pipeline](PIPELINE.md).
+
+---
+## Archived campsite visual study
 
 27 December 2026 · Review the new look around the tent and first trail bend.
 
@@ -76,7 +89,3 @@ No inventory, collectables, interaction, gameplay loop, weather, seasons or cloc
 ## Review
 
 Walk down to the lake and try finding camp through the birches. Where did the route become unclear, and how did the turn speed feel? Await direction before Phase 02.
-
-
-
-
