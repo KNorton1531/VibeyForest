@@ -1,12 +1,12 @@
 # Vibey Forest · Current handoff
 
-27 December 2026 · Gameplay idea sheet and roadmap written, camp setup is next.
+27 December 2026 · Camp setup prototype built, awaiting the owner's playtest.
 
 ## Start here
 
 - **Focus.** The owner has opened gameplay. The [idea sheet and roadmap](IDEAS.md) holds the direction. It is loose on purpose, and its suggestions are not approved work.
-- **Next action.** Wait for the owner's go-ahead on the idea sheet, then build roadmap step 1, [camp setup](IDEAS.md#opening--setting-up-camp), including a debug option to skip it. No gameplay has been built yet. Nothing is half finished.
-- **Branch.** Work on `World-dev`. The last game change is a fix for the framerate readout, which compiles but has not been confirmed in Play. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
+- **Next action.** Get the owner's playtest feedback on [camp setup](#latest-change--camp-setup-prototype) and tune it. Confirm roadmap step 2 with the owner before starting it. Nothing is half finished.
+- **Branch.** Work on `World-dev`. The last game change is the camp setup prototype, which has not been played. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
 
@@ -26,7 +26,7 @@ These come from earlier reviews. None is approved work, so ask before starting o
 
 ## Last verification
 
-- **Not built or run:** the frame limit. The results below are from the build before it.
+- **Not built or run:** camp setup and the frame limit. The build and `-checkWalk` results below are from before both.
 - On 27 December 2026 the Windows build with the framerate readout succeeded and its automated check passed with `WALK ERRORS 0` and exit code 0. The build of `ec4688b` before it passed too. The check covers both routes, sprint, jump, grabbing, weather, footsteps and the readout. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
 - Both were built from a separate project copy while the owner's Editor stayed open, using the [pipeline steps](PIPELINE.md#building-while-the-editor-is-open) as written. The first build took about three and a half minutes, including creating `Library`. The second took 25 seconds.
 - **Frame time.** Standing at camp at 1920 x 1080 windowed with VSync off, two five-second samples gave 987 and 999 FPS, about 1.0 ms average, with slowest frames of 4.5 and 13.6 ms. CPU was about 0.5 ms and GPU 0.7 ms. The PC has an RTX 4070 Ti and an i7-13700K, and the Unity Editor was open. The run ended normally after about 18 seconds instead of the planned 30, probably because the window was closed.
@@ -34,7 +34,22 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Frame limit
+## Latest change · Camp setup prototype
+
+- **What it does.** The player starts on the shore beside a rowing boat. A tent (8 kg), lantern (2.4 kg) and firewood (5 kg) snap into outlines in the clearing, in any order. A short line of text says to carry them up, and "Camp is ready" appears at the end. Time holds at 16:00 until the lantern is hung.
+- **Debug.** F1 has **Skip camp setup**, **Restart camp setup** and **Start with camp ready**, which is remembered. `-skipCamp` works in a build. Details are in the [README](../README.md#set-up-camp) and [pipeline](PIPELINE.md#camp-setup).
+- **Positions (X, Z).** Shore start (24.5, 56.3), boat (21.9, 56.2), tent (-3.2, 3.8), lantern (0.0, 2.7), fire (2.9, 1.5). Camp start is unchanged at (-1, -2).
+- **Checked.** The scripts and shaders compile without errors in the open Editor. The saved scene was reopened in a separate project copy. References, starting states and ground heights were right, and nothing blocks the spawn, supplies or the step onto the trail. Placing, returning from the lake, stepping the player out of the tent, the clock hold, skip and restart passed when called from an Editor script. Still pictures of the shore and camp looked right.
+- **Not run.** No Play session, build or `-checkWalk`. Carrying with the mouse, how the supplies settle and handle on the hill, the F1 buttons, messages, the remembered toggle and the moving flames are untested in play.
+- **Known limits.** Some grass pokes through the boat. Placing the tent while standing on its spot moves the player out in front. Nothing is saved, so camp starts again each run unless the toggle is on.
+- **Playtest request.**
+  1. Press Play. Is it clear what to pick up and which way to go?
+  2. Carry each item up. Is the walk too long, or any item awkward on the hill?
+  3. Do the outlines read well, and does the snap feel right?
+  4. Hang the lantern last and check that time starts and the lantern still swings.
+  5. Try the three F1 buttons, then restart Play with **Start with camp ready** on.
+
+## Earlier change · Frame limit
 
 - The owner asked for a limit. The game now starts with VSync in a build, and at the monitor's refresh rate in the Editor. F1 has buttons for VSync, 60 FPS and No limit, plus the readout toggle. The choice resets on restart.
 - `-unlimitedFps` starts without a limit for measuring. `-checkWalk` is always unlimited. The F8 readout shows the active limit.

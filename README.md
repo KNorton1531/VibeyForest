@@ -4,11 +4,23 @@ Open **VibeyForest/** in Unity 6000.7.1f1. Open [Woodland.unity](VibeyForest/Ass
 
 Press **Space** for a short jump and hold **Shift** to sprint. Footsteps are soft dirt scuffs in spring, summer and autumn, with a quieter brush through snow in winter.
 
-Start at the tent, follow the pines down to the lake and head back through the birches. The scene is already assembled.
+You start on the lake shore beside a rowing boat. The scene is already assembled.
+
+## Set up camp
+
+Carry the rolled tent, lantern and firewood from the boat up to the clearing. Hold **left click** to carry one. The clearing is south-southwest of the boat and uphill, straight across the open ground or round by the trail. Each item has a glowing outline there. Bring the item close and it snaps into place, in any order. Time holds at 16:00 until the lantern is hung. Anything that ends up in the lake returns to the boat.
+
+To skip this while testing, press **F1** in Play mode or the Windows player:
+
+- **Skip camp setup** finishes camp and moves you there.
+- **Restart camp setup** takes you back to the boat at 16:00.
+- **Start with camp ready** is remembered between runs. Turn it off to play the opening again.
+
+Launching the Windows player with `-skipCamp` also starts with camp ready.
 
 ## Move camp objects
 
-Aim the centre dot at the hanging lantern or one of the three loose granite rocks near the fire ring. A hand and the item's weight appear beneath the dot when it's in reach. Hold **left click** while walking or looking to move it, then release to let go. The lantern swings from its chain, and the post stays planted. Small rocks lift easily, and heavier rocks tend to drag and tip. After Escape, click once to recapture the cursor before grabbing.
+Once camp is set up, aim the centre dot at the hanging lantern or one of the three loose granite rocks near the fire ring. A hand and the item's weight appear beneath the dot when it's in reach. Hold **left click** while walking or looking to move it, then release to let go. The lantern swings from its chain, and the post stays planted. Small rocks lift easily, and heavier rocks tend to drag and tip. After Escape, click once to recapture the cursor before grabbing.
 
 ## Handheld picture
 
@@ -22,7 +34,7 @@ The game matches your monitor's refresh rate by default. Open **F1** to switch b
 
 ## Compare lighting and seasons
 
-Press **F1** in Play mode or the Windows player. Pick a time preset or drag the slider to hold that light, then switch seasons. F1 or Escape closes the panel and returns mouse look. F2 pauses or resumes time independently of walking. F3 adds an hour, F4 changes season, F5 jumps to noon.
+Press **F1** in Play mode or the Windows player. Pick a time preset or drag the slider to hold that light, then switch seasons. F1 or Escape closes the panel and returns mouse look. F2 pauses or resumes time independently of walking. It also ends the hold during camp setup. F3 adds an hour, F4 changes season, F5 jumps to noon.
 
 Start in autumn at 16:00. A full day takes 12 real minutes at 1×. Midnight keeps the season. **Sleep to 07:00** simulates the next morning and changes the season instantly. No bed interaction is required.
 
