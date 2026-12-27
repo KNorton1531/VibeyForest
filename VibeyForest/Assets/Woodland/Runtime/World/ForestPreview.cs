@@ -13,11 +13,46 @@ public sealed class ForestPreview : MonoBehaviour
     readonly Color accent = new(.99f,.77f,.42f);
     GUIStyle label;
     bool weatherPage;
+    readonly FrameLimiter limiter = new();
     public FrameRateReadout Readout { get; private set; }
 
     void Awake()
     {
         Readout = gameObject.AddComponent<FrameRateReadout>();
+        Readout.Limiter = limiter;
+    }
+
+    void Start()
+    {
+        bool unlimited = System.Array.Exists(System.Environment.GetCommandLineArgs(), a => a == "-unlimitedFps");
+        if (unlimited || clock.walker.testing)
+        {
+            limiter.Apply(FrameLimit.Unlimited);
+        }
+        else
+        {
+            limiter.Apply(FrameLimit.VSync);
+        }
+    }
+
+    void FrameRateRow()
+    {
+        if (Button(18, 496, 77, "FPS   F8", Readout.enabled))
+        {
+            Readout.Toggle();
+        }
+        if (Button(101, 496, 77, "VSync", limiter.Current == FrameLimit.VSync))
+        {
+            limiter.Apply(FrameLimit.VSync);
+        }
+        if (Button(184, 496, 77, "60 FPS", limiter.Current == FrameLimit.Sixty))
+        {
+            limiter.Apply(FrameLimit.Sixty);
+        }
+        if (Button(267, 496, 77, "No limit", limiter.Current == FrameLimit.Unlimited))
+        {
+            limiter.Apply(FrameLimit.Unlimited);
+        }
     }
 
     void Fill(Rect rect,Color color)
@@ -126,9 +161,9 @@ public sealed class ForestPreview : MonoBehaviour
         if (!clock.MenuOpen) return;
         label ??= new GUIStyle(GUI.skin.label) { padding=new RectOffset() };
         var old=GUI.matrix;
-        float scale=Mathf.Min(Mathf.Clamp(Screen.height/800f,1,1.65f),Screen.width/386f,Screen.height/573f);
+        float scale=Mathf.Min(Mathf.Clamp(Screen.height/800f,1,1.65f),Screen.width/386f,Screen.height/611f);
         GUI.matrix=Matrix4x4.TRS(new Vector3(12*scale,12*scale,0),Quaternion.identity,Vector3.one*scale);
-        Fill(new Rect(0,0,362,548),ink);
+        Fill(new Rect(0,0,362,586),ink);
         Fill(new Rect(0,0,362,3),accent);
         Text(new Rect(18,10,164,32),"VIBEY FOREST",12,muted);
         if(Button(182,10,108,weatherPage?"Visual preview":"Weather",weatherPage)) weatherPage=!weatherPage;
@@ -178,7 +213,8 @@ public sealed class ForestPreview : MonoBehaviour
         picture.shimmer=GUI.HorizontalSlider(new Rect(148,422,196,22),picture.shimmer,0,1);
         if(Button(18,454,157,"Camp art",picture.campStudy)) picture.campStudy=!picture.campStudy;
         if(Button(186,454,158,"Scenery motion",picture.sceneryMotion)) picture.sceneryMotion=!picture.sceneryMotion;
-        Text(new Rect(18,508,330,26),"F3   +1 hour    F5   Noon    F8   FPS    Esc   Back",13,muted);
+        FrameRateRow();
+        Text(new Rect(18,546,330,26),"F3   +1 hour      F5   Noon      Esc   Back to walk",13,muted);
         GUI.matrix=old;
     }
 }

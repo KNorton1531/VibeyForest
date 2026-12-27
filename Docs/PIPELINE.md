@@ -67,7 +67,9 @@ Never edit the copy. Change the tracked project and copy again.
 
 ### Measuring frame time
 
-Run a Windows build with `-showFps -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "<absolute log path>"` for about 30 seconds. Read the `FPS SUMMARY` lines in the log and ignore the first, which includes loading. Keep the window focused, because the player pauses in the background. Record the hardware, resolution, VSync state and what was on screen. If VSync is on, the result is capped and does not show the maximum speed.
+Run a Windows build with `-showFps -unlimitedFps -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "<absolute log path>"` for about 30 seconds. Read the `FPS SUMMARY` lines in the log and ignore the first, which includes loading. Keep the window focused, because the player pauses in the background. Record the hardware, resolution, frame limit and what was on screen. Without `-unlimitedFps` the result is capped and does not show the maximum speed.
+
+FrameLimiter.cs sets the limit from code when play starts, so it holds for every quality level. A build uses `vSyncCount`. The Editor uses `targetFrameRate` at the monitor's refresh rate instead, because the Game view has its own VSync button. `-checkWalk` always runs without a limit.
 
 ## 02 · The visual target
 

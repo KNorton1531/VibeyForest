@@ -48,6 +48,7 @@ public sealed class FrameRateReadout : MonoBehaviour
     readonly FrameGroup logGroup = new();
     readonly FrameTiming[] timings = new FrameTiming[1];
     readonly GUIContent content = new("Measuring...");
+    public FrameLimiter Limiter { get; set; }
     GUIStyle label;
     int currentGroup;
     bool writeLog;
@@ -139,7 +140,7 @@ public sealed class FrameRateReadout : MonoBehaviour
         content.text = $"{FramesPerSecond:F0} FPS   {AverageMilliseconds:F2} ms\n" +
             $"Slowest frame   {SlowestMilliseconds:F2} ms\n" +
             $"CPU {CpuText(lastSecond)}   GPU {GpuText(lastSecond)}\n" +
-            $"{Screen.width} x {Screen.height}   VSync {VSyncText()}";
+            $"{Screen.width} x {Screen.height}   Limit {Limiter.Description}";
     }
 
     void WriteSummary()
@@ -147,7 +148,7 @@ public sealed class FrameRateReadout : MonoBehaviour
         float average = logGroup.seconds * 1000 / logGroup.frames;
         string summary = $"FPS SUMMARY {logGroup.frames / logGroup.seconds:F1} fps, average {average:F2} ms, " +
             $"slowest {logGroup.slowestSeconds * 1000:F2} ms, CPU {CpuText(logGroup)}, GPU {GpuText(logGroup)}, " +
-            $"{Screen.width}x{Screen.height}, VSync {VSyncText()}";
+            $"{Screen.width}x{Screen.height}, limit {Limiter.Description}";
         Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, this, "{0}", summary);
     }
 
@@ -167,15 +168,6 @@ public sealed class FrameRateReadout : MonoBehaviour
             return "n/a";
         }
         return $"{group.gpuMilliseconds / group.gpuSamples:F2} ms";
-    }
-
-    static string VSyncText()
-    {
-        if (QualitySettings.vSyncCount > 0)
-        {
-            return "on";
-        }
-        return "off";
     }
 
     void OnGUI()

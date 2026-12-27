@@ -1,12 +1,12 @@
 # Vibey Forest · Current handoff
 
-27 December 2026 · Framerate readout added, ready for the next world or atmosphere brief.
+27 December 2026 · Framerate readout and frame limit added, ready for the next world or atmosphere brief.
 
 ## Start here
 
 - **Focus.** The owner is getting the world and atmosphere right first. Gameplay comes later and has no plan yet, on purpose. Don't propose or build a gameplay loop unless asked.
 - **Next action.** Take the owner's next world or atmosphere brief. Nothing is half finished. If there is no brief, offer one or two items from the open list below and wait for a choice.
-- **Branch.** Work on `World-dev`. The last game change is the framerate readout. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
+- **Branch.** Work on `World-dev`. The last game change is the frame limit, which has not been built or run. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
 
@@ -22,11 +22,11 @@ These come from earlier reviews. None is approved work, so ask before starting o
 
 - **Owner to judge by playing:** shimmer strength at dusk, preferred picture size (360p, 270p or 192p), left-click grab feel, rock markings while turning, and footstep volume.
 - **Possible world work:** lighting and water polish, which the owner named as future directions. Foliage cards were deferred from the campsite study. Spring and summer look the most alike.
-- **Uncapped frame rate:** VSync is off and there is no frame limit, so the game renders far more frames than a monitor can show. Turning VSync on would cut wasted GPU work. Ask the owner first.
 - **Not measured:** frame time while walking, in heavy weather, in other seasons or on slower hardware.
 
 ## Last verification
 
+- **Not built or run:** the frame limit. The results below are from the build before it.
 - On 27 December 2026 the Windows build with the framerate readout succeeded and its automated check passed with `WALK ERRORS 0` and exit code 0. The build of `ec4688b` before it passed too. The check covers both routes, sprint, jump, grabbing, weather, footsteps and the readout. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
 - Both were built from a separate project copy while the owner's Editor stayed open, using the [pipeline steps](PIPELINE.md#building-while-the-editor-is-open) as written. The first build took about three and a half minutes, including creating `Library`. The second took 25 seconds.
 - **Frame time.** Standing at camp at 1920 x 1080 windowed with VSync off, two five-second samples gave 987 and 999 FPS, about 1.0 ms average, with slowest frames of 4.5 and 13.6 ms. CPU was about 0.5 ms and GPU 0.7 ms. The PC has an RTX 4070 Ti and an i7-13700K, and the Unity Editor was open. The run ended normally after about 18 seconds instead of the planned 30, probably because the window was closed.
@@ -34,7 +34,14 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Framerate readout
+## Latest change · Frame limit
+
+- The owner asked for a limit. The game now starts with VSync in a build, and at the monitor's refresh rate in the Editor. F1 has buttons for VSync, 60 FPS and No limit, plus the readout toggle. The choice resets on restart.
+- `-unlimitedFps` starts without a limit for measuring. `-checkWalk` is always unlimited. The F8 readout shows the active limit.
+- The scripts compile without errors or warnings using Unity's bundled C# compiler. The limit has not been built or run.
+- **Playtest request.** Start a fresh Play session and press F8. FPS should sit near the monitor's refresh rate. Open F1, try each limit and check the readout follows. Check the taller F1 panel still fits the window.
+
+## Earlier change · Framerate readout
 
 - F8 shows average FPS, average and slowest frame time over the last second, CPU and GPU time, resolution and VSync. It is hidden by default. `-showFps` starts with it on and logs a summary every five seconds. No visuals or quality settings changed.
 - Captures at 1280 x 720 show the readout is legible and clear of the F1 panel and centre dot. The F8 key itself was not pressed in testing, because the automated check bypasses the keyboard.

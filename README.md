@@ -16,7 +16,9 @@ Press **F6** to bypass the handheld filter and **F7** to cycle 360p, 270p and 19
 
 ## Check performance
 
-Press **F8** to show or hide a readout with average FPS, average and slowest frame time over the last second, CPU and GPU time, resolution and VSync. It starts hidden. Launch the Windows player with `-showFps` to start with it on and write an `FPS SUMMARY` line to the player log every five seconds.
+Press **F8** to show or hide a readout with average FPS, average and slowest frame time over the last second, CPU and GPU time, resolution and the active frame limit. It starts hidden. Launch the Windows player with `-showFps` to start with it on and write an `FPS SUMMARY` line to the player log every five seconds.
+
+The game matches your monitor's refresh rate by default. Open **F1** to switch between **VSync**, **60 FPS** and **No limit**. The choice resets when the game restarts. Launch with `-unlimitedFps` to start without a limit when measuring speed.
 
 ## Compare lighting and seasons
 
