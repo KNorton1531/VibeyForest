@@ -101,11 +101,12 @@ Levelling should feel like OSRS, but cozy. *Suggestion:* start with Mining, Bug 
 Keep this short and simple.
 
 1. The player starts near a boat on the shore, with one packed backpack beside it.
-2. Drag the backpack up to the clearing using the grab physics. At its outline it unpacks into a tent, lantern and firewood.
-3. Move each one a few steps to its outline and it snaps into place. The firewood is a prop here, not a resource.
-4. The clock holds at 16:00 until the lantern is hung, then the first evening begins.
+2. Drag the backpack up to the clearing using the grab physics. It's too heavy to put on. A small compass shows the way to camp and the distance.
+3. At its outline, hold left click to unpack a tent, lantern and firewood.
+4. Move each one a few steps to its outline. Hold left click to pitch the tent and build the fire. The lantern hangs instantly. The firewood is a prop here, not a resource.
+5. The clock holds at 16:00 until the lantern is hung, then the first evening begins.
 
-**Owner feedback, 27 December 2026.** The first prototype plays well and is a great start. The owner chose one bag to drag and unpack at camp instead of three trips up the hill.
+**Owner feedback, 27 December 2026.** The first prototype plays well and is a great start. The owner chose one bag to drag and unpack at camp instead of three trips up the hill. After playing that, the owner asked for a little more depth: a contained objective box in the top right that strikes out finished tasks, light flavour text, holding to unpack and build, and a mini compass for certain objectives only.
 
 **Needed with it:** a debug option to skip camp setup and start with a finished camp, so it doesn't have to be repeated in every build.
 
@@ -113,7 +114,7 @@ Keep this short and simple.
 
 A rough order. Only step 1 is agreed as next. Confirm each later step with the owner before starting it.
 
-1. **Camp setup.** Boat start, carry and snap, and the debug skip. *Prototype played and liked. The one-backpack version is awaiting the owner's playtest.*
+1. **Camp setup.** Boat start, carry and snap, and the debug skip. *Prototype and one-backpack version played and liked. Objectives, holding to work and the compass are awaiting the owner's playtest.*
 2. **First finds.** *Suggestion:* a few bugs, in the open and under stones, with one collection log page and saving.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.

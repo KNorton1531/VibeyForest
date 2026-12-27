@@ -1,12 +1,12 @@
 # Vibey Forest · Current handoff
 
-27 December 2026 · Camp setup now uses one backpack, awaiting the owner's playtest.
+27 December 2026 · Camp setup now has objectives, holding to work and a compass, awaiting the owner's playtest.
 
 ## Start here
 
 - **Focus.** The owner has opened gameplay. The [idea sheet and roadmap](IDEAS.md) holds the direction. It is loose on purpose, and its suggestions are not approved work.
-- **Next action.** Get the owner's playtest feedback on [the backpack](#latest-change--one-backpack-for-camp-setup) and tune it. Confirm roadmap step 2 with the owner before starting it. Nothing is half finished.
-- **Branch.** Work on `World-dev`. The last game change is the backpack in camp setup, which has not been played. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
+- **Next action.** Get the owner's playtest feedback on [the objectives, holds and compass](#latest-change--objectives-holding-and-compass) and tune them. Confirm roadmap step 2 with the owner before starting it. Nothing is half finished.
+- **Branch.** Work on `World-dev`. The last game change adds objectives, holding to work and the compass to camp setup, which has not been played. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
 
@@ -26,7 +26,7 @@ These come from earlier reviews. None is approved work, so ask before starting o
 
 ## Last verification
 
-- **Not built or run:** camp setup and the frame limit. The build and `-checkWalk` results below are from before both. That includes the backpack.
+- **Not built or run:** camp setup and the frame limit. The build and `-checkWalk` results below are from before both. That includes the backpack, objectives and compass.
 - On 27 December 2026 the Windows build with the framerate readout succeeded and its automated check passed with `WALK ERRORS 0` and exit code 0. The build of `ec4688b` before it passed too. The check covers both routes, sprint, jump, grabbing, weather, footsteps and the readout. It bypasses the keyboard and mouse, so it does not prove comfort or sound balance.
 - Both were built from a separate project copy while the owner's Editor stayed open, using the [pipeline steps](PIPELINE.md#building-while-the-editor-is-open) as written. The first build took about three and a half minutes, including creating `Library`. The second took 25 seconds.
 - **Frame time.** Standing at camp at 1920 x 1080 windowed with VSync off, two five-second samples gave 987 and 999 FPS, about 1.0 ms average, with slowest frames of 4.5 and 13.6 ms. CPU was about 0.5 ms and GPU 0.7 ms. The PC has an RTX 4070 Ti and an i7-13700K, and the Unity Editor was open. The run ended normally after about 18 seconds instead of the planned 30, probably because the window was closed.
@@ -34,7 +34,25 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · One backpack for camp setup
+## Latest change · Objectives, holding and compass
+
+- **Owner feedback.** The backpack version is great progress. The owner asked for a little more depth: an objective box, flavour text, holding to unpack and build, and a mini compass for certain objectives.
+- **Objective box.** Top right, one page at a time: find a spot for camp, unpack, then the tent, fire and lantern together. Finished objectives are struck out, the page holds for 1.6 seconds, then the next one appears. It replaces the hint text and moves below the F8 readout. "Camp is ready" still appears at the end.
+- **Holding.** The bag, tent and firewood settle at their outline and wait. Aim and hold left click for 2, 3 and 2.5 seconds. Progress stays if the player lets go or looks away, and it needs a fresh press, so dragging can't run into it. The item shakes and the tent rises. The tent only becomes solid when finished. The lantern hangs instantly.
+- **Compass.** Top centre, only for "Find a spot for camp". The tent marker stops at the nearer end when camp is out of view. It hides while F1 is open, because the panel can reach it in a narrow window.
+- **Checked.** The scripts compile without errors in the open Editor, and its scene was upgraded through the menu. Tested in a separate project copy with an Editor script that calls the real setup, grab and hold code. Skip and restart passed from nine stages, including partway through a hold. Fresh press, kept progress, cancelling, the objective order, compass direction and distance, the clock hold and starting with camp ready passed. The eight simulated drags still reached camp. Still pictures at 800 x 600, 1024 x 768, 1280 x 720 and 1920 x 1080 showed no overlaps, including with F1 and F8 open.
+- **Not run.** No Play session, build or `-checkWalk`. Real mouse input, Escape and focus loss during a hold, animation and fades in motion are untested.
+- **Playtest request.**
+  1. Is the objective box easy to read, and is the strike-out held long enough?
+  2. Does the compass help on the way to camp without getting in the way?
+  3. Are the holds the right length, and is it clear that you let go and press again?
+  4. Pitch the tent from a few sides. Does it look right as it rises?
+  5. Try Escape, F1, Restart and Skip partway through a hold.
+
+## Earlier change · One backpack for camp setup
+
+The owner played this version and called it great progress. The bag now waits to be unpacked, as described above.
+
 
 - **Owner feedback.** The first camp setup plays well and is a great start. Instead of dragging each part up the hill, the owner wants one bag to drag to camp and unpack there.
 - **What it does.** One 18 kg backpack starts beside the boat. At its outline in the clearing it unpacks into the tent, lantern and firewood, and their outlines appear. The flattened bag stays as scenery with no collider. The clock hold, "Camp is ready", F1 buttons, `-skipCamp` and `-checkWalk` start work as before.

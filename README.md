@@ -9,8 +9,10 @@ You start on the lake shore beside a rowing boat. The scene is already assembled
 ## Set up camp
 
 1. Hold **left click** on the backpack beside the boat and drag it up to the clearing. The clearing is south-southwest of the boat and uphill, straight across the open ground or round by the trail. You can't sprint while dragging it.
-2. Bring it to the glowing outline. It unpacks into a tent, lantern and firewood.
-3. Bring each item close to its own outline and it snaps into place, in any order.
+2. Bring it to the glowing outline, where it settles. Let go, aim at it, then hold **left click** to unpack the tent, lantern and firewood.
+3. Move each one to its own outline a few steps away, in any order. Hold **left click** again to pitch the tent and build the fire. The lantern hangs straight away.
+
+Letting go or looking away keeps your progress. The box in the top right shows what to do and strikes out finished objectives. While you're looking for camp, a compass at the top shows its direction and distance.
 
 Time holds at 16:00 until the lantern is hung. If the backpack ends up in the lake it returns to the boat. Lost items return to where they were unpacked.
 
