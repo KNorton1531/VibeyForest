@@ -6,7 +6,7 @@
 
 - **Focus.** The owner is getting the world and atmosphere right first. Gameplay comes later and has no plan yet, on purpose. Don't propose or build a gameplay loop unless asked.
 - **Next action.** Take the owner's next world or atmosphere brief. Nothing is half finished. If there is no brief, offer one or two items from the open list below and wait for a choice.
-- **Branch.** Work on `World-dev`. The last game change is the frame limit, which has not been built or run. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
+- **Branch.** Work on `World-dev`. The last game change is a fix for the framerate readout, which compiles but has not been confirmed in Play. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
 
@@ -39,6 +39,8 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The owner asked for a limit. The game now starts with VSync in a build, and at the monitor's refresh rate in the Editor. F1 has buttons for VSync, 60 FPS and No limit, plus the readout toggle. The choice resets on restart.
 - `-unlimitedFps` starts without a limit for measuring. `-checkWalk` is always unlimited. The F8 readout shows the active limit.
 - The scripts compile without errors or warnings using Unity's bundled C# compiler. The limit has not been built or run.
+- **Fixed after owner feedback.** The readout stuck on "Measuring..." because Unity recompiled the scripts during a Play session. That cleared the readout's link to the frame limit, so every refresh failed with a null error in Editor.log. ForestPreview now restores the link in OnEnable, which Unity calls again after a recompile. The limit returns to its default at that point.
+- **Known issue, not fixed.** A recompile during Play also clears ForestWalker's footsteps, which logs an error every frame until Play restarts. This happened before the readout was added. Restarting Play clears it.
 - **Playtest request.** Start a fresh Play session and press F8. FPS should sit near the monitor's refresh rate. Open F1, try each limit and check the readout follows. Check the taller F1 panel still fits the window.
 
 ## Earlier change · Framerate readout

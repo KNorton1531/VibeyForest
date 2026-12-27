@@ -16,16 +16,21 @@ public sealed class ForestPreview : MonoBehaviour
     readonly FrameLimiter limiter = new();
     public FrameRateReadout Readout { get; private set; }
 
-    void Awake()
+    // Unity also calls OnEnable after recompiling scripts during Play. That clears these
+    // links, but the readout component is still there, so find it before adding a new one.
+    void OnEnable()
     {
-        Readout = gameObject.AddComponent<FrameRateReadout>();
+        Readout = GetComponent<FrameRateReadout>();
+        if (Readout == null)
+        {
+            Readout = gameObject.AddComponent<FrameRateReadout>();
+        }
         Readout.Limiter = limiter;
-    }
 
-    void Start()
-    {
-        bool unlimited = System.Array.Exists(System.Environment.GetCommandLineArgs(), a => a == "-unlimitedFps");
-        if (unlimited || clock.walker.testing)
+        string[] arguments = System.Environment.GetCommandLineArgs();
+        bool unlimited = System.Array.Exists(arguments, a => a == "-unlimitedFps");
+        bool testing = System.Array.Exists(arguments, a => a == "-checkWalk");
+        if (unlimited || testing)
         {
             limiter.Apply(FrameLimit.Unlimited);
         }

@@ -71,6 +71,8 @@ Run a Windows build with `-showFps -unlimitedFps -screen-fullscreen 0 -screen-wi
 
 FrameLimiter.cs sets the limit from code when play starts, so it holds for every quality level. A build uses `vSyncCount`. The Editor uses `targetFrameRate` at the monitor's refresh rate instead, because the Game view has its own VSync button. `-checkWalk` always runs without a limit.
 
+Editing scripts while the owner is in Play makes Unity recompile and reload them mid-session, which clears objects created in Awake. Ask the owner to restart Play after a script change. To avoid the problem, they can set **Edit → Preferences → General → Script Changes While Playing** to **Recompile After Finished Playing**.
+
 ## 02 · The visual target
 
 The active picture pass lives in Runtime/Player/Handheld.cs and Art/Resources/ForestHandheld.shader. The player camera renders normally, then a Render Graph pass reduces the image to a screen-proportional grid and expands it with nearest sampling before the native preview menu. The resolution names indicate output grid height. Colour zero retains the grid. F6 restores the original frame. Use F7 to cycle resolutions at a fixed time. No renderer asset edits or scene assembly are required for this pass.
