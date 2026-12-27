@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 public sealed class ForestWalker : MonoBehaviour
 {
     public float speed = 3, sensitivity = .105f;
+    [Min(0)] public float sprintSpeed = 4.8f;
+    [Min(0)] public float jumpHeight = .41f;
     [Range(45,95)] public float fieldOfView = 68;
     public Camera eyes;
     public Handheld picture = new();
@@ -12,11 +14,13 @@ public sealed class ForestWalker : MonoBehaviour
     CharacterController body;
     float pitch = 7, vertical;
     public bool testing { get; private set; }
+    internal ForestFootsteps Footsteps { get; private set; }
 
     void Awake()
     {
         body = GetComponent<CharacterController>();
         eyes.fieldOfView = fieldOfView;
+        Footsteps = new ForestFootsteps(this);
         testing = System.Array.Exists(System.Environment.GetCommandLineArgs(), a => a == "-checkWalk");
         if (!testing) Capture(true);
     }
@@ -47,7 +51,13 @@ public sealed class ForestWalker : MonoBehaviour
 
     void Update()
     {
-        if (testing || menuOpen || menuFrame == Time.frameCount) return;
+        if (testing) return;
+        float dt=Mathf.Min(Time.deltaTime,.05f);
+        if (menuOpen || menuFrame == Time.frameCount)
+        {
+            if(!body.isGrounded) Step(Vector3.zero,dt);
+            return;
+        }
         var keys = Keyboard.current;
         var mouse = Mouse.current;
         if (keys == null || mouse == null) return;
@@ -59,6 +69,7 @@ public sealed class ForestWalker : MonoBehaviour
                 menuFrame=Time.frameCount;
                 Capture(true);
             }
+            if(!body.isGrounded) Step(Vector3.zero,dt);
             return;
         }
         var delta = mouse.delta.ReadValue() * sensitivity;
@@ -67,13 +78,29 @@ public sealed class ForestWalker : MonoBehaviour
         eyes.transform.localRotation = Quaternion.Euler(pitch,0,0);
         float x = keys.dKey.ReadValue() - keys.aKey.ReadValue();
         float z = keys.wKey.ReadValue() - keys.sKey.ReadValue();
-        Step(transform.TransformDirection(new Vector3(x,0,z).normalized), Mathf.Min(Time.deltaTime,.05f));
+        bool sprinting=keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed;
+        Step(transform.TransformDirection(new Vector3(x,0,z).normalized),dt,keys.spaceKey.wasPressedThisFrame,sprinting);
     }
 
-    public bool Step(Vector3 direction, float dt)
+    public bool Step(Vector3 direction, float dt, bool jump=false, bool sprint=false)
     {
-        vertical = body.isGrounded ? -4 : vertical - 18 * dt;
-        body.Move((direction * speed + Vector3.up * vertical) * dt);
+        const float gravity=18;
+        bool wasGrounded=body.isGrounded && vertical<=0;
+        if(wasGrounded)
+            vertical=jump ? Mathf.Sqrt(2*gravity*jumpHeight) : -4;
+        else
+            vertical-=gravity*dt;
+        Vector3 before=transform.position;
+        float fallingSpeed=vertical;
+        var hit=body.Move((direction*(sprint?sprintSpeed:speed)+Vector3.up*vertical)*dt);
+        if((hit&CollisionFlags.Above)!=0 && vertical>0) vertical=0;
+        if(!testing)
+        {
+            Vector3 delta=transform.position-before;
+            delta.y=0;
+            bool landed=!wasGrounded && body.isGrounded && fallingSpeed<-2.4f;
+            Footsteps.Advance(direction.sqrMagnitude>0?delta.magnitude:0,sprint,body.isGrounded,landed);
+        }
         return body.isGrounded;
     }
 }

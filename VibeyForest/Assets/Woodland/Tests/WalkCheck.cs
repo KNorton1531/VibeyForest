@@ -309,6 +309,47 @@ public sealed class WalkCheck : MonoBehaviour
         Contact(new(20,.8f,shoreZ-3),Vector3.forward,2.5f);
         Contact(new(0,7,-46),Vector3.back,1.2f);
         Contact(new(-.7f,6,6),Vector3.forward,1.4f);
+        var movementController=GetComponent<CharacterController>();
+        void ResetWalker()
+        {
+            movementController.enabled=false;
+            transform.position=origin;
+            movementController.enabled=true;
+            for(int i=0;i<6;i++) walker.Step(Vector3.zero,1/60f);
+        }
+        ResetWalker();
+        Vector3 startWalk=transform.position;
+        for(int i=0;i<24;i++) walker.Step(Vector3.back,1/60f);
+        float walkDistance=startWalk.z-transform.position.z;
+        ResetWalker();
+        Vector3 startSprint=transform.position;
+        for(int i=0;i<24;i++) walker.Step(Vector3.back,1/60f,sprint:true);
+        float sprintDistance=startSprint.z-transform.position.z;
+        Check(sprintDistance>walkDistance*1.45f && sprintDistance<walkDistance*1.72f,"sprint pace");
+        ResetWalker();
+        float floor=transform.position.y, apex=floor;
+        for(int i=0;i<65;i++)
+        {
+            walker.Step(Vector3.zero,1/60f,jump:i==0 || i==10);
+            apex=Mathf.Max(apex,transform.position.y);
+        }
+        Check(apex-floor>.33f && apex-floor<.53f && movementController.isGrounded,"short jump, no air jump, lands");
+        Debug.Log($"Movement check: walked {walkDistance:F2} m, sprinted {sprintDistance:F2} m, jump height {apex-floor:F2} m.");
+
+        clock.SelectSeason(Season.Autumn);
+        walker.Footsteps.Advance(1,false,true,false);
+        var dirtClip=walker.Footsteps.LastClip;
+        Check(dirtClip && dirtClip.name.StartsWith("Dirt") && dirtClip.samples>1000,"dirt footstep plays");
+        clock.SelectSeason(Season.Winter);
+        walker.Footsteps.Advance(1,false,false,false);
+        Check(walker.Footsteps.LastClip==dirtClip,"no steps in the air");
+        walker.Footsteps.Advance(1,false,true,false);
+        var snowClip=walker.Footsteps.LastClip;
+        Check(snowClip && snowClip.name.StartsWith("Snow") && snowClip.samples>1000,"winter footstep plays");
+        walker.Footsteps.Advance(0,false,true,false);
+        Check(walker.Footsteps.LastClip==snowClip,"no steps while stationary");
+        yield return new WaitForSecondsRealtime(.3f);
+
         var grabber=GetComponent<CampGrabber>();
         if (!grabber)
         {

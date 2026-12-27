@@ -1,4 +1,15 @@
-# Vibey Forest · Hanging lantern and grab polish
+# Vibey Forest · Movement and footsteps
+
+27 December 2026 · Camp movement quality-of-life pass on World-dev.
+
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) · [Windows review build](../Artifacts/07/MovementAudio/20261227-175839/Vibey%20Forest.exe). WASD and mouse remain the basic controls. Tap **Space** for a short jump and hold either **Shift** to sprint. Hold left click to grab and release to let go.
+- Sprint is 4.8 m/s against 3 m/s walking. The jump targets roughly 0.4 m and requires ground contact. No forced camera bob or sprint field-of-view change.
+- Five variations each for dirt and snow. Direction and actual ground travel pace the footsteps. Winter chooses snow and the other seasons choose dirt. A short landing sound plays after a jump. Step mixing and the choice to vary by season rather than individual terrain patches are provisional. [Audio regeneration](PIPELINE.md#movement-and-footsteps)
+- The isolated Windows build passed both routes, grab checks, movement and sound selection. In the [test log](../Artifacts/07/MovementAudio/20261227-175839/walk.log), the character walked 1.20 m, sprinted 1.92 m over the same interval, and jumped 0.44 m. The test verifies clip selection and bypasses device keys. The original Unity Play session was left running.
+- For review, sprint a few steps from camp, jump and land, then switch to Winter in F1 and listen for the crunch. Restart Play to use the updated controller and sounds. First-hand key feel and the mix still need a manual playtest.
+
+---
+## Archived hanging lantern and grab review
 
 27 December 2026 · Camp physics follow-up on World-dev.
 

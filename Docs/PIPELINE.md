@@ -36,8 +36,8 @@ Create cheap placeholder scenery with Unity primitives. Art comes after the walk
 
 - Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy and updates seven mesh assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
 - Geometry.cs builds flat-shaded meshes and vertex colours. Landscape.cs defines the loop, height field, lake and boundaries. Scenery.cs places the trees, rock clusters, grass and camp. Woodland.cs owns the seed, lighting, camera, controller and build. No runtime generation.
-- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/07/HangingLantern/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
-- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/07/HangingLantern/ for completion even if the CLI times out.
+- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/07/MovementAudio/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
+- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/07/MovementAudio/ for completion even if the CLI times out.
 
 ## 02 · The visual target
 
@@ -112,3 +112,9 @@ CampGrabber raycasts through the centre of the player camera. The first collider
 The post is fixed. The lantern's joint keeps the chain attached, and the shader glow follows the lantern. Moving bodies use local coordinates for their surface detail so the texture follows their rotation and translation. Terrain and scenery still use world-space detail.
 
 WalkCheck exercises the aim ray, motion, lift limits, release, lantern attachment, glow anchor and local shader mapping. Check button feel and the texture in motion during an interactive session.
+
+### Movement and footsteps
+
+ForestWalker owns the 3 m/s walk, 4.8 m/s sprint and approximately 0.4 m jump. Space jumps from the ground and either Shift key sprints while held. The camera keeps its existing eye height relative to the body and field of view.
+
+ForestFootsteps uses actual horizontal travel to pace steps. It picks from five short dirt clips or five snow clips based on the current season and plays a quiet landing after a jump. **Forest → Bake Footstep Audio** regenerates the original mono WAVs under Art/Resources/Footsteps. WalkCheck verifies sprint pace, the jump and landing, rejection of a second jump in the air, and dirt and snow clip selection.

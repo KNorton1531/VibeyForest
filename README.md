@@ -2,6 +2,8 @@
 
 Open **VibeyForest/** in Unity 6000.7.1f1. Open [Woodland.unity](VibeyForest/Assets/Woodland/Scenes/Woodland.unity) and press Play. Click the Game view, walk with WASD and look with the mouse. Escape frees the cursor. Click to resume.
 
+Press **Space** for a short jump and hold **Shift** to sprint. Footsteps are quiet dirt sounds in spring, summer and autumn, with a snow crunch in winter.
+
 Start at the tent, follow the pines down to the lake and head back through the birches. The scene is already assembled.
 
 ## Move camp objects
