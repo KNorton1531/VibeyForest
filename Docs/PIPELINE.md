@@ -36,8 +36,8 @@ Create cheap placeholder scenery with Unity primitives. Art comes after the walk
 
 - Open the saved Woodland scene. Use **Forest → Assemble** only to regenerate. Save edits first. This replaces the entire Vibey Forest (generated) hierarchy and updates seven mesh assets in place. Keep overrides under separate scene roots and outside Generated/. Assembly selects Woodland as the sole build scene.
 - Geometry.cs builds flat-shaded meshes and vertex colours. Landscape.cs defines the loop, height field, lake and boundaries. Scenery.cs places the trees, rock clusters, grass and camp. Woodland.cs owns the seed, lighting, camera, controller and build. No runtime generation.
-- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/06/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
-- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/06/ for completion even if the CLI times out.
+- **Forest → Build** writes a new timestamped Windows x64 folder under Artifacts/06/Daily/. Launch with `-checkWalk -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "<absolute log path>"` to save views, drive CharacterController.Move at simulated 60 Hz both ways, check contacts, log WALK ERRORS and exit. This bypasses device input.
+- For automation run the Unity CLI from the nested project. Use `unity command asset refresh --wait`, `unity command script recompile_status` and `unity command editor invoke_menu --path Forest/Assemble` or `Forest/Build`. Check `assembly.txt` or `builds.txt` under Artifacts/06/Daily/ for completion even if the CLI times out.
 
 ## 02 · The visual target
 
@@ -89,8 +89,10 @@ Run the Windows player with the verification arguments above. WalkCheck addition
 
 ## 06 · Atmospheric weather
 
-**F1 → Weather** previews precipitation, cloud cover and wind from 0–100%. Changing a slider picks Manual. Auto samples the current season and elapsed game hours. F2 holds the auto amounts while clouds, foliage and particles keep moving. Manual overrides last until Auto is selected or Play restarts.
+**F1 → Weather** previews precipitation, cloud cover and wind from 0–100%. Changing a slider picks Manual. Precipitation requires at least 55% cloud cover. Raising the rain or snow slider lifts low cloud cover to that threshold. Lowering cloud cover below the threshold suppresses precipitation. **Next day** advances the forecast while holding the current hour and season. Manual overrides last until Auto is selected or Play restarts.
 
-ForestWeather owns a bounded, world-space emitter that follows the player. Seasonal changes clear the previous precipitation type. The world shader uses the same intensities for moving clouds, canopy sway, overcast lighting, rain-darkened ground and distance haze. This pass is visual. Ground cover still follows the selected season.
+Auto rolls clear, cloudy or overcast for each day and season, using a seed picked at the start of Play. Scrubbing time within the same day preserves the forecast. Summer has a 64% clear chance and autumn 20%. Overcast days have a higher chance of precipitation, with room for dry overcast days. Only winter emits snow.
 
-WalkCheck captures light and heavy rain, light and heavy snowfall and clouds over the lake. It checks that particle counts rise with precipitation intensity, that switching seasons clears the old particle type and that clouds and wind vary year-round.
+ForestWeather owns separate bounded world-space emitters for precipitation and gust streaks. Seasonal changes clear the previous precipitation type. Canopy.shader uses the same intensities for moving clouds, canopy sway, overcast lighting, rain-darkened ground, and haze. On flatter terrain, small shader pools grow with rain intensity and shrink as the ground dries. Snow clears the rain pools immediately.
+
+WalkCheck captures light and heavy rain, light and heavy snowfall, strong wind and clouds over the lake. It samples the daily probabilities with a fixed seed and checks same-day stability, cloud gating, intensity, puddle growth and seasonal cleanup.

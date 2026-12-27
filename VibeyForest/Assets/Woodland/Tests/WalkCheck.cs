@@ -123,11 +123,48 @@ public sealed class WalkCheck : MonoBehaviour
             Shot("Hour"+hour);
         }
         var weather=clock.Weather;
+        const int forecastSeed=47821;
+        int summerWet=0, autumnWet=0, summerClear=0, autumnClear=0;
         foreach(Season season in System.Enum.GetValues(typeof(Season)))
         {
-            var a=ForestWeather.Sample(2,season);
-            var b=ForestWeather.Sample(11,season);
-            Check(a.y>0 && a.z>0 && b.y>0 && b.z>0 && a!=b,"variable clouds and wind in "+season);
+            int clear=0, cloudyDry=0, wet=0;
+            bool valid=true;
+            for(int day=0;day<240;day++)
+            {
+                var morning=ForestWeather.Sample(day*24+2,season,forecastSeed);
+                var evening=ForestWeather.Sample(day*24+21,season,forecastSeed);
+                bool cloudy=morning.y>=ForestWeather.CloudThreshold;
+                valid&=morning==evening && morning.z>0 && (morning.x==0 || cloudy);
+                if(!cloudy) clear++;
+                else if(morning.x==0) cloudyDry++;
+                else wet++;
+            }
+            Check(valid && clear>0 && cloudyDry>0 && wet>0,"daily forecasts in "+season);
+            if(season==Season.Summer) { summerWet=wet; summerClear=clear; }
+            if(season==Season.Autumn) { autumnWet=wet; autumnClear=clear; }
+        }
+        Check(summerWet<autumnWet && summerClear>autumnClear,"summer is clearer and drier");
+        Debug.Log($"Forecast sample (240 days): summer {summerClear} clear, {summerWet} wet; autumn {autumnClear} clear, {autumnWet} wet.");
+        clock.SetHour(12);
+        int forecastDay=clock.Day;
+        clock.AdvanceDay();
+        Check(clock.Day==forecastDay+1 && clock.Hour==12,"preview next day holds hour");
+        weather.automatic=false;
+        weather.clouds=.2f;
+        weather.precipitation=1;
+        clock.Apply();
+        Check(weather.Amounts.x==0,"manual precipitation requires clouds");
+        weather.wind=.16f;
+        yield return new WaitForSecondsRealtime(1.5f);
+        int lightWind=weather.LiveWind;
+        weather.wind=1;
+        yield return new WaitForSecondsRealtime(1.5f);
+        Check(weather.LiveWind>lightWind*2 && weather.LiveWind>0,"stronger wind emits more streaks");
+        yield return end;
+        Shot("HighWind");
+        if(weather.LiveWind>0)
+        {
+            Debug.Log($"Wind sample: {lightWind} light, {weather.LiveWind} strong.");
         }
         clock.SetHour(12);
         weather.automatic=false;
@@ -137,18 +174,22 @@ public sealed class WalkCheck : MonoBehaviour
         clock.Apply();
         yield return new WaitForSecondsRealtime(1.35f);
         int lightRain=weather.LiveParticles;
+        float lightPuddles=weather.PuddleAmount;
+        Check(lightPuddles>0,"rain forms puddles");
         yield return end;
         Shot("LightRain");
         weather.precipitation=.95f;
         yield return new WaitForSecondsRealtime(1.45f);
         Check(lightRain>0 && weather.LiveParticles>lightRain*2 &&
             Shader.GetGlobalVector("_WoodlandWeather").w==0,"stronger rain outside winter");
+        Check(weather.PuddleAmount>lightPuddles,"heavy rain grows puddles");
         yield return end;
         Shot("HeavyRain");
         weather.precipitation=.18f;
         clock.SelectSeason(Season.Winter);
         clock.Apply();
         Check(weather.LiveParticles==0 && Shader.GetGlobalVector("_WoodlandWeather").w==1,"winter changes precipitation type");
+        Check(weather.PuddleAmount==0,"snow does not form rain puddles");
         yield return new WaitForSecondsRealtime(3f);
         int lightSnow=weather.LiveParticles;
         yield return end;

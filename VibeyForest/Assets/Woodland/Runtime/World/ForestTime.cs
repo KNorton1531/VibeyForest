@@ -38,6 +38,7 @@ public sealed class ForestTime : MonoBehaviour
 
     public void SetHour(float hour) => Hours = Math.Floor(Hours / 24) * 24 + Mathf.Clamp(hour,0,23.999f);
     public void AdvanceHour() => Hours += 1;
+    public void AdvanceDay() => Hours += 24;
     public void SelectSeason(Season value) => Current = value;
     public void NextSeason() => Current = (Season)(((int)Current + 1) % 4);
 

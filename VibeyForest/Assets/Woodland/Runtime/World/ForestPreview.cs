@@ -68,8 +68,8 @@ public sealed class ForestPreview : MonoBehaviour
     {
         var weather=clock.Weather;
         bool winter=clock.Current==Season.Winter;
-        Text(new Rect(18,47,322,41),$"{clock.Current} weather",24,pale);
-        Text(new Rect(18,91,322,28),winter?"Snow falls in winter":"Rain falls in spring, summer and autumn",13,muted);
+        Text(new Rect(18,47,322,41),$"{clock.Current}  /  Day {clock.Day}",24,pale);
+        Text(new Rect(18,91,322,28),winter?"Snow requires 55% cloud cover":"Rain requires 55% cloud cover",13,muted);
         if(Button(18,134,154,"Auto",weather.automatic)) weather.automatic=true;
         if(Button(188,134,156,"Manual",!weather.automatic) && weather.automatic)
         {
@@ -78,22 +78,27 @@ public sealed class ForestPreview : MonoBehaviour
             weather.wind=weather.Amounts.z;
             weather.automatic=false;
         }
-        Vector3 amounts=weather.Amounts;
-        bool changed=WeatherSlider(195,winter?"Snow":"Rain",ref amounts.x);
-        changed|=WeatherSlider(244,"Cloud cover",ref amounts.y);
+        Vector3 amounts=weather.automatic ? weather.Amounts :
+            new Vector3(weather.precipitation,weather.clouds,weather.wind);
+        bool fell=WeatherSlider(195,winter?"Snow":"Rain",ref amounts.x);
+        bool changed=WeatherSlider(244,"Cloud cover",ref amounts.y) | fell;
         changed|=WeatherSlider(293,"Wind",ref amounts.z);
         if(changed)
         {
+            if(fell && amounts.x>0) amounts.y=Mathf.Max(amounts.y,ForestWeather.CloudThreshold);
             weather.automatic=false;
             weather.precipitation=amounts.x;
             weather.clouds=amounts.y;
             weather.wind=amounts.z;
         }
+        if(!weather.automatic && amounts.y<ForestWeather.CloudThreshold && amounts.x>0)
+            Text(new Rect(18,323,326,23),winter?"Snow held by low cloud cover":"Rain held by low cloud cover",12,muted);
         Text(new Rect(18,351,326,26),"COMPARE SEASONS",12,muted);
         for(int i=0;i<seasons.Length;i++)
             if(Button(18+83*i,389,77,seasons[i],(int)clock.Current==i))
                 clock.SelectSeason((Season)i);
-        Text(new Rect(18,466,326,24),"F2   Pause time     F5   Noon",13,muted);
+        if(Button(18,452,143,"Next day")) clock.AdvanceDay();
+        Text(new Rect(177,456,167,24),"F2 Pause   F5 Noon",13,muted);
         Text(new Rect(18,508,326,26),"Esc   Back to walk",13,muted);
     }
 

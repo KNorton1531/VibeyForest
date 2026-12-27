@@ -12,7 +12,7 @@ Build a small world, comfortable movement, a handheld-style picture, a day/night
 
 Later, discoveries and skills could unlock camp improvements and conveniences. A large collection of illustrated cards or log entries could give players reasons to return. Keep space around camp for that possibility. Leave the rules open.
 
-**Atmospheric weather.** Rain varies from drizzle to heavy rain in spring, summer and autumn. Winter uses snowfall instead. Clouds and wind vary in every season, including during dry spells. Winter ground cover belongs to the seasonal appearance. No pickups, inventory, card UI, skills, XP, upgrades, quests, NPCs, crafting, survival needs, save system or other gameplay loop.
+**Atmospheric weather.** Each day rolls a season-weighted sky and only cloudy days can get precipitation. Summer is usually clearer and drier. Rain varies from drizzle to heavy rain in spring, summer and autumn. Winter uses snowfall instead. Wind varies on clear and cloudy days and occasionally carries visible streaks. Puddles spread on flatter ground in heavier rain. Winter ground cover belongs to the seasonal appearance. No pickups, inventory, card UI, skills, XP, upgrades, quests, NPCs, crafting, survival needs, save system or other gameplay loop.
 
 ## One small, memorable place
 

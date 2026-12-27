@@ -14,7 +14,7 @@ Press **F1** in Play mode or the Windows player. Pick a time preset or drag the 
 
 Start in autumn at 16:00. A full day takes 12 real minutes at 1×. Midnight keeps the season. **Sleep to 07:00** simulates the next morning and changes the season instantly. No bed interaction is required.
 
-Open **F1 → Weather** to preview rain or snow, cloud cover and wind. Moving a slider switches to Manual. Select Auto to let the seasons and clock drive conditions again. Winter uses snow. The other seasons use rain.
+Open **F1 → Weather** to preview rain or snow, cloud cover and wind. Moving a slider switches to Manual. Select **Auto** and use **Next day** to compare season-weighted daily forecasts. Clear days stay dry. On cloudy days, winter can get snow and the other seasons can get rain.
 
 The outer folder is the Git repository. Keep Assets, Packages and ProjectSettings in the nested Unity project. Local builds and captures go under Artifacts/ by milestone.
 

@@ -13,6 +13,7 @@ Shader "Vibey/Canopy"
  float4 _ForestTime; // daylight, twilight, season, clock active
  float4 _WoodlandWeather; // precipitation, cloud cover, wind, winter
  float _WeatherCloudTravel;
+ float _WeatherPuddles;
  float3 _ForestSun, _ForestLamp;
  TEXTURE2D(_TerrainBlend);
  SAMPLER(sampler_TerrainBlend);
@@ -159,6 +160,29 @@ Shader "Vibey/Canopy"
    return lerp(softCoverage,saturate(bands),strength);
  }
 
+ float3 PuddleColour(float3 ground, float3 world, float3 normal, float3 viewRay,
+                     float3 haze, float daylight, float onTrail)
+ {
+   // Stable shallow pools on flat ground, with pixel-shaped rims.
+   float2 texel=(floor(world.xz*18)+.5)/18;
+   float2 cell=floor(texel/2.1);
+   float seed=CampHash(cell+103);
+   if(seed>lerp(.36,.75,onTrail) || normal.y<.95) return ground;
+   float2 offset=(float2(CampHash(cell+17),CampHash(cell-42))-.5)*.44;
+   float2 p=texel-(cell+.5)*2.1-offset;
+   p=float2(p.x+p.y*(seed-.5),p.y*1.55);
+   float radius=lerp(.10,.69,_WeatherPuddles)*lerp(.61,1.1,seed);
+   float edge=length(p)+.047*CampHash(floor(texel*18)+37);
+   float pool=(1-smoothstep(radius-.035,radius+.025,edge))*smoothstep(.025,.18,_WeatherPuddles);
+   if(pool<=0) return ground;
+   float grazing=pow(1-saturate(-viewRay.y),3);
+   float ripple=sin(texel.x*8+texel.y*22-CampBeat()*7);
+   float lightLine=step(.94,ripple)*_WoodlandWeather.x*.031;
+   float3 reflected=haze*lerp(.17,.44,daylight)+lightLine;
+   float3 water=lerp(ground*.54,reflected,.32+.48*grazing);
+   return lerp(ground,water,pool*.88);
+ }
+
  half4 frag(V i):SV_Target {
    float3 ray=i.world-_WorldSpaceCameraPos;
    float3 v=normalize(ray);
@@ -215,6 +239,8 @@ Shader "Vibey/Canopy"
        c*=lerp(1,.73,_WoodlandWeather.x*(1-_WoodlandWeather.w));
    float3 rgb=c*(ambient*(.85+.15*i.n.y)+light.color*saturate(dot(i.n,light.direction))*light.shadowAttenuation);
    if(season!=3) rgb+=float3(.039,.057,.092)*(1-day)*pathWeight;
+   if(terrain && _WeatherPuddles>.025)
+       rgb=PuddleColour(rgb,i.world,i.n,v,haze,day,pathWeight);
    if(id==LAKE || id==GLINT){
        float3 lake=season==0?float3(.234,.61,.61):season==1?float3(.057,.37,.54):
                    season==2?float3(.116,.405,.45):float3(.25,.406,.56);

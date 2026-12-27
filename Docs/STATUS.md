@@ -1,4 +1,17 @@
-# Vibey Forest · Atmospheric weather
+# Vibey Forest · Daily forecasts and rain puddles
+
+27 December 2026 · Daily weather review on World-dev.
+
+- [Woodland scene](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity) · [Windows review build](../Artifacts/06/Daily/20261227-170830/Vibey%20Forest.exe). Walk with WASD and mouse. In **F1 → Weather**, select Auto and press **Next day** to sample the next forecast at the same hour and season. The per-run seed is picked on Play, and time scrubbing within one day preserves the forecast.
+- Auto rolls a clear, cloudy or overcast sky first. Only cloudy and overcast days can get precipitation. Some cloudy days stay dry, and overcast days are more likely to get stronger precipitation. Each season has its own weights. In the fixed-seed test over 240 days per season, summer had 158 clear days and 30 wet days. Autumn had 57 clear days and 110 wet days.
+- Manual sliders retain a 55% minimum for falling precipitation. Raising rain or snow raises cloud cover to the minimum if needed. Lowering cover suppresses precipitation. Winter precipitation is snow. Day preview holds the season, and the sleep preview still advances it.
+- Wind adds small drifting streaks alongside foliage sway. Shader puddles form on flatter terrain, grow with rain intensity and recede during dry weather. Winter clears the pools. The puddles are visual and have no effect on movement or collision.
+- [Light rain](../Artifacts/06/Daily/20261227-170830/LightRain.png) · [Heavy rain and larger puddles](../Artifacts/06/Daily/20261227-170830/HeavyRain.png) · [Strong wind](../Artifacts/06/Daily/20261227-170830/HighWind.png).
+- The isolated Windows build passed. The [walk log](../Artifacts/06/Daily/20261227-170830/walk.log) shows zero errors, covering forecast stability, seasonal and manual cloud gates, wind particle counts, puddle growth, the two walk directions and existing regression checks. Menu controls and effect feel still need a manual walk. Local outputs can be reproduced using the [Unity pipeline](PIPELINE.md).
+- Review the variety of Auto days, then compare drizzle and heavy rain while looking down near the campsite. Check whether the gust streaks feel natural while walking.
+
+---
+## Archived atmospheric weather review
 
 27 December 2026 · First rain, snowfall, moving clouds and wind pass on World-dev.
 
