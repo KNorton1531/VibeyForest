@@ -1,5 +1,7 @@
 # Unity implementation and test plan
 
+Build, launch the game or run `-checkWalk` only when the owner asks. The owner playtests. The build and test steps below are for those requests. After an ordinary change, do one cheap compile check and tell the owner what to try.
+
 ## Establish the project
 
 Work from the outer repository with VibeyForest/ as the Unity root. Locate the actual Assets, Packages and ProjectSettings before editing. If they exist elsewhere, adjust paths and ignore rules. Verify the Editor version in ProjectSettings/ProjectVersion.txt and the installed input and rendering packages. Keep the project's working versions.
@@ -108,6 +110,8 @@ The panel provides 1×, 4× and 12× playback. The slider and dawn, noon, dusk a
 
 Run the Windows player with the verification arguments above. WalkCheck additionally verifies pause, midnight, a multi-day skip, elapsed time, winter sleep into spring, unchanged collider positions and player position. It captures four noon seasons and three lighting presets, then runs the outward loop in autumn at noon and the reverse loop at winter midnight.
 ## 05 · Review evidence
+
+When the owner asks for a tested build:
 
 1. Run relevant tests and inspect new Console errors. Record the exact build path and launch the Windows player.
 2. Walk both ways. Check shoreline, ridge, camera recapture and visibility of camp at night. Confirm all route landmarks survive seasonal changes.

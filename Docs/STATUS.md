@@ -8,7 +8,7 @@
 - **Next action.** Take the owner's next world or atmosphere brief. Nothing is half finished. If there is no brief, offer one or two items from the open list below and wait for a choice.
 - **Branch.** Work on `World-dev`. The last game change is the framerate readout. `main` stops at `cae6844`, before camp physics, sprint, jump, footsteps and the readout. Run `git status` and `git log --oneline main..World-dev` to see the current difference. The owner merges and pushes through Fork.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
-- **Build and test.** Follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
+- **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
 
 ## What is approved
 
