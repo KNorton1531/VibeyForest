@@ -28,6 +28,13 @@ public sealed class ForestPreview : MonoBehaviour
         }
         Readout.Limiter = limiter;
 
+        WorldHud worldHud = GetComponent<WorldHud>();
+        if (worldHud == null)
+        {
+            worldHud = gameObject.AddComponent<WorldHud>();
+        }
+        worldHud.clock = clock;
+
         string[] arguments = System.Environment.GetCommandLineArgs();
         bool unlimited = System.Array.Exists(arguments, a => a == "-unlimitedFps");
         bool testing = System.Array.Exists(arguments, a => a == "-checkWalk");

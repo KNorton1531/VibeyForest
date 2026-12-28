@@ -23,8 +23,11 @@ public sealed class ForestTime : MonoBehaviour
     public double Hours { get; private set; }
     public float Hour => (float)(Hours % 24);
     public int Day => 1 + (int)(Hours / 24);
+    // Starts again at 1 whenever the season changes.
+    public int DayOfSeason => Day - seasonFirstDay + 1;
     public bool MenuOpen { get; private set; }
     public ForestWeather Weather { get; } = new();
+    int seasonFirstDay = 1;
 
     void Awake()
     {
@@ -49,8 +52,16 @@ public sealed class ForestTime : MonoBehaviour
 
     public void AdvanceHour() => Hours += 1;
     public void AdvanceDay() => Hours += 24;
-    public void SelectSeason(Season value) => Current = value;
-    public void NextSeason() => Current = (Season)(((int)Current + 1) % 4);
+    public void SelectSeason(Season value)
+    {
+        if (value != Current)
+        {
+            Current = value;
+            seasonFirstDay = Day;
+        }
+    }
+
+    public void NextSeason() => SelectSeason((Season)(((int)Current + 1) % 4));
 
     // The sleep action is deliberately separate from midnight and debug time changes.
     public void SleepOvernight()

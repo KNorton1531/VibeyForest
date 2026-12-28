@@ -1,10 +1,10 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · 20 flying bugs added on World-dev. Waiting for the owner to play them.
+28 December 2026 · Flying bugs and a time, season and weather box added on World-dev. Waiting for the owner to play them.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [the latest change](#latest-change--flying-bugs).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the latest change](#latest-change--time-season-and-weather-box).
 - **Next action.** The owner plays the bugs and says what to change. Open questions are under [Before first finds](IDEAS.md#before-first-finds). Bugs under stones are only a suggestion.
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
@@ -27,7 +27,8 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Camp setup, roadmap step 1.** Boat start, dragging the backpack, holding to unpack and build, objectives, compass, and the F1 skip, restart and start-ready options. [Details](#earlier-change--objectives-holding-and-compass)
 - **Performance tools.** F8 readout, `-showFps` logging, and a frame limit with F1 buttons.
 
-- **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch, a log page on Tab and saved records. [Details](#latest-change--flying-bugs)
+- **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch, a log page on Tab and saved records. [Details](#earlier-change--flying-bugs)
+- **Time, season and weather box.** Top left, always on. [Details](#latest-change--time-season-and-weather-box)
 
 There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
@@ -59,7 +60,17 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Flying bugs
+## Latest change · Time, season and weather box
+
+- **Owner request.** Show the time of day, the day in the season and the current weather on screen.
+- **What it does.** A small box in the top left has the time in ten minute steps, the part of the day, the season and its day, the weather in words and a pixel weather icon. It hides while F1 is open, because that panel uses the same corner and shows the same details. The code is in `WorldHud.cs`. ForestPreview creates it, so the scene didn't change.
+- **Day of the season.** `ForestTime.DayOfSeason` starts again at 1 whenever the season changes. Sleeping still moves to the next season every time, so the count only passes 1 when the player stays up past midnight or uses **Next day** in F1. How long a season lasts is still an open question in the [idea sheet](IDEAS.md).
+- **Agent's choices, not confirmed by the owner.** The corner, 24-hour time, ten minute steps, wording and icons. Cloud, mist and wind use the same limits as the bugs.
+- **Checked.** The open Unity 6000.7.1f1 Editor recompiled the scripts after they were added, and its log shows the build succeeded with no C# errors or warnings. The icons and layout were drawn as a flat picture outside Unity.
+- **Not run.** No Play session, build or `-checkWalk`. How the box looks over the forest is untested.
+- **Playtest request.** Watch the time move once the lantern is hung. In F1 → Weather, try rain, cloud and fog, closing F1 each time to see the box. Use **Next day**, then change season, and check the day count goes up and then back to 1.
+
+## Earlier change · Flying bugs
 
 - **Owner request.** About 20 flying bugs, five per season, with weighted spawns, common to mythic rarities, conditions, and different speeds and sizes. It should be easy to add more, with a log of the biggest finds and a neat reference for every group of collectables.
 - **What it does.** Each season has one bug of each rarity. A roll every six seconds picks a bug by rarity, season, time, weather and distance from the lake. Bugs of one rarity share its chance, so adding more commons doesn't make mythics harder to find. Every bug gets its own size. [Bug guide](Collectables/Bugs.md) · [Collectables](Collectables/README.md)

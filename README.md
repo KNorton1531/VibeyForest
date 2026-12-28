@@ -36,6 +36,10 @@ Hold **Tab** to see your collection log, with how many of each bug you've caught
 
 For testing, press **F9** to bring out each bug in turn, right in front of you. Test bugs are never saved.
 
+## Time, season and weather
+
+The box in the top left shows the time in ten minute steps, the season, how many days into it you are, and the weather. The day count starts again at 1 when the season changes. The box hides while F1 is open.
+
 ## Handheld picture
 
 Press **F6** to bypass the handheld filter and **F7** to cycle 360p, 270p and 192p. Open **F1** to adjust colour and shimmer, or toggle Camp art and Scenery motion. The default is 270p with 78% colour treatment and 56% shimmer.
