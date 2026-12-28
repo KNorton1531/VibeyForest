@@ -50,6 +50,14 @@ static class GameHud
         GUI.Label(area, text, label);
     }
 
+    // Centred text that is easy to read over the world.
+    public static void ShadowText(Rect area, string text, int size, Color colour, float alpha)
+    {
+        Rect shadow = new(area.x + 1, area.y + 1, area.width, area.height);
+        Text(shadow, text, size, Color.black, alpha * .85f, TextAnchor.MiddleCenter);
+        Text(area, text, size, colour, alpha, TextAnchor.MiddleCenter);
+    }
+
     // Text that carries on to the next line when it reaches the edge.
     public static void Paragraph(Rect area, string text, int size, Color colour)
     {

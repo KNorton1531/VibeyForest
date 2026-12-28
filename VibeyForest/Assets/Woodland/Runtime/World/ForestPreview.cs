@@ -36,6 +36,7 @@ public sealed class ForestPreview : MonoBehaviour
             worldHud = gameObject.AddComponent<WorldHud>();
         }
         worldHud.clock = clock;
+        worldHud.research = FindAnyObjectByType<ResearchLog>();
 
         TentSleep tentSleep = GetComponent<TentSleep>();
         if (tentSleep == null)

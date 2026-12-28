@@ -180,6 +180,17 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 - **Saving.** CollectionLog writes `collection.json` to `Application.persistentDataPath`. The Editor and the Windows build share it. Delete the file to start the log again.
 - **Testing.** F9 shows each bug in turn. `-checkWalk` runs without any bugs.
 
+### Specimen crate and research credits
+
+**Forest → Install Specimen Crate** adds a Specimen crate object to the saved Woodland scene and links BugCatcher to it. It needs Camp Setup and Bugs first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Specimen crate, save, and run it. The code is in Editor/CrateSetup.cs and Runtime/Research.
+
+- **Pay.** ResearchPay has the credits for each rarity and the first-time bonus. The smallest of a kind gets the base amount and the biggest gets double. It doesn't touch the scene.
+- **The night.** ResearchLog studies the crate whenever `ForestTime.Day` goes up, so sleeping and the F1 day buttons all work. An unread letter gets longer instead of being replaced. Credits are paid when the letter is opened.
+- **First time.** This means the first one the contact studies, not the first one caught. Bugs caught before the crate existed still count as new when another is sent.
+- **Showing it.** SpecimenCrate keeps the crate hidden until camp is ready. LetterPage draws the letter, with ten bugs at most and the rest added up in one row.
+- **Saving.** ResearchLog writes `research.json` next to `collection.json`. Delete it to start research again.
+- **Testing.** F9 test bugs never go in the bag. `-checkWalk` never studies or saves anything.
+
 ### Movement and footsteps
 
 ForestWalker owns the 3 m/s walk, 4.8 m/s sprint and approximately 0.4 m jump. Space jumps from the ground and either Shift key sprints while held. The camera keeps its existing eye height relative to the body and field of view.

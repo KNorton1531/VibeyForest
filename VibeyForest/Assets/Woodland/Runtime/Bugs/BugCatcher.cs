@@ -9,6 +9,7 @@ public sealed class BugCatcher : MonoBehaviour
     public CampGrabber grabber;
     public BugSpawner spawner;
     public CollectionLog log;
+    public ResearchLog research;
     [Min(1)] public float reach = 3.4f;
     [Tooltip("How far the centre dot can be from the bug, in metres.")]
     [Min(.05f)] public float aimRadius = .45f;
@@ -93,6 +94,11 @@ public sealed class BugCatcher : MonoBehaviour
             {
                 detail += "   Your biggest yet!";
             }
+            // The log keeps the record, and the bug itself goes in the bag for the crate.
+            if (research != null)
+            {
+                research.AddToBag(bug.Type.id, bug.Size);
+            }
         }
         ShowMessage(title, detail);
         spawner.Remove(bug);
@@ -130,7 +136,7 @@ public sealed class BugCatcher : MonoBehaviour
             {
                 label = "Catch " + aimed.Type.name;
             }
-            ShadowText(new Rect(middle - 150, screenHeight * .5f + 14, 300, 20), label, 14, GameHud.Cream, 1);
+            GameHud.ShadowText(new Rect(middle - 150, screenHeight * .5f + 14, 300, 20), label, 14, GameHud.Cream, 1);
         }
 
         float left = messageEnds - Time.time;
@@ -147,15 +153,8 @@ public sealed class BugCatcher : MonoBehaviour
         else if (noteEnds > Time.time)
         {
             float alpha = Mathf.Clamp01((noteEnds - Time.time) * 2);
-            ShadowText(new Rect(middle - 150, screenHeight * .6f, 300, 20), note, 14, GameHud.Cream, alpha);
+            GameHud.ShadowText(new Rect(middle - 150, screenHeight * .6f, 300, 20), note, 14, GameHud.Cream, alpha);
         }
         GUI.matrix = oldMatrix;
-    }
-
-    static void ShadowText(Rect area, string text, int size, Color colour, float alpha)
-    {
-        Rect shadow = new(area.x + 1, area.y + 1, area.width, area.height);
-        GameHud.Text(shadow, text, size, Color.black, alpha * .85f, TextAnchor.MiddleCenter);
-        GameHud.Text(area, text, size, colour, alpha, TextAnchor.MiddleCenter);
     }
 }

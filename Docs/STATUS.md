@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · The collection log is now a book with tabs, turning pages and cards, on World-dev. Waiting for the owner to play it.
+28 December 2026 · Bugs can be packed in a crate at camp for research credits, with a letter each morning, on World-dev. Waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#latest-change--collection-books) are the latest change.
-- **Next action.** The owner opens the bug book and says what to change. Then ask the owner which [roadmap](IDEAS.md#roadmap) step comes next, because bugs are done for now. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#earlier-change--collection-books) followed. The [specimen crate and research credits](#latest-change--specimen-crate-and-research-credits) are the latest change.
+- **Next action.** The owner plays a day with the crate and says what to change, then picks how bugs level up. The choices are in [Getting better at bugs](IDEAS.md#getting-better-at-bugs). The owner also hasn't said what to change in the bug book. Then ask the owner which [roadmap](IDEAS.md#roadmap) step comes next, because bugs are done for now. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
@@ -33,9 +33,10 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Sleeping in the tent.** Fades to black and starts the next day. [Details](#earlier-change--sleep-in-the-tent)
 - **Bugs under stones, part of roadmap step 2.** 21 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#earlier-change--dirt-patches-and-clearer-bugs)
 - **Bugs on trees, part of roadmap step 2.** 8 bugs that rest on trunks, on 8 of 30 trees each day. [Details](#earlier-change--bugs-on-trees)
-- **Collection books.** The bug book on Tab, with tabs, turning pages and cards. [Details](#latest-change--collection-books)
+- **Collection books.** The bug book on Tab, with tabs, turning pages and cards. [Details](#earlier-change--collection-books)
+- **Specimen crate, letters and research credits.** [Details](#latest-change--specimen-crate-and-research-credits)
 
-There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
+There are no skills or other finds yet. The collection log, the research and the start-ready option are remembered between runs.
 
 ## What is approved
 
@@ -65,7 +66,21 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Collection books
+## Latest change · Specimen crate and research credits
+
+- **Owner request.** "First let's implement the credit earning and deliveries each day." The owner agreed to a crate at camp, overnight study and a morning letter, and asked for levels to be thought about later.
+- **Loop.** Each caught bug goes in the bag. Hold left click on the crate to pack everything. When the day changes the contact studies it, and a letter lies on the crate. Clicking it pays the credits.
+- **Pay for the smallest of a kind.** Common 5, Uncommon 10, Rare 25, Legendary 75, Mythic 200. The biggest gets double. The first of each kind the contact studies gets three times as much.
+- **Kept.** The collection log is separate and doesn't change when a bug is packed.
+- **On screen.** A small box under the clock shows the bag and the credits.
+- **Agent's choices, not confirmed by the owner.** All the numbers, the crate's place left of the tent, packing everything at once, credits paid on opening the letter, and the letter's wording. The contact has no name yet.
+- **Not built.** Per-bug levels, a bag limit, skills, requests and a shop. They are on the [idea sheet](IDEAS.md#getting-better-at-bugs).
+- **Checked.** The real saving, study and pay code was run outside Unity against small stand-ins. Packing, a night, an unread letter growing, restarting partway and paying only once all passed.
+- **Compile check.** The open Editor (Unity 6000.7.1f1) compiled the scripts with no errors, and its Console showed no errors or warnings. **Forest → Install Specimen Crate** was then run, and the saved scene has the crate with all of its links filled in.
+- **Not run.** No Play session, build or `-checkWalk`. The crate, the letter and the box haven't been seen in the game.
+- **Playtest request.** Catch two or three bugs, pack them in the crate, sleep, and read the letter. Then check that the book still shows the same cards and sizes.
+
+## Earlier change · Collection books
 
 - **Owner request.** "Let's turn the Collection log into a set of books. Each group of collectables has its own book. Books have tabs for each type, like tree, flying and rocks. Pages are turnable, entries for each bug in the book are card-like. Hidden until found."
 - **Book.** Bugs is the only book so far. A row under the open book lists every book, ready for more. Tabs are Flying, Rocks and Trees, each with its own count. Flying has a page per season.

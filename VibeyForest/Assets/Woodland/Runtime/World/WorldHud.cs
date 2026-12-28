@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class WorldHud : MonoBehaviour
 {
     public ForestTime clock;
+    public ResearchLog research;
 
     // Small pixel pictures. Each # is one filled square.
     static readonly string[] sunIcon =
@@ -206,7 +207,20 @@ public sealed class WorldHud : MonoBehaviour
         GameHud.Text(new Rect(x, box.y + 31, 136, 18), $"{clock.Current}, day {clock.DayOfSeason}", 13,
             GameHud.Accent, 1, TextAnchor.MiddleLeft);
         GameHud.Text(new Rect(x, box.y + 48, 136, 18), WeatherText(), 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
+        if (research != null)
+        {
+            DrawResearch(new Rect(box.x, box.yMax + 6, box.width, 28));
+        }
         GUI.matrix = oldMatrix;
+    }
+
+    // The bugs being carried and the credits earned so far.
+    void DrawResearch(Rect box)
+    {
+        GameHud.Panel(box, 1);
+        Rect inside = new(box.x + 14, box.y, box.width - 28, box.height);
+        GameHud.Text(inside, "Bag  " + research.BagCount, 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(inside, "Credits  " + research.Credits, 12, GameHud.Accent, 1, TextAnchor.MiddleRight);
     }
 
     void DrawWeatherIcon(float x, float y)

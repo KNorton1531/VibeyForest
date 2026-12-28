@@ -79,16 +79,29 @@ The more useful a gadget is, the rarer it should be. *Suggestion:* give the stro
 
 ## Your research contact
 
-You are in touch with someone off the island who is interested in what you find. Report a discovery and they reward you. There is no selling and no need for a currency, and you never give up your collection.
+You are in touch with someone off the island who is interested in what you find. Report a discovery and they reward you. There is no selling, and you never give up your collection.
+
+**The daily loop, agreed by the owner on 28 December 2026.** Pack the bugs you caught into a crate at camp. Your contact studies them overnight, and a letter arrives in the morning with **research credits**. The first of each kind, rarer bugs and bigger bugs pay more. You keep every card and biggest size in your book. The first version is in. Nothing uses the credits yet.
 
 - Rewards help with upgrades, decor and tools.
-- *Suggestion:* they write by letter or radio, and rewards arrive by the same boat that dropped you off.
-- *Suggestion:* they sometimes ask about something specific, such as a moth seen on misty mornings. This gives a gentle goal for the day.
-- *Suggestion:* new discoveries and finished log pages give the best rewards.
+- *Suggestion:* rewards could arrive by the same boat that dropped you off.
+- *Suggestion:* a shop or catalogue where credits buy camp upgrades, tools and decor.
+- *Suggestion:* they sometimes ask about something specific, such as a moth seen on misty mornings. A request like that gives a gentle goal for the day and a bonus reward.
+- *Suggestion:* a finished tab or season earns a trophy or a fun gadget.
 
 ## Skills
 
 Levelling should feel like OSRS, but cozy. *Suggestion:* start with Mining, Bug Catching, Fishing and Foraging. Woodcutting is out, because the owner doesn't want to gather resources like wood.
+
+### Getting better at bugs
+
+The owner wants a reason to keep catching the same bugs, and something to upgrade. None of this is built. The owner is choosing between these:
+
+- **A level for each bug.** Every catch levels up that kind of bug, with simple numbered levels up to a max cap. Levels can unlock things.
+- **A bag with a limit you can upgrade.** It should be limiting without being unfun. For now the bag holds any number of bugs.
+- **One overall bug research skill.** It groups every bug into a single level, which might make unlocks more streamlined.
+
+The owner described the bag limit and the overall skill as either one or the other. Per-bug levels were the owner's first idea. *Suggestion:* a skill could unlock better nets, more bug spots, a faster catch and then rarer bugs.
 
 ## Home and progression
 
@@ -121,7 +134,7 @@ A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm 
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.
-6. **Progress.** The research contact, rewards, the catalogue and the first home upgrade.
+6. **Progress.** *Started early at the owner's request.* The specimen crate, morning letter and research credits are in as a first version. Still to come are rewards, the catalogue and the first home upgrade.
 7. **Grow it.** More groups, gadgets, events, skills and home upgrades, up to the log cabin.
 
 ## Decide later
@@ -130,14 +143,15 @@ A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm 
 
 - How you catch a bug for good. A click works for now, and a hold or a net are still options.
 - Whether the bug book is the right look for every group. Cards give nothing away until found, not even the rarity.
-- Whether camp setup should stay finished once it's done. Only the collection log is saved.
+- Whether camp setup should stay finished once it's done. Only the collection log and research are saved.
 - Whether objectives and the compass continue after camp setup, and for what.
 
 ### Later on
 
 - Starting season, and how many days a season lasts. Sleeping in the tent never changes the season for now. Only the F1 buttons and F4 do.
 - Who the research contact is, how you talk to them, and what each home upgrade asks for.
-- What duplicate finds are good for, now that nothing is sold.
+- How bugs level up: per bug, one overall skill, or a bag limit. See [Getting better at bugs](#getting-better-at-bugs).
+- What research credits buy, and how much each bug should pay. Duplicates now earn credits too.
 - Which gadgets exist, how rare they are and whether they have limits.
 - What the materials group is for, if it stays.
 - Whether animals are caught, befriended or just spotted.

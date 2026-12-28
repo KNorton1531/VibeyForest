@@ -42,6 +42,16 @@ Press **Tab** to open your collection log. Each group of collectables has its ow
 
 You stand still while reading, but time carries on. Finds are saved between runs. The full list of bugs is in the [bug guide](Docs/Collectables/Bugs.md).
 
+## Send bugs to your research contact
+
+Every bug you catch also goes in your bag. The box under the clock shows how many you're carrying and your research credits.
+
+1. Once camp is ready, a wooden crate stands to the left of the tent door. Aim at it and hold **left click** for a second to pack your bugs.
+2. Sleep in the tent. Your contact studies the crate overnight.
+3. In the morning a letter lies on the crate. **Left click** it to read it and collect your credits.
+
+The first of each kind you send, rarer bugs and bigger bugs pay more. Your cards and biggest sizes never change when you send a bug. The bag, crate, letter and credits are saved between runs. There's nothing to spend credits on yet.
+
 ## Look under stones
 
 Loose stones sit on patches of dark dirt, just off the trails and around camp. The three rocks by the campfire count too. Grey rocks without dirt are fixed scenery. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls out of the dirt slowly, and a message tells you when one does. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
