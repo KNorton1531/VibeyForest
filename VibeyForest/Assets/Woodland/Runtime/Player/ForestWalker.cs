@@ -16,6 +16,8 @@ public sealed class ForestWalker : MonoBehaviour
     public bool testing { get; private set; }
     // Off while dragging the heavy backpack.
     internal bool canSprint = true;
+    // On while TentSleep fades to the next day. The player can't move, look or use anything.
+    internal bool asleep;
     internal ForestFootsteps Footsteps { get; private set; }
 
     void Awake()
@@ -29,7 +31,7 @@ public sealed class ForestWalker : MonoBehaviour
 
     bool menuOpen;
     int menuFrame = -1;
-    public bool CanInteract => isActiveAndEnabled && !menuOpen && menuFrame!=Time.frameCount &&
+    public bool CanInteract => isActiveAndEnabled && !asleep && !menuOpen && menuFrame!=Time.frameCount &&
         Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
 
     public void SetMenu(bool open)
@@ -89,6 +91,14 @@ public sealed class ForestWalker : MonoBehaviour
                 Capture(true);
             }
             if(!body.isGrounded) Step(Vector3.zero,dt);
+            return;
+        }
+        if (asleep)
+        {
+            if (!body.isGrounded)
+            {
+                Step(Vector3.zero, dt);
+            }
             return;
         }
         var delta = mouse.delta.ReadValue() * sensitivity;

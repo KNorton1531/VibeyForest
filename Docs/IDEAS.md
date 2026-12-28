@@ -27,7 +27,7 @@ Slight fantasy is welcome when it adds fun, such as a gadget that pauses time at
 | Collection logs and items you own | What is hiding under stones and logs |
 | | Weather and events |
 
-Each day runs from 6am to 1am, chosen by the owner on 28 December 2026.
+Each day runs from 6am to 1am. Time then stops with a reminder to sleep, and using the tent fades to black and starts a new day. The owner chose this on 28 December 2026.
 
 The island's land stays the same so players get to know it. The lake is the barrier around it.
 
@@ -135,7 +135,7 @@ A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm 
 
 ### Later on
 
-- Starting season, and how many days a season lasts. Sleeping currently moves to the next season every time.
+- Starting season, and how many days a season lasts. Sleeping in the tent never changes the season for now. Only the F1 buttons and F4 do.
 - Who the research contact is, how you talk to them, and what each home upgrade asks for.
 - What duplicate finds are good for, now that nothing is sold.
 - Which gadgets exist, how rare they are and whether they have limits.

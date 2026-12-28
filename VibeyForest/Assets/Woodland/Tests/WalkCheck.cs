@@ -111,9 +111,19 @@ public sealed class WalkCheck : MonoBehaviour
         Check(clock.Day==today && clock.Hour<.01 && clock.Current==Season.Winter,"midnight");
         clock.SetHour(24.999f);
         clock.Tick(.1);
-        Check(clock.Day==today+1 && Mathf.Abs(clock.Hour-6)<.01f && clock.Current==Season.Winter,"day ends at 1am");
-        clock.Tick(clock.minutesPerDay*60*5);
-        Check(clock.Day==today+6 && clock.Current==Season.Winter,"multi-day skip");
+        Check(clock.Day==today && clock.Bedtime && clock.Current==Season.Winter,"time stops at 1am");
+        double bedtime=clock.Hours;
+        clock.Tick(clock.minutesPerDay*60);
+        Check(clock.Hours==bedtime,"1am waits for sleep");
+        clock.StartNextDay();
+        Check(clock.Day==today+1 && clock.Hour==6 && !clock.Bedtime && clock.Current==Season.Winter,"next day");
+        for(int i=0;i<5;i++)
+        {
+            clock.Tick(clock.minutesPerDay*61);
+            Check(clock.Bedtime,"full day reaches bedtime");
+            clock.StartNextDay();
+        }
+        Check(clock.Day==today+6 && clock.Current==Season.Winter,"several days");
         double start=clock.Hours;
         for(int i=0;i<600;i++) clock.Tick(1d/60);
         Check(System.Math.Abs(clock.Hours-start-19d/6/clock.minutesPerDay)<.00001,"frame rate");

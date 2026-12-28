@@ -111,6 +111,10 @@ public sealed class WorldHud : MonoBehaviour
         {
             return "Paused";
         }
+        if (clock.Bedtime)
+        {
+            return "Bedtime";
+        }
         if (clock.Hour < 5 || clock.Hour >= 21)
         {
             return "Night";

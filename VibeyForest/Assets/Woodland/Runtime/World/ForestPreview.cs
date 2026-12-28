@@ -35,6 +35,15 @@ public sealed class ForestPreview : MonoBehaviour
         }
         worldHud.clock = clock;
 
+        TentSleep tentSleep = GetComponent<TentSleep>();
+        if (tentSleep == null)
+        {
+            tentSleep = gameObject.AddComponent<TentSleep>();
+        }
+        tentSleep.clock = clock;
+        tentSleep.camp = camp;
+        tentSleep.catcher = FindAnyObjectByType<BugCatcher>();
+
         string[] arguments = System.Environment.GetCommandLineArgs();
         bool unlimited = System.Array.Exists(arguments, a => a == "-unlimitedFps");
         bool testing = System.Array.Exists(arguments, a => a == "-checkWalk");

@@ -50,6 +50,39 @@ static class GameHud
         GUI.Label(area, text, label);
     }
 
+    // Progress around the centre dot while holding left click, with what it does underneath.
+    public static void WorkRing(float progress, string prompt)
+    {
+        float scale = Scale();
+        Matrix4x4 oldMatrix = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
+        Vector2 middle = new(Screen.width / scale * .5f, Screen.height / scale * .5f);
+
+        // A ring of square dots that fills clockwise from the top.
+        const int dots = 20;
+        const float radius = 20;
+        for (int i = 0; i < dots; i++)
+        {
+            float angle = i * Mathf.PI * 2 / dots;
+            float x = middle.x + Mathf.Sin(angle) * radius;
+            float y = middle.y - Mathf.Cos(angle) * radius;
+            Color colour = Muted;
+            float strength = .6f;
+            if (progress * dots > i)
+            {
+                colour = Accent;
+                strength = 1;
+            }
+            Fill(new Rect(x - 2.5f, y - 2.5f, 5, 5), Color.black, .6f);
+            Fill(new Rect(x - 1.5f, y - 1.5f, 3, 3), colour, strength);
+        }
+        Rect label = new(middle.x - 120, middle.y + radius + 9, 240, 20);
+        Text(new Rect(label.x + 1, label.y + 1, 240, 20), prompt, 14, Color.black, .85f,
+            TextAnchor.MiddleCenter);
+        Text(label, prompt, 14, Cream, 1, TextAnchor.MiddleCenter);
+        GUI.matrix = oldMatrix;
+    }
+
     public static float TextWidth(string text, int size)
     {
         return Style(size, TextAnchor.UpperLeft).CalcSize(new GUIContent(text)).x;

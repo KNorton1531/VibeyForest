@@ -1,10 +1,10 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Days now run from 6am to 1am on World-dev. Waiting for the owner to play them.
+28 December 2026 · Time now stops at 1am and sleeping in the tent starts a new day, on World-dev. Waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for days from 6am to 1am. See [the latest change](#latest-change--days-from-6am-to-1am).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for sleeping in the tent to end them. See [the latest change](#latest-change--sleep-in-the-tent).
 - **Next action.** The owner plays the bugs and says what to change. Open questions are under [Before first finds](IDEAS.md#before-first-finds). Bugs under stones are only a suggestion.
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
@@ -29,7 +29,8 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 
 - **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch, a log page on Tab and saved records. [Details](#earlier-change--flying-bugs)
 - **Time, season and weather box.** Top left, always on. [Details](#earlier-change--time-season-and-weather-box)
-- **Days from 6am to 1am.** [Details](#latest-change--days-from-6am-to-1am)
+- **Days from 6am to 1am.** [Details](#earlier-change--days-from-6am-to-1am)
+- **Sleeping in the tent.** Fades to black and starts the next day. [Details](#latest-change--sleep-in-the-tent)
 
 There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
@@ -61,7 +62,22 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Days from 6am to 1am
+## Latest change · Sleep in the tent
+
+- **Owner request.** "Instead of swapping to morning at 1am, pause time and mention you should get some sleep. Interacting with the tent should fade to black, then a new day"
+- **At 1am.** Time stops, the box says **Bedtime**, and "It's late. You should get some sleep." shows for eight seconds. This is separate from pausing with F2. The reminder shows once each night.
+- **Sleeping.** Once camp is ready, aim at the tent and hold left click. The screen fades to black, the next day starts at 06:00 while it's fully black, and then it fades back in. The code is in `TentSleep.cs`. ForestPreview creates it, so the scene didn't change.
+- **Control during the fade.** `ForestWalker.asleep` stops walking, looking, grabbing and catching, and the F1 to F5 keys are ignored. Escape and clicking to recapture the cursor still work. Control returns when the fade ends or if TentSleep is switched off.
+- **Agent's choices, not confirmed by the owner.** Sleeping works at any hour once camp is ready. The hold is one second, each fade is one second and the black lasts 0.7 seconds. The season stays the same, and the player stays where they are. If time was paused with F2 it stays paused.
+- **Known limit.** If the player hangs the lantern but hasn't finished the tent and fire by 1am, they have to finish them before they can sleep.
+- **Checked.** The open Unity 6000.7.1f1 Editor recompiled the scripts after the edits, and its log shows the build succeeded with no C# errors or warnings. Ten clock checks on that compiled code, run outside Unity, passed. They covered stopping at 1am, **F3** not going past it, starting the next day in the same season, sleeping in the daytime and at midnight, and 400 days in a row. Everything on screen, the tent hold and the control block only compiled.
+- **Not run.** No Play session, build or `-checkWalk`. The fade, the hold, the reminder and getting control back are untested in the game. The WalkCheck tests were updated but not run.
+- **Playtest request.** Use **12x** in F1 to reach 1am. Check the reminder and Bedtime, then hold left click on the tent. Check that you can move again afterwards, that the day goes up and the season stays. Try letting go early, sleeping in the daytime, and pressing Escape during the fade.
+
+## Earlier change · Days from 6am to 1am
+
+At 1am time now stops until the player sleeps, as described above. The rest still applies.
+
 
 - **Owner request.** "The clock doesn't seem to go past 7pm. Can we make the days go from 6am - 1am"
 - **Why it stopped at 7pm.** Not confirmed. Play had already ended when this was checked, so the live clock couldn't be read. Nothing in the code stops the clock at 19:00, the saved scene has time running at normal speed, and the Editor log shows no script errors from the last Play session. The likely cause is that time was paused. Dragging the F1 time slider, picking an F1 time preset and pressing F2 all pause it, and the box didn't show that.
@@ -76,7 +92,7 @@ These come from earlier reviews. None is approved work, so ask before starting o
 
 - **Owner request.** Show the time of day, the day in the season and the current weather on screen.
 - **What it does.** A small box in the top left has the time in ten minute steps, the part of the day, the season and its day, the weather in words and a pixel weather icon. It hides while F1 is open, because that panel uses the same corner and shows the same details. The code is in `WorldHud.cs`. ForestPreview creates it, so the scene didn't change.
-- **Day of the season.** `ForestTime.DayOfSeason` starts again at 1 whenever the season changes. Sleeping still moves to the next season every time, so the count only passes 1 when the player stays up until the day ends, now 1am, or uses **Next day** in F1. How long a season lasts is still an open question in the [idea sheet](IDEAS.md).
+- **Day of the season.** `ForestTime.DayOfSeason` starts again at 1 whenever the season changes. Sleeping in the tent now adds a day and keeps the season. **Next day** in F1 does too. How long a season lasts is still an open question in the [idea sheet](IDEAS.md).
 - **Agent's choices, not confirmed by the owner.** The corner, 24-hour time, ten minute steps, wording and icons. Cloud, mist and wind use the same limits as the bugs.
 - **Checked.** The open Unity 6000.7.1f1 Editor recompiled the scripts after they were added, and its log shows the build succeeded with no C# errors or warnings. The icons and layout were drawn as a flat picture outside Unity.
 - **Not run.** No Play session, build or `-checkWalk`. How the box looks over the forest is untested.

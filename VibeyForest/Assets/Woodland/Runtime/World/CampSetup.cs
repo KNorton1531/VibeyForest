@@ -283,8 +283,13 @@ public sealed class CampSetup : MonoBehaviour
 
     void ShowMessage(string text)
     {
+        ShowMessage(text, messageSeconds);
+    }
+
+    public void ShowMessage(string text, float seconds)
+    {
         message = text;
-        messageEnds = Time.time + messageSeconds;
+        messageEnds = Time.time + seconds;
     }
 
     void OnGUI()

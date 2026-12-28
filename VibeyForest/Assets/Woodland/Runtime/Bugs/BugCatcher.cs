@@ -18,6 +18,10 @@ public sealed class BugCatcher : MonoBehaviour
     string title = "";
     string detail = "";
     float messageEnds;
+    int catchFrame = -1;
+
+    // True when left click belongs to a bug, so TentSleep leaves it alone.
+    internal bool UsingClick => aimed != null || catchFrame == Time.frameCount;
 
     void Update()
     {
@@ -31,6 +35,7 @@ public sealed class BugCatcher : MonoBehaviour
         if (aimed != null && mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
             Catch(aimed);
+            catchFrame = Time.frameCount;
             aimed = null;
         }
     }

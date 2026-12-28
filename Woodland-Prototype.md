@@ -49,7 +49,7 @@ Match the apparent scale and contrast of the trail detail when adding bark, ston
 
 ## World time
 
-Use an accelerated local clock for quick testing. Start at 16:00 in early autumn. Try a **12-minute day** with sunrise at 06:00 and sunset at 18:00. A natural first walk should reach dusk around the return to camp. Only sleeping overnight advances the season. Apply the new appearance immediately on waking. Midnight alone leaves the season unchanged. The owner chose days from 06:00 to 01:00 on 28 December 2026. The next morning then starts at 06:00. These are test values. Leave real-world time and long-term pacing undecided.
+Use an accelerated local clock for quick testing. Start at 16:00 in early autumn. Try a **12-minute day** with sunrise at 06:00 and sunset at 18:00. A natural first walk should reach dusk around the return to camp. Sleeping in the tent keeps the season for now, and season length is undecided. Midnight alone leaves the season unchanged. The owner chose days from 06:00 to 01:00 on 28 December 2026. Time then stops until the player sleeps in the tent, and the next day starts at 06:00. These are test values. Leave real-world time and long-term pacing undecided.
 
 | Season | Ground | Trees and shore |
 | --- | --- | --- |

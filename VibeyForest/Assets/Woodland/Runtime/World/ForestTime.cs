@@ -7,7 +7,7 @@ public enum Season { Spring, Summer, Autumn, Winter }
 [DefaultExecutionOrder(-100)]
 public sealed class ForestTime : MonoBehaviour
 {
-    // Each day runs from 6 in the morning to 1 the next morning, then the next day starts.
+    // Each day runs from 6 in the morning to 1 the next morning. Time waits there until the player sleeps.
     public const float DayStart = 6;
     public const float DayEnd = 25;
 
@@ -31,6 +31,8 @@ public sealed class ForestTime : MonoBehaviour
     public int Day => 1 + (int)Math.Floor((Hours - DayStart) / 24);
     // Goes from 6 to 25, so 24.5 is half past midnight.
     public double DayHour => Hours - (Day - 1) * 24.0;
+    // Separate from paused, so F2 still only means the player stopped time.
+    public bool Bedtime => DayHour >= DayEnd;
     // Starts again at 1 whenever the season changes.
     public int DayOfSeason => Day - seasonFirstDay + 1;
     public bool MenuOpen { get; private set; }
@@ -56,13 +58,8 @@ public sealed class ForestTime : MonoBehaviour
 
     void MoveForward(double hours)
     {
-        while (DayHour + hours >= DayEnd)
-        {
-            // Skip from 1am to 6am. The season stays the same.
-            hours -= DayEnd - DayHour;
-            Hours = Day * 24.0 + DayStart;
-        }
-        Hours += hours;
+        double bedtime = (Day - 1) * 24.0 + DayEnd;
+        Hours = Math.Min(Hours + hours, bedtime);
     }
 
     public void SetHour(float hour)
@@ -94,10 +91,16 @@ public sealed class ForestTime : MonoBehaviour
 
     public void NextSeason() => SelectSeason((Season)(((int)Current + 1) % 4));
 
-    // The sleep action is deliberately separate from staying up until 1am and debug time changes.
-    public void SleepOvernight()
+    // Sleeping in the tent uses this. The season stays the same.
+    public void StartNextDay()
     {
         Hours = Day * 24.0 + DayStart;
+    }
+
+    // Used by the F1 button, to preview the next season as well.
+    public void SleepOvernight()
+    {
+        StartNextDay();
         NextSeason();
     }
 
@@ -110,7 +113,7 @@ public sealed class ForestTime : MonoBehaviour
     void Update()
     {
         var keys = Keyboard.current;
-        if (keys != null && !walker.testing)
+        if (keys != null && !walker.testing && !walker.asleep)
         {
             if (keys.f1Key.wasPressedThisFrame || (MenuOpen && keys.escapeKey.wasPressedThisFrame)) ToggleMenu();
             if (keys.f2Key.wasPressedThisFrame) TogglePause();
