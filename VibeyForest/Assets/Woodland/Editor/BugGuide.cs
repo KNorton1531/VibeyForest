@@ -28,6 +28,7 @@ static class BugGuide
             + " so change a bug there and then run **Forest → Update Bug Guide** in Unity.");
         Line(text, "");
         AddRarities(text);
+        AddLevels(text);
         foreach (Season season in System.Enum.GetValues(typeof(Season)))
         {
             AddSeason(text, season);
@@ -153,6 +154,28 @@ static class BugGuide
         Line(text, "");
         Line(text, "The last column is a weight out of 100. If everything about adds up to more than 100, all the chances"
             + " shrink to fit.");
+        Line(text, "");
+    }
+
+    static void AddLevels(StringBuilder text)
+    {
+        Line(text, "## Levels");
+        Line(text, "");
+        Line(text, "Every bug has its own level, shown on its card. Catch more of the same bug to raise it. Levels don't do"
+            + " anything else yet. The rule is in `Runtime/Collection/FindLevel.cs`.");
+        Line(text, "");
+        string levels = "| Level |";
+        string line = "| --- |";
+        string caught = "| Caught |";
+        for (int level = 1; level <= FindLevel.Highest; level++)
+        {
+            levels += " " + level + " |";
+            line += " --- |";
+            caught += " " + FindLevel.FindsNeeded(level) + " |";
+        }
+        Line(text, levels);
+        Line(text, line);
+        Line(text, caught);
         Line(text, "");
     }
 

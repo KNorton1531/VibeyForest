@@ -14,6 +14,7 @@ static class BookDrawing
     static readonly Color card = new(.99f, .97f, .9f);
     static readonly Color ink = new(.23f, .17f, .13f);
     static readonly Color fadedInk = new(.48f, .39f, .3f);
+    static readonly Color levelGreen = new(.36f, .6f, .33f);
 
     public static Color RarityColour(Rarity rarity)
     {
@@ -153,11 +154,15 @@ static class BookDrawing
     static void FoundCard(Rect area, BookEntry entry, string kind, CollectionRecord record)
     {
         string size = "Not found yet";
-        string count = "";
+        string found = "";
         if (record != null)
         {
             size = entry.sizeWord + " " + CollectionLog.SizeText(record.biggest);
-            count = entry.countWord + " " + record.count;
+            found = entry.foundWord;
+            if (entry.hasLevel)
+            {
+                found += " " + record.count;
+            }
         }
         GameHud.Fill(area, card, 1);
         GameHud.Fill(new Rect(area.x, area.y, area.width, 22), entry.colour, 1);
@@ -169,10 +174,31 @@ static class BookDrawing
         GUI.DrawTexture(new Rect(frame.x + 3, frame.y + 3, 52, 52), entry.picture);
 
         float x = area.x + 72;
-        GameHud.Text(new Rect(x, area.y + 28, 96, 16), kind, 12, ink, 1, TextAnchor.MiddleLeft);
-        GameHud.Text(new Rect(x, area.y + 47, 96, 16), size, 11, fadedInk, 1, TextAnchor.MiddleLeft);
-        GameHud.Text(new Rect(x, area.y + 64, 96, 16), count, 11, fadedInk, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(x, area.y + 25, 96, 15), kind, 12, ink, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(x, area.y + 39, 96, 14), size, 11, fadedInk, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(x, area.y + 52, 96, 14), found, 11, fadedInk, 1, TextAnchor.MiddleLeft);
+        if (entry.hasLevel && record != null)
+        {
+            Level(new Rect(x, area.y + 65, 92, 20), record.count);
+        }
         GameHud.Paragraph(new Rect(area.x + 6, area.y + 90, area.width - 12, 40), entry.about, 10, ink);
+    }
+
+    // The level, how many more it takes to reach the next one, and a small bar.
+    static void Level(Rect area, int finds)
+    {
+        int level = FindLevel.For(finds);
+        string next = "Max";
+        if (level < FindLevel.Highest)
+        {
+            next = FindLevel.FindsNeeded(level + 1) - finds + " more";
+        }
+        Rect words = new(area.x, area.y, area.width, 14);
+        GameHud.Text(words, "Level " + level, 11, ink, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(words, next, 10, fadedInk, 1, TextAnchor.MiddleRight);
+        Rect bar = new(area.x, area.y + 15, area.width, 5);
+        GameHud.Fill(bar, ink, .2f);
+        GameHud.Fill(new Rect(bar.x, bar.y, bar.width * FindLevel.Progress(finds), bar.height), levelGreen, 1);
     }
 
     // The bottom of a tab tucks in behind the cover, so the text sits a little high.

@@ -11,7 +11,7 @@ public sealed class DigSpots : MonoBehaviour
     public HeldTools tools;
     public BugCatcher catcher;
     public DigSpot[] spots;
-    [Tooltip("How many spots glow each day.")]
+    [Tooltip("How many spots glow each day. Fewer when there is less than this left to find.")]
     [Min(0)] public int spotsPerDay = 6;
     [Min(1)] public float reach = 3.2f;
     [Tooltip("How far the centre dot can be from the middle of the cracks, in metres.")]
@@ -89,7 +89,7 @@ public sealed class DigSpots : MonoBehaviour
 
     DigSpot FindSpot()
     {
-        // Holding something, or another job such as the bug bin, comes first.
+        // Holding something, or another job such as the tent, comes first.
         if (!camp.walker.CanInteract || camp.walker.AimIsUsed || camp.grabber.Held || catcher.UsingClick)
         {
             return null;
@@ -117,8 +117,8 @@ public sealed class DigSpots : MonoBehaviour
 
     void TakeFind(DigSpot spot)
     {
-        ItemKind kind = DigTable.RollKind(Random.value);
-        if (kind == ItemKind.Bone)
+        DigKind kind = DigTable.RollKind(catcher.log, Random.value);
+        if (kind == DigKind.Bone)
         {
             TakeBone(spot, DigTable.RollBone(catcher.log, Random.value));
         }
@@ -129,20 +129,15 @@ public sealed class DigSpots : MonoBehaviour
     void TakeBone(DigSpot spot, BoneType bone)
     {
         CollectionLog log = catcher.log;
-        catcher.inventory.Add(ItemKind.Bone, bone.id, bone.length);
-        FindResult result = log.Record(bone.id, bone.length);
+        // DigTable only picks bones that aren't in the book yet, so this is always a new one.
+        log.Record(bone.id, bone.length);
         string detail = CollectionLog.SizeText(bone.length) + "   " + BoneBook.AnimalName(bone.animal, log);
-        if (result == FindResult.New)
-        {
-            detail += "   New discovery!";
-            Celebrate(bone, log);
-        }
-        catcher.ShowMessage(bone.name, detail);
+        catcher.ShowMessage(bone.name, detail + "   New discovery!");
+        Celebrate(bone, log);
         FindPop.Make(new BoneModel().Make(bone), material, spot.Middle,
             camp.walker.eyes.transform);
     }
 
-    // Only for a bone that wasn't in the book before.
     void Celebrate(BoneType bone, CollectionLog log)
     {
         string animal = bone.animal.ToString().ToLowerInvariant();
@@ -177,6 +172,11 @@ public sealed class DigSpots : MonoBehaviour
             hadTools = tools.HasTools;
             ChooseSpots();
         }
+        // With every bone found there is nothing to dig up, so don't leave the player stuck on it.
+        if (camp.objectives.IsCurrent(CampTask.DigUp) && DigTable.TotalLeft(catcher.log) == 0)
+        {
+            camp.objectives.Complete(CampTask.DigUp);
+        }
     }
 
     // The places go around the island in order. This splits them into equal parts and uses one in each,
@@ -193,7 +193,9 @@ public sealed class DigSpots : MonoBehaviour
         {
             return;
         }
+        // Every crack has to hold something.
         int count = Mathf.Min(spotsPerDay, spots.Length);
+        count = Mathf.Min(count, DigTable.TotalLeft(catcher.log));
         for (int i = 0; i < count; i++)
         {
             int first = i * spots.Length / count;

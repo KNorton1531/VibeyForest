@@ -72,7 +72,6 @@ static partial class Woodland
         AddBugs(clock);
         AddStones(clock);
         AddTreeBugs(clock);
-        AddDepositSites(clock);
         AddOpening(clock);
         AddHeldTools(clock);
         AddDigSpots();

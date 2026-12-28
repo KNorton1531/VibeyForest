@@ -18,9 +18,9 @@ Time holds at 16:00 until the lantern is hung. Then sleep in the tent to start d
 
 To skip this while testing, press **F1** in Play mode or the Windows player:
 
-- **Opening**, at the top of the panel, jumps to any step and can add test credits.
-- **Skip opening** finishes everything up to the laptop and moves you to camp.
-- **Restart opening** takes you back to the boat at 16:00 and removes your upgrades. Your books, credits and inventory are kept.
+- **Opening**, at the top of the panel, jumps to any step.
+- **Skip opening** finishes everything up to day 3 and moves you to camp.
+- **Restart opening** takes you back to the boat at 16:00. Your books are kept.
 - **Start ready** starts Play with the whole opening finished, and is remembered between runs. Turn it off to play the opening again.
 
 Launching the Windows player with `-skipCamp` also skips the opening.
@@ -30,16 +30,11 @@ Your progress is saved once camp is built. The next run starts at camp, at 06:00
 ## The first days
 
 1. On the first morning a crate falls from the sky onto the trail. Follow the compass and hold **left click** to open it. It holds a pickaxe, a bug net and a shovel.
-2. For three days, the box in the top right gives you small quests to explore, catch bugs, drop them off for your contact and dig up a glowing crack.
-3. On the morning of day 4, once those are done, a second crate brings a laptop. Hold **left click** at its outline in camp to set it up. Click it to spend credits on upgrades.
+2. For three days, the box in the top right gives you small things to try: catch a few bugs, dig up a glowing crack and look under some stones. Then it goes away and the island is yours to explore.
 
 ## Your tools
 
 Your hands are empty as you walk. **Left click** something and the right tool comes out, does its job and goes away again. Bugs bring out the net, and glowing cracks bring out the shovel. The pickaxe is for breaking rocks, but there are none to break yet. You lift loose stones by hand. Until you have opened the first supply crate, a short line tells you when you need a tool.
-
-## Your inventory
-
-Press **Tab** to see everything you're carrying in a grid. There is no limit. Each cell holds one bug or bone, because every find has its own size. Point at one to see its name, size and rarity, or which animal a bone is from. Scroll the **mouse wheel** when there are more than fit. Your tools are in the row underneath. **Tab**, **Escape** or the X closes it. Time carries on while it's open.
 
 ## Move camp objects
 
@@ -47,33 +42,19 @@ Once camp is set up, aim the centre dot at the hanging lantern. A hand and the i
 
 ## Catch bugs
 
-Bugs turn up near you as you explore, depending on the season, time of day and weather. Aim the centre dot at one within reach and **left click**. Your net comes out and catches it. Some fly off if you get too close.
+Bugs turn up near you as you explore, depending on the season, time of day and weather. Aim the centre dot at one within reach and **left click**. Your net comes out and catches it, and it goes straight into your bug book. Some fly off if you get too close.
 
 ## Read your collection books
 
-Press **R** to open your collection log. Each group of collectables has its own book. Click **Bugs** or **Bones** underneath to change book. Every bug has a card, which stays face down until you catch one. Then it shows a picture, the rarity, your biggest and how many you've caught.
+Press **R** to open your collection log. Each group of collectables has its own book. Click **Bugs** or **Bones** underneath to change book. Every bug has a card, which stays face down until you catch one. Then it shows a picture, the rarity, your biggest, how many you've caught and its level.
+
+Each bug has its own level. Catching more of the same bug raises it, from level 1 up to level 10 at 55 caught. The bar on the card shows how close the next level is. Levels don't do anything else yet.
 
 - **A** and **D**, the arrow keys, or the arrows in the page corners turn the page.
 - **Q**, or a click on a coloured tab, moves between tabs: Flying, Rocks and Trees for bugs, and one for each animal for bones.
 - **R**, **Escape** or the X closes the book.
 
 You stand still while reading, but time carries on. Finds are saved between runs. The full lists are in the [bug guide](Docs/Collectables/Bugs.md) and the [bone guide](Docs/Collectables/Bones.md).
-
-## Send bugs to your research contact
-
-Every bug you catch and bone you dig up also goes in your inventory. Each kind of find has its own place to drop it off, and both appear once camp is ready. The box under the clock shows your research credits.
-
-| Place | Takes | Where |
-| --- | --- | --- |
-| **Bug bin** | Bugs | The wooden crate to the left of the tent door |
-| **Bone site** | Bones | The low tray with a blue cloth and a bone on a post, across camp from the bug bin |
-
-1. Aim at one and hold **left click** for a second to drop off what you have for it.
-2. Each takes 6 a day, and shows how many it has. Any that don't fit wait in your inventory for another day. You can always keep catching and digging.
-3. Sleep in the tent. Your contact studies everything overnight, which empties both.
-4. In the morning one letter lies on the bug bin. **Left click** it to read it and collect your credits.
-
-The first of each kind you send, rarer bugs and bigger bugs pay more. Bones all pay the same. Your cards and biggest sizes never change when you send something. What you dropped off, the letter and your credits are saved between runs.
 
 ## Look under stones
 
@@ -89,7 +70,9 @@ For testing, press **F9** to bring out each bug in turn, right in front of you. 
 
 ## Digging for bones
 
-Once you have your tools, small cracks open in the forest floor, among the trees and away from the path. They glow from deep inside, and small sparks drift up from them. Aim at one and **left click** three times to dig up what's inside. New cracks appear each day.
+Once you have your tools, small cracks open in the forest floor, among the trees and away from the path. They glow from deep inside, and small sparks drift up from them. Aim at one and **left click** three times to dig up what's inside. It goes straight into your bone book. New cracks appear each day.
+
+You find each bone only once, so every crack holds one you're missing. Once you have all 20, no more cracks appear.
 
 Every bone belongs to an animal. The bone book draws the ones you've found in their places on its skeleton. You won't know which animal it is until you find the skull.
 

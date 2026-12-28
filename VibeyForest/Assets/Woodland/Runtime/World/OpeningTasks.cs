@@ -1,19 +1,25 @@
 using System;
 
-// The scene saves these as numbers, so only ever add new ones to the end.
+// The scene and opening.json save these as numbers, so never change one.
+// 9, 10 and 13 to 16 are in older saves, so don't use those again. The next new one is 18.
 public enum CampTask
 {
-    FindCamp, Unpack, PitchTent, BuildFire, HangLantern,
-    WearBackpack, Rest, OpenTools,
-    CatchBug, PackCrate,
-    ReadLetter, CatchMore,
-    LookUnderStones, PackMore,
-    OpenLaptop, PlaceLaptop, UseLaptop,
-    DigUp
+    FindCamp = 0,
+    Unpack = 1,
+    PitchTent = 2,
+    BuildFire = 3,
+    HangLantern = 4,
+    WearBackpack = 5,
+    Rest = 6,
+    OpenTools = 7,
+    CatchBug = 8,
+    CatchMore = 11,
+    LookUnderStones = 12,
+    DigUp = 17
 }
 
 // What the compass points at while an objective is showing.
-public enum CompassTarget { None, Camp, SupplyDrop, Laptop }
+public enum CompassTarget { None, Camp, SupplyDrop }
 
 public sealed class CampObjective
 {
@@ -39,7 +45,7 @@ public sealed class OpeningPage
     public CampObjective[] objectives;
 }
 
-// Every objective from the boat to the laptop, in order. Change the opening here.
+// Every objective from the boat to the last stone, in order. Change the opening here.
 public static class OpeningTasks
 {
     public static OpeningPage[] Make()
@@ -80,14 +86,10 @@ public static class OpeningTasks
             } },
             new() { heading = "FIRST FINDS", objectives = new CampObjective[]
             {
-                new() { task = CampTask.CatchBug, title = "Catch a bug", detail = "Click one. Your net comes out by itself." },
-                new() { task = CampTask.PackCrate, title = "Put it in the bug bin",
-                    detail = "It's the wooden crate by the tent." }
+                new() { task = CampTask.CatchBug, title = "Catch a bug", detail = "Click one. Your net comes out by itself." }
             } },
             new() { heading = "EXPLORE THE ISLAND", day = 2, objectives = new CampObjective[]
             {
-                new() { task = CampTask.ReadLetter, title = "Read your contact's letter",
-                    detail = "It lies on the bug bin in the morning." },
                 new() { task = CampTask.CatchMore, title = "Catch more bugs", goal = 3,
                     detail = "Check the tree trunks too." },
                 new() { task = CampTask.DigUp, title = "Dig up a glowing crack",
@@ -96,24 +98,7 @@ public static class OpeningTasks
             new() { heading = "LOOK A LITTLE CLOSER", day = 3, objectives = new CampObjective[]
             {
                 new() { task = CampTask.LookUnderStones, title = "Look under stones", goal = 5,
-                    detail = "Try the ones on patches of dirt." },
-                new() { task = CampTask.PackMore, title = "Drop off more bugs", goal = 3,
-                    detail = "Your contact can't get enough." }
-            } },
-            new() { heading = "SPECIAL DELIVERY", day = 4, objectives = new CampObjective[]
-            {
-                new() { task = CampTask.OpenLaptop, title = "Open the second crate",
-                    detail = "This one says FRAGILE.", compass = CompassTarget.SupplyDrop }
-            } },
-            new() { heading = "OBJECTIVE", objectives = new CampObjective[]
-            {
-                new() { task = CampTask.PlaceLaptop, title = "Set up the laptop",
-                    detail = "Hold left click at the outline in camp.", compass = CompassTarget.Laptop }
-            } },
-            new() { heading = "OBJECTIVE", objectives = new CampObjective[]
-            {
-                new() { task = CampTask.UseLaptop, title = "Take a look at the laptop",
-                    detail = "Camp upgrades are ordered here." }
+                    detail = "Try the ones on patches of dirt." }
             } }
         };
     }

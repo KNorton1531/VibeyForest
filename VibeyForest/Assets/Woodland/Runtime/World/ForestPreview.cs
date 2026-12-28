@@ -15,7 +15,6 @@ public sealed class ForestPreview : MonoBehaviour
     GUIStyle label;
     bool weatherPage;
     bool openingPage;
-    ResearchLog research;
     CollectionLog log;
     readonly FrameLimiter limiter = new();
     public FrameRateReadout Readout { get; private set; }
@@ -37,8 +36,6 @@ public sealed class ForestPreview : MonoBehaviour
             worldHud = gameObject.AddComponent<WorldHud>();
         }
         worldHud.clock = clock;
-        research = FindAnyObjectByType<ResearchLog>();
-        worldHud.research = research;
         worldHud.camp = camp;
 
         TentSleep tentSleep = GetComponent<TentSleep>();
@@ -119,32 +116,26 @@ public sealed class ForestPreview : MonoBehaviour
     void OpeningSteps()
     {
         Text(new Rect(18, 47, 322, 41), "Opening", 24, pale);
-        Text(new Rect(18, 91, 326, 28), "Jump to a step. Finds and credits are kept.", 13, muted);
-        if (Button(18, 134, 326, "At the boat (also removes upgrades)"))
+        Text(new Rect(18, 91, 326, 28), "Jump to a step. Your books are kept.", 13, muted);
+        if (Button(18, 134, 326, "At the boat"))
         {
             camp.Restart();
         }
         JumpButton(172, "Camp built, time to rest", CampTask.Rest);
-        JumpButton(210, "Day 1    Tool crate falls", CampTask.OpenTools);
+        JumpButton(210, "Day 1    Supply crate falls", CampTask.OpenTools);
         JumpButton(248, "Day 1    First bug, with tools", CampTask.CatchBug);
-        JumpButton(286, "Day 2    Letter and more bugs", CampTask.ReadLetter);
+        JumpButton(286, "Day 2    More bugs and digging", CampTask.CatchMore);
         JumpButton(324, "Day 3    Stones", CampTask.LookUnderStones);
-        JumpButton(362, "Day 4    Laptop crate falls", CampTask.OpenLaptop);
-        JumpButton(400, "Day 4    Set up the laptop", CampTask.PlaceLaptop);
-        if (Button(18, 438, 326, "Everything done"))
+        if (Button(18, 362, 326, "Everything done"))
         {
             camp.SkipOpening();
         }
-        if (research != null && Button(18, 490, 157, "+100 credits"))
-        {
-            research.AddCredits(100);
-        }
         // Only changes what the books show. Nothing is saved.
-        if (log != null && Button(186, 490, 158, "Show all cards", log.showEverything))
+        if (log != null && Button(18, 414, 326, "Show all cards", log.showEverything))
         {
             log.showEverything = !log.showEverything;
         }
-        Text(new Rect(18, 538, 326, 26), "Esc   Back to walk", 13, muted);
+        Text(new Rect(18, 462, 326, 26), "Esc   Back to walk", 13, muted);
     }
 
     void JumpButton(float y, string text, CampTask task)
@@ -152,11 +143,6 @@ public sealed class ForestPreview : MonoBehaviour
         if (Button(18, y, 326, text, camp.objectives.IsCurrent(task)))
         {
             camp.JumpTo(task);
-            if (task == CampTask.ReadLetter && !research.HasLetter)
-            {
-                // Nothing was packed the day before, so there is no letter to wait for.
-                camp.objectives.Complete(CampTask.ReadLetter);
-            }
         }
     }
 

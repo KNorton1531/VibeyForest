@@ -6,11 +6,9 @@ All 20 bones in the game. Each set builds one whole animal. This page is made fr
 
 ## Where they are
 
-Small cracks in the forest floor that glow from inside, among the trees and away from the path. Each day 6 of 22 places have one. Click one 3 times to dig it up. Every glowing crack holds something.
+Small cracks in the forest floor that glow from inside, among the trees and away from the path. Each day 6 of 22 places have one. Click one 3 times to dig it up.
 
-Every bone is equally easy to find, so they have no rarity. A bone you haven't found yet is 3 times as likely as one you have.
-
-Bones go to the bone site at camp, which has its own daily limit. The contact pays 10 credits, or 30 for the first of each.
+You find each bone only once, and every one you're missing is equally likely, so they have no rarity or level. There are never more glowing cracks than bones left to find, so none are empty. Once you have all 20, no more appear.
 
 The book calls an animal "Unknown animal" until you find its skull.
 

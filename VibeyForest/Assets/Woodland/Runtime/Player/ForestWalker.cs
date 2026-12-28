@@ -34,7 +34,7 @@ public sealed class ForestWalker : MonoBehaviour
         Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
 
     // Anything that shows its own text under the dot, or wants the click, calls this every frame.
-    // A glowing crack behind things like the bug bin or a stone then leaves the click alone.
+    // A glowing crack behind things like the tent or a stone then leaves the click alone.
     internal void UseAim()
     {
         aimFrame = Time.frameCount;

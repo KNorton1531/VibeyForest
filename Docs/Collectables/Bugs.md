@@ -18,6 +18,14 @@ For flying bugs, the game rolls every few seconds while there is room for anothe
 
 The last column is a weight out of 100. If everything about adds up to more than 100, all the chances shrink to fit.
 
+## Levels
+
+Every bug has its own level, shown on its card. Catch more of the same bug to raise it. Levels don't do anything else yet. The rule is in `Runtime/Collection/FindLevel.cs`.
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Caught | 1 | 3 | 6 | 10 | 15 | 21 | 28 | 36 | 45 | 55 |
+
 ## Spring
 
 | Bug | Rarity | Time | Where | Needs | Likes | Size | Speed | Flight | Shy within |

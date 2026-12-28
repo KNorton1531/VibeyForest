@@ -8,7 +8,6 @@ public sealed class CampCompass : MonoBehaviour
     public ForestTime clock;
     public Transform camp;
     public Transform supplyDrop;
-    public Transform laptop;
     [Tooltip("Degrees shown to each side of straight ahead.")]
     [Range(30, 120)] public float viewAngle = 70;
 
@@ -24,10 +23,6 @@ public sealed class CampCompass : MonoBehaviour
             {
                 return supplyDrop;
             }
-            else if (shown == CompassTarget.Laptop)
-            {
-                return laptop;
-            }
             else
             {
                 return camp;
@@ -42,10 +37,6 @@ public sealed class CampCompass : MonoBehaviour
             if (shown == CompassTarget.SupplyDrop)
             {
                 return "Crate";
-            }
-            else if (shown == CompassTarget.Laptop)
-            {
-                return "Laptop spot";
             }
             else
             {
@@ -154,7 +145,7 @@ public sealed class CampCompass : MonoBehaviour
         }
     }
 
-    // A small tent, or a box for deliveries. It stops at the nearer end when the target is out of view.
+    // A small tent, or a box for the supply crate. It stops at the nearer end when the target is out of view.
     void DrawTarget(Rect strip)
     {
         float offset = Mathf.Clamp(OffsetFromAhead(TargetBearing), -1, 1);

@@ -308,6 +308,20 @@ public static class BoneBook
 
     public const string UnknownAnimal = "Unknown animal";
 
+    // Every bone that isn't in the book yet.
+    public static List<BoneType> Missing(CollectionLog log)
+    {
+        List<BoneType> missing = new();
+        foreach (BoneType bone in All)
+        {
+            if (log.Find(bone.id) == null)
+            {
+                missing.Add(bone);
+            }
+        }
+        return missing;
+    }
+
     public static bool IsFinished(BoneAnimal animal, CollectionLog log)
     {
         foreach (BoneType bone in All)

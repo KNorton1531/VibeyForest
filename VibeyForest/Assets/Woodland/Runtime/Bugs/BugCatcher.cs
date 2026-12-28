@@ -9,13 +9,9 @@ public sealed class BugCatcher : MonoBehaviour
     public CampGrabber grabber;
     public BugSpawner spawner;
     public CollectionLog log;
-    public Inventory inventory;
-    public CampUpgrades upgrades;
     public CampObjectives objectives;
     public HeldTools tools;
     [Min(1)] public float reach = 3.4f;
-    [Tooltip("Extra reach from the longer net, in metres.")]
-    [Min(0)] public float longNetReach = 1.2f;
     [Tooltip("How far the centre dot can be from the bug, in metres.")]
     [Min(.05f)] public float aimRadius = .45f;
     [Min(1)] public float messageSeconds = 4;
@@ -53,7 +49,7 @@ public sealed class BugCatcher : MonoBehaviour
         }
         aimed = FindBug();
         Mouse mouse = Mouse.current;
-        // The net comes in the first supply crate.
+        // The net comes in the supply crate.
         if (aimed != null && !tools.HasTools)
         {
             if (mouse != null && mouse.leftButton.wasPressedThisFrame)
@@ -76,11 +72,6 @@ public sealed class BugCatcher : MonoBehaviour
     {
         Bug best = null;
         float bestMiss = aimRadius;
-        float furthest = reach;
-        if (upgrades.Has(UpgradeBook.LongNet))
-        {
-            furthest += longNetReach;
-        }
         Transform eyes = walker.eyes.transform;
         foreach (Bug bug in spawner.Bugs)
         {
@@ -91,7 +82,7 @@ public sealed class BugCatcher : MonoBehaviour
             Vector3 gap = bug.transform.position - eyes.position;
             float forward = Vector3.Dot(gap, eyes.forward);
             float miss = (gap - eyes.forward * forward).magnitude;
-            if (forward <= 0 || gap.magnitude > furthest || miss > bestMiss)
+            if (forward <= 0 || gap.magnitude > reach || miss > bestMiss)
             {
                 continue;
             }
@@ -124,7 +115,13 @@ public sealed class BugCatcher : MonoBehaviour
             {
                 detail += "   Your biggest yet!";
             }
-            inventory.Add(ItemKind.Bug, bug.Type.id, bug.Size);
+            int caught = log.Find(bug.Type.id).count;
+            int level = FindLevel.For(caught);
+            // The first catch is always level 1, and already says it's new.
+            if (result != FindResult.New && level > FindLevel.For(caught - 1))
+            {
+                detail += "   Level " + level + "!";
+            }
             objectives.Add(CampTask.CatchBug, 1);
             objectives.Add(CampTask.CatchMore, 1);
         }

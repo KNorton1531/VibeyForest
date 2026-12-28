@@ -11,9 +11,12 @@ public sealed class BookEntry
     // A word on the card, such as a rarity. When it's empty the card shows the tab's name.
     public string kind;
     public Color colour;
-    // The words in front of the size and the count, such as "Biggest" and "Caught".
+    // The word in front of the size, such as "Biggest".
     public string sizeWord;
-    public string countWord;
+    // Such as "Caught" or "Found".
+    public string foundWord;
+    // True for things that can be found again and again. The card then shows how many, and a level.
+    public bool hasLevel;
     public Texture2D picture;
     // Only for sets that build something, such as a skeleton. The same size as the whole skeleton.
     public Texture2D placed;

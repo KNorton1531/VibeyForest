@@ -9,7 +9,6 @@ public sealed class HeldTools : MonoBehaviour
     public ForestWalker walker;
     public CampGrabber grabber;
     public CampObjectives objectives;
-    public CampUpgrades upgrades;
     // Follows the camera. This script moves it for the bobbing and the swings.
     public Transform hand;
     // In the same order as ToolBook.All.
@@ -28,8 +27,6 @@ public sealed class HeldTools : MonoBehaviour
     [Min(0)] public float shovelWaitSeconds = 1.2f;
     [Tooltip("How far the tool bobs while walking, in metres.")]
     [Min(0)] public float bobSize = .009f;
-    [Tooltip("How far the longer net moves up in the hand, in the model's own size.")]
-    [Min(0)] public float longNetShift = .2f;
 
     // The tool on screen. None once it has been lowered all the way.
     ToolKind shown = ToolKind.None;
@@ -76,7 +73,7 @@ public sealed class HeldTools : MonoBehaviour
         }
     }
 
-    // The tools come in the first supply crate.
+    // The tools come in the supply crate.
     public bool HasTools => objectives.IsDone(CampTask.OpenTools);
 
     void Awake()
@@ -166,7 +163,7 @@ public sealed class HeldTools : MonoBehaviour
         {
             if (models[i] != null)
             {
-                models[i].SetActive(ToolBook.All[i].kind == tool);
+                models[i].SetActive(ToolBook.All[i] == tool);
             }
         }
     }
@@ -220,14 +217,6 @@ public sealed class HeldTools : MonoBehaviour
         turn = Quaternion.Euler(lowered * 25, 0, 0) * turn;
         hand.localPosition = place;
         hand.localRotation = turn;
-
-        // The longer net sits further up in the hand, so more of its handle shows.
-        float shift = 0;
-        if (upgrades.Has(UpgradeBook.LongNet))
-        {
-            shift = longNetShift;
-        }
-        models[1].transform.localPosition = Vector3.up * shift;
     }
 
     void AddSwing(ref Vector3 place, ref Quaternion turn)

@@ -155,7 +155,7 @@ The checked-in scene already contains the opening. **Forest → Install Camp Set
 
 - **Scene.** The Camp setup object holds the boat, stone ring, outlines, finished tent and fire, and the two start points. The backpack and supplies sit under Camp movable props so the grabber finds them. Only the backpack and its outline are saved switched on. The supplies, their outlines and the finished camp start switched off.
 - **Tuning.** Edit weight on each supply's Rigidbody and **Snap Distance** on its CampSupply. Snapping ignores height. CampSetup has the unpack spots, pop speed, return height for lost supplies and message time. **Work Seconds** on each CampSupply is how long to hold (backpack 2, tent 3, firewood 2.5, lantern 0 for instant). CampWork on the player has the reach and aim radius. CampFire has brightness and flicker.
-- **Objectives.** The list is in Runtime/World/OpeningTasks.cs, with each title, flavour line, page, earliest day and compass target. CampObjectives draws it and saves progress. Only add new CampTask values at the end, because the scene and the save file store them as numbers. North is +Z.
+- **Objectives.** The list is in Runtime/World/OpeningTasks.cs, with each title, flavour line, page, earliest day and compass target. CampObjectives draws it and saves progress. Every CampTask has a fixed number, because the scene and the save file store them. Give a new one the next unused number and never reuse a retired one. Loading ignores numbers it doesn't know. North is +Z.
 - **Backpack.** CampSetup moves it through three places: by the boat, worn, and at camp. CampWork handles each hold. It never moves by physics, and passes through the player so it can't wedge against them.
 - **Clock.** `ForestTime.held` stops the clock separately from `paused`. Hanging the lantern or pressing F2 ends it. F3, F5 and the time slider work during the hold.
 - **Firelight.** CampFire sends the fire's position and brightness to Canopy.shader as `_ForestFire`, so the scene still has one Light.
@@ -176,22 +176,21 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 - **Tuning.** BugSpawner has how many bugs, how often it rolls, how far away they appear and how much bigger than life they are drawn. BugCatcher has the reach and aim radius.
 - **Models.** BugModel builds each bug from code with the shared Forest material. Glowing parts use the Flame surface ID, so keep `GlowSurface` in step with `Woodland.Surface`.
 - **Books.** CollectionPage opens the books on R, turns pages and handles clicks. BookDrawing draws the cover, pages and cards. CollectionBook holds the tabs and pages, six cards to a page, and knows nothing about bugs. BugPages fills in the bug book from BugBook. BugPicture draws each card's picture from the BugModel shape, so new bugs need no artwork.
+- **Levels.** Runtime/Collection/FindLevel.cs is the only place that says how many catches each level needs. The level comes from the saved count, so nothing extra is saved. Set `hasLevel` on a BookEntry to show it on the card. Bones leave it off.
 - **Another book.** Write a class like BugPages for the new group and add its book in `CollectionPage.MakeBooks`. It then appears in the row under the open book.
 - **Saving.** CollectionLog writes `collection.json` to `Application.persistentDataPath`. The Editor and the Windows build share it. Delete the file to start the log again.
 - **Testing.** F9 shows each bug in turn. `-checkWalk` runs without any bugs.
 
 ### Opening days
 
-**Forest → Install Opening Days** adds an Opening days object to the saved Woodland scene and links the inventory, upgrades, supply crate and laptop to what is already there. It needs Stones and the Deposit Sites first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Opening days, save, and run it. The code is in Editor/OpeningSetup.cs, Runtime/Inventory and Runtime/Opening.
+**Forest → Install Opening Days** adds an Opening days object to the saved Woodland scene, with the supply crate. It needs Camp Setup and Stones first, and full assembly adds it too. It also upgrades the version before it, by removing the laptop, bug bin and bone site. Otherwise it does nothing if Opening days is already there. To place it again, delete Opening days, save, and run it. The code is in Editor/OpeningSetup.cs and Runtime/Opening.
 
-- **Inventory.** Inventory.cs holds the items, with no limit. Loading splits up any stacks from older saves. InventoryPage draws the grid on Tab. For a new kind of item, add an ItemKind at the end, and add its picture and details to InventoryPage.
-- **Upgrades.** Add one to UpgradeBook.cs, then check `upgrades.Has(id)` in the thing it changes. The two old pocket upgrades are gone. CampUpgrades takes them out of older saves once and pays back their 80 and 160 credits.
-- **Supply crate.** One object is used for both deliveries. It falls when its objective comes up. Landing spots are trail points, so they can always be reached.
-- **Saves.** opening.json, inventory.json and upgrades.json sit beside collection.json and research.json. `-checkWalk` never writes them.
+- **Supply crate.** It falls when its objective comes up, and holds the three tools. Landing spots are trail points, so they can always be reached.
+- **Saves.** `opening.json` sits beside `collection.json`. `-checkWalk` never writes either. Older versions also left `inventory.json`, `upgrades.json` and `research.json` there. Nothing reads them now.
 
 ### Held tools
 
-**Forest → Install Held Tools** adds a Tool hand object under the walker's camera, with the pickaxe, net and shovel models. It adds HeldTools to the walker, and links BugCatcher and InventoryPage to it. It needs Opening Days first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Tool hand and remove HeldTools from the walker, save, and run it. The code is in Editor/ToolSetup.cs, HeldTools.cs and ToolBook.cs.
+**Forest → Install Held Tools** adds a Tool hand object under the walker's camera, with the pickaxe, net and shovel models. It adds HeldTools to the walker, and links BugCatcher to it. It needs Opening Days first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Tool hand and remove HeldTools from the walker, save, and run it. The code is in Editor/ToolSetup.cs, HeldTools.cs and ToolBook.cs.
 
 - **Which tool.** `ToolBook.For` is the only place that says which tool a job uses. The player never chooses one. `ToolJob.BreakRock` already gives the pickaxe, but nothing asks for it yet.
 - **A new job.** Add it to ToolJob, then call `tools.Use(job)` when the player clicks. It brings the tool out, plays the swing, puts it away, and returns how many seconds it takes to land. BugCatcher and DigSpots wait that long before anything happens.
@@ -204,23 +203,11 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 
 **Forest → Install Dig Spots** adds a Dig spots object to the saved Woodland scene, with 22 places that can be dug up. They are among the trees, 5 to 14 m from the trail, on ground that is nearly flat, at least 6 m apart, and clear of trunks, rocks, grass, loose stones, camp, the beach and the brown ground patches of spring. The installer spreads out from camp in half-metre squares where the player fits, and only uses places it reaches that way. It needs Held Tools first and full assembly adds it too. Running it again replaces the dig spots that are there, with the same result each time. The code is in Editor/DigSetup.cs and Runtime/Digging.
 
-- **Tuning.** DigSpots has **Spots Per Day**, the reach and the aim radius. Runtime/Digging/DigTable.cs has what comes up and how likely it is.
+- **Tuning.** DigSpots has **Spots Per Day**, the reach and the aim radius. There are never more cracks open than things left to find.
+- **What comes up.** Runtime/Digging/DigTable.cs decides. Bones are picked evenly from the ones still missing, so there are no repeats. For another kind of find, add a DigKind and its chance, say how many are left in `Left`, and give it to the player in `DigSpots`.
 - **Bone list.** Runtime/Bones/BoneBook.cs is the only place bones are defined, including the strokes that draw them. After changing it, run **Forest → Update Bone Guide** to rewrite [the guide](Collectables/Bones.md).
 - **The hole.** The terrain has no real hole. Three shaders draw one in order, after everything solid. HoleMark marks the pixels where the flat opening can be seen, using the stencil buffer. HoleOpen pushes the depth of those pixels back to the far distance. HoleWalls then draws the walls that hang below the ground, only inside the mark. Trees and grass in front aren't marked, so they still cover it. The opening floats 3.5 cm above the ground, and the installer only picks ground with bumps under 2.8 cm.
 - **Glow.** The light is baked into the wall meshes as vertex alpha, and HoleWalls turns it into colour. DigSpot changes `_Glow` as you dig. HoleSparks moves the sparks in the shader. None of it uses a Unity Light.
-
-### Deposit sites and research credits
-
-**Forest → Install Deposit Sites** adds the Bug bin and the Bone site to the saved Woodland scene. It also upgrades the version before it, which had one specimen crate, a tool wheel, an inventory bar and three test rocks by the campfire. It needs Camp Setup and Bugs first, does nothing if the bone site is already there, and full assembly adds both too. The code is in Editor/DepositSetup.cs and Runtime/Research.
-
-- **Another site.** Every site is a DepositSite with its own ItemKind, name, prompt and model. Add an ItemKind, make a model with a collider, and call `AddSite` like `AddBoneSite` does.
-- **Pay.** ResearchPay has the credits for each rarity and the first-time bonus. The smallest of a kind gets the base amount and the biggest gets double. It doesn't touch the scene.
-- **The limit.** **Spaces Per Day** on each DepositSite is 6. The site only reads it through its `Spaces` property, so an upgrade can add to it there. A full site never stops catching or digging.
-- **The night.** ResearchLog holds what is waiting at every site. It studies and empties them all whenever `ForestTime.Day` changes, so sleeping and the F1 day buttons all work. CampSetup does it for the first night, when the day number stays at 1. An unread letter gets longer instead of being replaced. Credits are paid when the letter is opened.
-- **First time.** This means the first one the contact studies, not the first one caught. Bugs caught before the bug bin existed still count as new when another is sent.
-- **Showing them.** DepositSite keeps its model hidden until camp is ready. Only the bug bin has the letter. LetterPage draws it, with ten finds at most and the rest added up in one row.
-- **Saving.** ResearchLog writes `research.json` next to `collection.json`. Delete it to start research again. Loading sorts the shared crate of older saves into the right sites.
-- **Testing.** F9 test bugs never go in the inventory, but still need the net from the first supply crate. `-checkWalk` never studies or saves anything.
 
 ### Movement and footsteps
 

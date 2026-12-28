@@ -52,7 +52,8 @@ public static class BugPages
         card.kind = bug.rarity.ToString();
         card.colour = BookDrawing.RarityColour(bug.rarity);
         card.sizeWord = "Biggest";
-        card.countWord = "Caught";
+        card.foundWord = "Caught";
+        card.hasLevel = true;
         card.picture = BugPicture.Draw(bug);
         return card;
     }

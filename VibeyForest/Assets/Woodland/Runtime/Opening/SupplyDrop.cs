@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// A crate that floats down near camp. The first one brings tools and the second brings the laptop.
+// A crate of tools that floats down near camp on the first morning.
 // Runs after BugCatcher, CampGrabber and CampWork, so their clicks always win.
 [DefaultExecutionOrder(36)]
 public sealed class SupplyDrop : MonoBehaviour
@@ -11,7 +11,7 @@ public sealed class SupplyDrop : MonoBehaviour
     public GameObject model;
     public GameObject parachute;
     public BoxCollider box;
-    [Tooltip("Places on the trail where a crate can land.")]
+    [Tooltip("Places on the trail where the crate can land.")]
     public Transform[] spots;
     [Min(1)] public float fallHeight = 40;
     [Min(1)] public float fallSeconds = 12;
@@ -25,8 +25,6 @@ public sealed class SupplyDrop : MonoBehaviour
     bool dropped;
     bool landed;
     float fallTime;
-    // The objective that opening this crate finishes.
-    CampTask task;
     bool aimed;
     bool holding;
     float progress;
@@ -37,7 +35,7 @@ public sealed class SupplyDrop : MonoBehaviour
         {
             return;
         }
-        if (dropped && !camp.objectives.IsCurrent(task))
+        if (dropped && !camp.objectives.IsCurrent(CampTask.OpenTools))
         {
             // It was opened, or a debug button moved the opening somewhere else.
             Hide();
@@ -45,9 +43,9 @@ public sealed class SupplyDrop : MonoBehaviour
         if (!dropped)
         {
             // CanInteract is false during the sleep fade, so this waits until the player has woken up.
-            if (camp.walker.CanInteract)
+            if (camp.walker.CanInteract && camp.objectives.IsCurrent(CampTask.OpenTools))
             {
-                LookForDelivery();
+                Drop();
             }
             return;
         }
@@ -65,21 +63,8 @@ public sealed class SupplyDrop : MonoBehaviour
         Open();
     }
 
-    void LookForDelivery()
+    void Drop()
     {
-        if (camp.objectives.IsCurrent(CampTask.OpenTools))
-        {
-            Drop(CampTask.OpenTools);
-        }
-        else if (camp.objectives.IsCurrent(CampTask.OpenLaptop))
-        {
-            Drop(CampTask.OpenLaptop);
-        }
-    }
-
-    void Drop(CampTask newTask)
-    {
-        task = newTask;
         dropped = true;
         landed = false;
         fallTime = 0;
@@ -150,15 +135,8 @@ public sealed class SupplyDrop : MonoBehaviour
 
     void Finish()
     {
-        if (task == CampTask.OpenTools)
-        {
-            camp.ShowMessage("A pickaxe, a bug net and a shovel! Click a bug to try the net.", messageSeconds);
-        }
-        else
-        {
-            camp.ShowMessage("A laptop! It needs a home at camp.", messageSeconds);
-        }
-        camp.objectives.Complete(task);
+        camp.ShowMessage("A pickaxe, a bug net and a shovel! Click a bug to try the net.", messageSeconds);
+        camp.objectives.Complete(CampTask.OpenTools);
         Hide();
     }
 

@@ -15,7 +15,6 @@ public sealed class CampSetup : MonoBehaviour
     public CampWork work;
     public CampObjectives objectives;
     public CampCompass compass;
-    public CampUpgrades upgrades;
     public CampSupply backpack;
     public CampSupply[] supplies;
     [Tooltip("Places around the backpack where unpacked items can land. Spare ones avoid the player.")]
@@ -53,9 +52,6 @@ public sealed class CampSetup : MonoBehaviour
             PlayerPrefs.Save();
         }
     }
-
-    // The inventory only opens once there is a bag to put things in.
-    public bool HasBackpack => backpackPlace != BackpackPlace.ByBoat;
 
     public bool Ready
     {
@@ -130,7 +126,6 @@ public sealed class CampSetup : MonoBehaviour
         work.Cancel();
         compass.Hide();
         messageEnds = 0;
-        upgrades.Clear();
         RefillSpots();
         foreach (CampSupply supply in supplies)
         {
@@ -188,8 +183,8 @@ public sealed class CampSetup : MonoBehaviour
     public void SkipOpening()
     {
         int day = clock.Day;
-        // The laptop is the last page, so this also works out the day it would arrive.
-        objectives.JumpTo(CampTask.UseLaptop);
+        // The stones are the last page, so this also works out the day it would show.
+        objectives.JumpTo(CampTask.LookUnderStones);
         day = Mathf.Max(day, objectives.PageDay);
         objectives.FinishAll();
         FinishCamp();
@@ -226,7 +221,6 @@ public sealed class CampSetup : MonoBehaviour
         {
             // The afternoon you arrive doesn't count, so the first morning is day 1.
             clock.StartDay(1);
-            upgrades.research.StudyFinds();
             objectives.Complete(CampTask.Rest);
             RefillSpots();
         }

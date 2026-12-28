@@ -17,6 +17,6 @@ Follow the bugs as the example:
 2. **One page here, made from that list.** **Forest → Update Bug Guide** writes `Bugs.md`, so the page can't drift from the game.
 3. **Ids that never change.** They start with the group, such as `bug.red-admiral`. The collection log saves them.
 4. **The same five rarities.** Common, Uncommon, Rare, Legendary and Mythic. Bones are the exception. They are all equally easy to find, so they have none.
-5. **The same collection log.** `CollectionLog.cs` saves an id, how many you found and the biggest. It doesn't care which group the id is from.
+5. **The same collection log.** `CollectionLog.cs` saves an id, how many you found and the biggest. Finds go straight there and nowhere else. It doesn't care which group the id is from.
 6. **Its own book.** `BugPages.cs` turns the bug list into a book with tabs. Write one like it for a new group and add it in `CollectionPage.cs`. `BonePages.cs` also shows how to add a page where a set builds something.
-7. **Its own deposit site.** Bugs go in the bug bin and bones go to the bone site. See [the pipeline](../PIPELINE.md#deposit-sites-and-research-credits) for adding one.
+7. **Levels or one of each.** Bugs can be caught again and again, and each has a level from `FindLevel.cs`. Bones are found only once, so they have none. Pick one of these for a new group.

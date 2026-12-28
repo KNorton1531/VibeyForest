@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Adds the inventory, the supply crate that falls from the sky, the laptop and the upgrades.
+// Adds the supply crate that falls from the sky with the tools.
 static partial class Woodland
 {
     const string OpeningName = "Opening days";
@@ -25,52 +25,58 @@ static partial class Woodland
             throw new InvalidOperationException("Open the saved Woodland scene first.");
         }
         root = scene.GetRootGameObjects().Single(g => g.name == Owner).transform;
-        if (root.Find(OpeningName))
+        Transform opening = root.Find(OpeningName);
+        if (opening)
         {
-            Debug.Log("The opening is already installed.");
+            if (!opening.Find("Camp laptop"))
+            {
+                Debug.Log("The opening is already installed.");
+                return;
+            }
+            RemoveOldParts(opening);
+            SaveCampUpgrade(scene);
             return;
         }
-        if (!root.Find(BugBinName) || !root.Find(StonesName))
+        if (!root.Find(SetupName) || !root.Find(StonesName))
         {
-            throw new InvalidOperationException("Install Stones and the Deposit Sites first.");
+            throw new InvalidOperationException("Install Camp Setup and Stones first.");
         }
         material = root.Find("Lake").GetComponent<MeshRenderer>().sharedMaterial;
         AddOpening(root.GetComponent<ForestTime>());
         SaveCampUpgrade(scene);
     }
 
+    // The version before this had a laptop, an inventory and two places to drop off finds.
+    static void RemoveOldParts(Transform opening)
+    {
+        UnityEngine.Object.DestroyImmediate(opening.Find("Camp laptop").gameObject);
+        foreach (string name in new[] { "Bug bin", "Bone site" })
+        {
+            Transform site = root.Find(name);
+            if (site)
+            {
+                UnityEngine.Object.DestroyImmediate(site.gameObject);
+            }
+        }
+        // Their scripts are gone, so this takes the empty components away.
+        GameObjectUtility.RemoveMonoBehavioursWithMissingScript(opening.gameObject);
+    }
+
     static void AddOpening(ForestTime clock)
     {
         CampSetup camp = root.Find(SetupName).GetComponent<CampSetup>();
-        ResearchLog research = root.Find(BugBinName).GetComponent<ResearchLog>();
         BugCatcher catcher = root.Find(BugsName).GetComponent<BugCatcher>();
         GameObject group = Child(OpeningName, Vector3.zero);
 
-        var upgrades = group.AddComponent<CampUpgrades>();
-        upgrades.research = research;
-        var inventory = group.AddComponent<Inventory>();
-        var page = group.AddComponent<InventoryPage>();
-        page.inventory = inventory;
-        page.camp = camp;
-        page.log = catcher.log;
-
         // Connect everything that was already in the scene.
-        camp.upgrades = upgrades;
-        research.inventory = inventory;
-        catcher.inventory = inventory;
-        catcher.upgrades = upgrades;
         catcher.objectives = camp.objectives;
-        catcher.spawner.upgrades = upgrades;
         root.Find(StonesName).GetComponent<StoneField>().objectives = camp.objectives;
-        root.GetComponentInChildren<CampFire>(true).upgrades = upgrades;
 
         points.Clear();
         colors.Clear();
         random = new System.Random(2912);
         SupplyDrop drop = AddSupplyDrop(group.transform, camp, catcher);
-        CampLaptop laptop = AddLaptop(group.transform, camp, catcher, upgrades);
         camp.compass.supplyDrop = drop.transform;
-        camp.compass.laptop = laptop.transform;
     }
 
     static SupplyDrop AddSupplyDrop(Transform group, CampSetup camp, BugCatcher catcher)
@@ -106,37 +112,7 @@ static partial class Woodland
         return drop;
     }
 
-    static CampLaptop AddLaptop(Transform group, CampSetup camp, BugCatcher catcher, CampUpgrades upgrades)
-    {
-        // On the bare earth across the clearing from the tent, facing the middle of camp.
-        Vector3 place = P(.9f, -3.2f);
-        GameObject holder = Child("Camp laptop", place);
-        holder.transform.SetParent(group);
-        Vector3 toCamp = -place;
-        toCamp.y = 0;
-        holder.transform.rotation = Quaternion.LookRotation(toCamp);
-
-        GameObject model = LaptopModel();
-        GameObject ghost = Ghost("Laptop outline", Vector3.zero, model.GetComponent<MeshFilter>().sharedMesh,
-            GhostMaterial());
-        model.transform.SetParent(holder.transform, false);
-        ghost.transform.SetParent(holder.transform, false);
-        model.SetActive(false);
-        ghost.SetActive(false);
-
-        var page = holder.AddComponent<LaptopPage>();
-        page.walker = camp.walker;
-        page.upgrades = upgrades;
-        var laptop = holder.AddComponent<CampLaptop>();
-        laptop.camp = camp;
-        laptop.catcher = catcher;
-        laptop.page = page;
-        laptop.model = model;
-        laptop.ghost = ghost;
-        return laptop;
-    }
-
-    // A teal box with straps, so it doesn't look like the wooden bug bin.
+    // A teal box with straps.
     static GameObject DropCrate()
     {
         Color strap = C(0xefd197);
@@ -176,22 +152,5 @@ static partial class Woodland
             }
         }
         return Bake("Parachute");
-    }
-
-    // A laptop on an upturned box. The screen faces +Z.
-    static GameObject LaptopModel()
-    {
-        Color grey = C(0x8b96a0);
-        Color dark = C(0x2f3a44);
-        Cushion(new Vector3(0, .2f, 0), new Vector3(.72f, .4f, .5f), .02f, C(0xa9754a));
-        Cushion(new Vector3(0, .42f, .04f), new Vector3(.44f, .035f, .3f), 0, grey);
-        Cushion(new Vector3(0, .44f, .05f), new Vector3(.36f, .01f, .18f), 0, dark);
-        Cushion(new Vector3(0, .58f, -.12f), new Vector3(.44f, .31f, .03f), 0, grey);
-        Cushion(new Vector3(0, .585f, -.102f), new Vector3(.38f, .25f, .01f), 0, C(0x9fe0d4));
-        // A little aerial, because there's no internet cable out here.
-        Stem(new Vector3(.27f, .4f, -.12f), new Vector3(.3f, .85f, -.14f), .012f, .008f, dark, 4);
-        GameObject model = Bake("Camp laptop");
-        ColliderBox(model, new Vector3(0, .37f, 0), new Vector3(.72f, .74f, .5f));
-        return model;
     }
 }

@@ -191,6 +191,7 @@ public sealed class CampObjectives : MonoBehaviour
         savedDay = Mathf.Max(1, save.day);
         foreach (TaskSave saved in save.tasks)
         {
+            // Older saves have objectives that are gone now. Those are left out.
             CampObjective objective = Find(saved.task);
             if (objective != null)
             {

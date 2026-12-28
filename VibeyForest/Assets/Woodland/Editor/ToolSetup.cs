@@ -42,7 +42,6 @@ static partial class Woodland
     static void AddHeldTools(ForestTime clock)
     {
         ForestWalker walker = clock.walker;
-        Transform opening = root.Find(OpeningName);
         CampSetup camp = root.Find(SetupName).GetComponent<CampSetup>();
         BugCatcher catcher = root.Find(BugsName).GetComponent<BugCatcher>();
         points.Clear();
@@ -59,7 +58,6 @@ static partial class Woodland
         tools.walker = walker;
         tools.grabber = camp.grabber;
         tools.objectives = camp.objectives;
-        tools.upgrades = camp.upgrades;
         tools.hand = hand;
         hand.localPosition = tools.handPlace;
         hand.localRotation = Quaternion.Euler(tools.handTurn);
@@ -72,7 +70,6 @@ static partial class Woodland
         }
 
         catcher.tools = tools;
-        opening.GetComponent<InventoryPage>().tools = tools;
     }
 
     // Every tool points up, with the hand at 0 and the front facing +Z.

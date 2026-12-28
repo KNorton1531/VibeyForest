@@ -39,7 +39,9 @@ public static class BonePages
         card.kind = "";
         card.colour = colour;
         card.sizeWord = "Length";
-        card.countWord = "Found";
+        card.foundWord = "Found";
+        // Each bone is only found once.
+        card.hasLevel = false;
         card.picture = BonePicture.DrawCard(bone);
         card.placed = BonePicture.DrawOnSkeleton(bone);
         return card;
