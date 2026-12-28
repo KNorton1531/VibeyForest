@@ -13,12 +13,24 @@ public sealed class StoneField : MonoBehaviour
     [Range(0, 100)] public float bugChance = 30;
 
     int day;
+    Season season;
     BugCatcher catcher;
 
     void Start()
     {
         day = clock.Day;
+        season = clock.Current;
         catcher = spawner.GetComponent<BugCatcher>();
+    }
+
+    // Put every stone back and make it worth checking again.
+    // Used for a new day, a new season, restarting camp setup and the F1 button.
+    public void Refill()
+    {
+        foreach (LooseStone stone in stones)
+        {
+            stone.needsReset = true;
+        }
     }
 
     void Update()
@@ -28,28 +40,39 @@ public sealed class StoneField : MonoBehaviour
         {
             return;
         }
-        if (clock.Day != day)
+        if (clock.Day != day || clock.Current != season)
         {
             day = clock.Day;
-            foreach (LooseStone stone in stones)
-            {
-                stone.needsReset = true;
-            }
+            season = clock.Current;
+            Refill();
         }
         foreach (LooseStone stone in stones)
         {
             if (grabber.Held == stone.Body)
             {
                 stone.Loosen();
-                if (!stone.looked && !stone.needsReset && stone.IsClear())
+                if (!stone.told && !stone.needsReset && stone.IsClear())
                 {
-                    LookUnder(stone);
+                    // Only say something once each time it is picked up.
+                    stone.told = true;
+                    if (stone.looked)
+                    {
+                        catcher.ShowNote("Already checked today");
+                    }
+                    else
+                    {
+                        LookUnder(stone);
+                    }
                 }
             }
-            else if (stone.needsReset)
+            else
             {
-                // A stone in the player's hand waits until they let go.
-                stone.PutBack();
+                stone.told = false;
+                if (stone.needsReset)
+                {
+                    // A stone in the player's hand waits until they let go.
+                    stone.PutBack();
+                }
             }
         }
     }
@@ -66,6 +89,10 @@ public sealed class StoneField : MonoBehaviour
             found = bug.Type.name;
             // Bugs can't be caught with full hands, and the stone may be hiding it.
             catcher.ShowMessage("Something was hiding there!", "Let go of the stone, then click the bug");
+        }
+        else
+        {
+            catcher.ShowNote("Nothing under this one");
         }
 #if UNITY_EDITOR
         Debug.Log("Stone: " + found);

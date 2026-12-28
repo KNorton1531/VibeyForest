@@ -18,6 +18,10 @@ public sealed class BugCatcher : MonoBehaviour
     string title = "";
     string detail = "";
     float messageEnds;
+    // A small line of text for things that matter less, like an empty stone.
+    const float NoteSeconds = 2;
+    string note = "";
+    float noteEnds;
     int catchFrame = -1;
 
     // True when left click belongs to a bug, so TentSleep leaves it alone.
@@ -101,6 +105,12 @@ public sealed class BugCatcher : MonoBehaviour
         messageEnds = Time.time + messageSeconds;
     }
 
+    public void ShowNote(string text)
+    {
+        note = text;
+        noteEnds = Time.time + NoteSeconds;
+    }
+
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint)
@@ -133,6 +143,11 @@ public sealed class BugCatcher : MonoBehaviour
                 TextAnchor.MiddleCenter);
             GameHud.Text(new Rect(box.x, box.y + 32, box.width, 18), detail, 12, GameHud.Cream, alpha,
                 TextAnchor.MiddleCenter);
+        }
+        else if (noteEnds > Time.time)
+        {
+            float alpha = Mathf.Clamp01((noteEnds - Time.time) * 2);
+            ShadowText(new Rect(middle - 150, screenHeight * .6f, 300, 20), note, 14, GameHud.Cream, alpha);
         }
         GUI.matrix = oldMatrix;
     }

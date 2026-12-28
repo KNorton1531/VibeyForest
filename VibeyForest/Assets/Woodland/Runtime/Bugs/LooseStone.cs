@@ -10,6 +10,8 @@ public sealed class LooseStone : MonoBehaviour
     // Each stone is only checked once a day.
     [HideInInspector] public bool looked;
     [HideInInspector] public bool needsReset;
+    // True once the player has seen the result for this pick-up.
+    [HideInInspector] public bool told;
 
     Rigidbody body;
     Vector3 startPosition;

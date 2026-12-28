@@ -13,6 +13,7 @@ public sealed class ForestPreview : MonoBehaviour
     readonly Color muted = new(.62f,.77f,.75f);
     readonly Color accent = new(.99f,.77f,.42f);
     GUIStyle label;
+    StoneField stones;
     bool weatherPage;
     readonly FrameLimiter limiter = new();
     public FrameRateReadout Readout { get; private set; }
@@ -43,6 +44,7 @@ public sealed class ForestPreview : MonoBehaviour
         tentSleep.clock = clock;
         tentSleep.camp = camp;
         tentSleep.catcher = FindAnyObjectByType<BugCatcher>();
+        stones = FindAnyObjectByType<StoneField>();
 
         string[] arguments = System.Environment.GetCommandLineArgs();
         bool unlimited = System.Array.Exists(arguments, a => a == "-unlimitedFps");
@@ -92,14 +94,19 @@ public sealed class ForestPreview : MonoBehaviour
         {
             camp.Restart();
         }
-        string startLabel = "Start with camp ready: Off";
+        string startLabel = "Start ready: Off";
         if (CampSetup.StartReady)
         {
-            startLabel = "Start with camp ready: On";
+            startLabel = "Start ready: On";
         }
-        if (Button(18, 576, 326, startLabel, CampSetup.StartReady))
+        if (Button(18, 576, 157, startLabel, CampSetup.StartReady))
         {
             CampSetup.StartReady = !CampSetup.StartReady;
+        }
+        if (stones != null && Button(186, 576, 158, "Refill stones"))
+        {
+            stones.Refill();
+            camp.ShowMessage("Stones refilled", 3);
         }
     }
 

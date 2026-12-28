@@ -1,10 +1,10 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Bugs under stones are now easy to see and come out of dirt patches, on World-dev. Waiting for the owner to play it.
+28 December 2026 · Stones now refill after a season change or a camp restart, and say when they are empty or already checked, on World-dev. Waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were made easier to see. See [the latest change](#latest-change--dirt-patches-and-clearer-bugs).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. See [the latest change](#latest-change--stones-that-refill).
 - **Next action.** The owner plays the bugs, stones and sleeping, and says what to change. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
@@ -18,7 +18,7 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **ProjectSettings.asset.** Saving the scene from the open Editor once rewrote this file with older settings. That sets `enableFrameTimingStats` to 0, which breaks the CPU and GPU times on F8. The committed value of 1 is correct. Don't commit Unity's version.
 - **Footsteps error after a recompile during Play.** Known and not fixed. ForestWalker creates its footsteps in Awake, so a recompile clears them and movement logs an error every frame. Restarting Play clears it.
 - **Test copy.** `Artifacts/CampSetup` is over 2 GB, ignored by Git and safe for the owner to delete. It holds the only copy of the scripts used to test camp setup, so later tests would need new ones. Agents shouldn't delete it.
-- **Skipping the opening.** F1 has **Start with camp ready**, which is remembered between runs. If the opening doesn't appear, check whether it is on.
+- **Skipping the opening.** F1 has **Start ready**, which is remembered between runs. If the opening doesn't appear, check whether it is on.
 
 ## What is done
 
@@ -31,7 +31,7 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Time, season and weather box.** Top left, always on. [Details](#earlier-change--time-season-and-weather-box)
 - **Days from 6am to 1am.** [Details](#earlier-change--days-from-6am-to-1am)
 - **Sleeping in the tent.** Fades to black and starts the next day. [Details](#earlier-change--sleep-in-the-tent)
-- **Bugs under stones, part of roadmap step 2.** 21 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#latest-change--dirt-patches-and-clearer-bugs)
+- **Bugs under stones, part of roadmap step 2.** 21 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#earlier-change--dirt-patches-and-clearer-bugs)
 
 There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
@@ -63,7 +63,24 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Dirt patches and clearer bugs
+## Latest change · Stones that refill
+
+- **Owner feedback.** "So I did have the bugs appearing in the first play, but after a couple days and when I swapped to winter, and restarted I couldn't get them to spawn. I was testing a lot of rocks over and over and non were spawning."
+- **Cause.** Each stone is checked once a day, and only a new day refilled them. Changing season with F4 or F1, and **Restart camp setup**, keep the same day, so checked stones stayed used up. Lifting one again did nothing and said nothing. Winter itself doesn't stop these bugs.
+- **Evidence.** The real code was run in the Editor without Play. Before the fix, 21 lifts after F4 to winter, after Restart camp setup, or of the same stones again gave 0 rolls. The owner's Console lines show three Play sessions. The first had 13 rolls and 4 bugs, all of them caught, ending with 8 empty stones in a row. The second had 3 rolls, all empty. The third had none.
+- **Not proven.** Which restart the owner meant, and whether any stones were lifted in the third session. A new Play session always refilled the stones, so its 3 empty ones look like bad luck. The log doesn't record repeated lifts.
+- **Fix.** Stones refill on a new day, a new season, **Restart camp setup** and a new Play session. Still 30%, and one check per stone per day.
+- **Notes on screen.** "Nothing under this one" and "Already checked today" show as one small line for two seconds.
+- **F1.** **Refill stones** is new, for testing. **Start with camp ready** is now called **Start ready**, to make room.
+- **Also fixed.** The Moonstone Woodlouse left early if 6am came while it was out. Bugs from under stones now always stay their 40 seconds, unless caught or left far behind.
+- **Checked.** The Editor recompiled with no C# errors or warnings. The same sequence after the fix gave 21 rolls from 21 stones after every refill, including winter, paused, 1am and Restart camp setup, and 0 when repeated on the same day. In all four seasons, at five times of day, no under-stone bug was sent away by the hour, day or season.
+- **Not run.** No Play session, build or `-checkWalk`. The notes and the F1 button haven't been seen on screen, and the 40 second timer wasn't run in real time.
+- **Playtest request.** Lift some stones, press F4, and lift the same ones again. Then try **F1 → Refill stones**.
+
+## Earlier change · Dirt patches and clearer bugs
+
+Correction: being hard to see was only part of the problem. The missing refills described above also stopped bugs appearing. The check described here only covered fresh stones.
+
 
 - **Owner feedback.** "Sleeping works well, however I'm not seeing any bugs under the rocks. I've moved about 20 and seen nothing. Can you place a patch of dirt under these rocks so we can see where they should be spawning?"
 - **Cause.** The bugs were almost certainly there but too hard to see. Without Play, the real code grabbed all 18 stones, and 3,600 lifts gave 3,600 rolls and 1,039 bugs (28.9%). In a test picture at the game's 270p size, most were dark smudges a few pixels tall. They were drawn 8 to 18 cm long and partly sunk into the ground, and they crawl away behind the stone in your hand. Nothing said one had appeared. The owner's own session had ended, so this wasn't seen happening live.

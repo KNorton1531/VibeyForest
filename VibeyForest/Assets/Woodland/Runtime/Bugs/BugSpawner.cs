@@ -184,6 +184,11 @@ public sealed class BugSpawner : MonoBehaviour
             bool tooOld = Time.time > bug.LeaveTime;
             bool tooFar = distance > forgetDistance;
             bool wrongTime = !bug.IsTest && !BugOdds.IsActive(bug.Type, clock.Current, clock.Hour);
+            if (bug.Type.home == BugHome.UnderStones)
+            {
+                // These only stay a short while, so let the player catch one even if the hour changes.
+                wrongTime = false;
+            }
             if (tooOld || tooFar || wrongTime)
             {
                 bug.Leave();

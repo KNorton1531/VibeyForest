@@ -20,7 +20,7 @@ To skip this while testing, press **F1** in Play mode or the Windows player:
 
 - **Skip camp setup** finishes camp and moves you there.
 - **Restart camp setup** takes you back to the boat and the packed backpack at 16:00.
-- **Start with camp ready** is remembered between runs. Turn it off to play the opening again.
+- **Start ready** starts Play with camp finished, and is remembered between runs. Turn it off to play the opening again.
 
 Launching the Windows player with `-skipCamp` also starts with camp ready.
 
@@ -38,7 +38,7 @@ Hold **Tab** to see your collection log, with how many of each bug you've caught
 
 Loose stones sit on patches of dark dirt, just off the trails and around camp. The three rocks by the campfire count too. Grey rocks without dirt are fixed scenery. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls out of the dirt slowly, and a message tells you when one does. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
 
-Each stone is checked once a day. A new day puts every stone back, ready to look under again. While holding **Tab**, press **Q** to switch the log between flying bugs and bugs under stones.
+Each stone is checked once a day, and a short note tells you when it was empty or already checked. A new day, a new season or **Restart camp setup** puts every stone back, ready to look under again. For testing, **F1 → Refill stones** does it straight away. While holding **Tab**, press **Q** to switch the log between flying bugs and bugs under stones.
 
 For testing, press **F9** to bring out each bug in turn, right in front of you. Test bugs are never saved.
 
