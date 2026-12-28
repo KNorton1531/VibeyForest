@@ -80,11 +80,12 @@ public sealed class BugSpawner : MonoBehaviour
     }
 
     // StoneField calls this when a stone was hiding something. The bug crawls off in the given direction.
-    public void SpawnUnderStone(Vector3 spot, Vector3 direction)
+    public Bug SpawnUnderStone(Vector3 spot, Vector3 direction)
     {
         BugType type = BugOdds.RollUnderStone(ReadConditions(), Random.value);
         Bug bug = Spawn(type, spot, false);
         bug.CrawlAway(direction);
+        return bug;
     }
 
     public BugConditions ReadConditions()

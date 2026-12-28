@@ -6,8 +6,10 @@ public sealed class Bug : MonoBehaviour
     const float GrowSeconds = .6f;
     const float FleeSeconds = 1.5f;
     const float FleeSpeedBonus = 1.5f;
-    // Crawling bugs are small and low down, so they are drawn bigger again.
-    const float CrawlDrawBonus = 2;
+    // Crawling bugs are tiny and low down, so real sizes would only be a few pixels tall.
+    // Every one is drawn at least this long, in metres, plus a bit more for each centimetre of real size.
+    const float CrawlShortest = .17f;
+    const float CrawlPerCentimetre = .045f;
     const float CrawlStaySeconds = 40;
     // Crawling bugs turn back before the ground gets this close to the lake surface.
     const float LowestCrawl = .2f;
@@ -61,7 +63,7 @@ public sealed class Bug : MonoBehaviour
         crawls = type.home == BugHome.UnderStones;
         if (crawls)
         {
-            fullScale *= CrawlDrawBonus;
+            fullScale = CrawlShortest + size * CrawlPerCentimetre;
             LeaveTime = Time.time + CrawlStaySeconds;
             longestRest = 1.6f;
             CrawlAway(transform.forward);

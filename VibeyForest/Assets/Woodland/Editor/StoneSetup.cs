@@ -9,6 +9,9 @@ using UnityEngine.SceneManagement;
 static partial class Woodland
 {
     const string StonesName = "Loose stones";
+    const string PatchName = "Dirt under stones";
+    // How far the dirt shows around each stone, in metres.
+    const float DirtRim = .14f;
     const int TrailStones = 15;
     const int CampStones = 3;
 
@@ -27,7 +30,8 @@ static partial class Woodland
             throw new InvalidOperationException("Open the saved Woodland scene first.");
         }
         root = scene.GetRootGameObjects().Single(g => g.name == Owner).transform;
-        if (root.Find(StonesName))
+        Transform installed = root.Find(StonesName);
+        if (installed && installed.Find(PatchName))
         {
             Debug.Log("Stones are already installed.");
             return;
@@ -36,6 +40,12 @@ static partial class Woodland
         {
             throw new InvalidOperationException("Run Forest > Install Bugs first.");
         }
+        if (installed)
+        {
+            // The first version had no dirt, and some stones sat in the grass. Place them again.
+            UnityEngine.Object.DestroyImmediate(installed.gameObject);
+        }
+        material = root.Find("Lake").GetComponent<MeshRenderer>().sharedMaterial;
         AddStones(root.GetComponent<ForestTime>());
         SaveCampUpgrade(scene);
     }
@@ -46,7 +56,7 @@ static partial class Woodland
         random = new System.Random(2812);
         Trace();
         Physics.SyncTransforms();
-        List<Vector3> bigStones = SceneryStones();
+        List<Vector3> bigStones = SceneryCorners();
         List<Vector3> spots = new();
         for (int i = 0; i < TrailStones; i++)
         {
@@ -73,13 +83,93 @@ static partial class Woodland
         field.clock = clock;
         field.grabber = clock.walker.GetComponent<CampGrabber>();
         field.spawner = root.Find(BugsName).GetComponent<BugSpawner>();
-        field.stones = new LooseStone[spots.Count];
-        Transform rock = root.Find(PropsName).Find("Medium granite (9 kg)");
+        Transform props = root.Find(PropsName);
+        Transform rock = props.Find("Medium granite (9 kg)");
+        List<LooseStone> stones = new();
         for (int i = 0; i < spots.Count; i++)
         {
-            field.stones[i] = AddStone(group.transform, rock, spots[i], i + 1);
+            stones.Add(AddStone(group.transform, rock, spots[i], i + 1));
         }
+        // The rocks by the campfire look the same, so they can hide bugs too.
+        foreach (string name in new[] { "Small granite (3 kg)", "Medium granite (9 kg)", "Heavy granite (28 kg)" })
+        {
+            GameObject campRock = props.Find(name).gameObject;
+            LooseStone stone = campRock.GetComponent<LooseStone>();
+            if (!stone)
+            {
+                stone = campRock.AddComponent<LooseStone>();
+            }
+            stones.Add(stone);
+        }
+        field.stones = stones.ToArray();
+        AddDirt(group.transform, stones);
         Debug.Log("Placed " + spots.Count + " loose stones.");
+    }
+
+    // One mesh with a small patch of damp earth under every stone. It has no collider.
+    static void AddDirt(Transform group, List<LooseStone> stones)
+    {
+        points.Clear();
+        colors.Clear();
+        MeshCollider ground = root.Find("Moss and trail").GetComponent<MeshCollider>();
+        foreach (LooseStone stone in stones)
+        {
+            Vector3 size = stone.GetComponent<MeshFilter>().sharedMesh.bounds.extents;
+            float radius = Mathf.Max(size.x, size.z) * stone.transform.localScale.x + DirtRim;
+            DirtPatch(ground, stone.transform.position, radius);
+        }
+        Transform owner = root;
+        root = group;
+        try
+        {
+            Bake(PatchName, false, false);
+        }
+        finally
+        {
+            root = owner;
+        }
+    }
+
+    // Small squares with a ragged edge, like the stepped edges of the trail.
+    static void DirtPatch(MeshCollider ground, Vector3 middle, float radius)
+    {
+        const float square = .07f;
+        int count = Mathf.CeilToInt(radius / square) + 1;
+        for (int i = -count; i < count; i++)
+        {
+            for (int j = -count; j < count; j++)
+            {
+                float x = (i + .5f) * square;
+                float z = (j + .5f) * square;
+                float distance = Mathf.Sqrt(x * x + z * z) / radius;
+                if (distance > R(.9f, 1.04f))
+                {
+                    continue;
+                }
+                // Darkest and dampest in the middle.
+                int earth = 0x3E2B1E;
+                if (distance > .72f)
+                {
+                    earth = 0x5A402B;
+                }
+                float left = middle.x + i * square;
+                float back = middle.z + j * square;
+                Quad(OnGround(ground, left, back), OnGround(ground, left, back + square),
+                    OnGround(ground, left + square, back + square), OnGround(ground, left + square, back),
+                    C(earth, R(.85f, 1.15f)));
+            }
+        }
+    }
+
+    // Just above the surface, so the dirt and the ground never flicker through each other.
+    static Vector3 OnGround(MeshCollider ground, float x, float z)
+    {
+        Ray down = new(new Vector3(x, 60, z), Vector3.down);
+        if (!ground.Raycast(down, out RaycastHit hit, 120))
+        {
+            throw new InvalidOperationException("A loose stone is off the edge of the ground.");
+        }
+        return hit.point + Vector3.up * .015f;
     }
 
     static LooseStone AddStone(Transform group, Transform rock, Vector3 spot, int number)
@@ -141,10 +231,10 @@ static partial class Woodland
                 return false;
             }
         }
-        // Small scenery stones have no collider, so check their shapes instead.
+        // Small scenery stones and grass have no colliders, so check their shapes instead.
         foreach (Vector3 corner in bigStones)
         {
-            if (FlatDistance(spot, corner) < .6f)
+            if (FlatDistance(spot, corner) < .62f)
             {
                 return false;
             }
@@ -196,8 +286,8 @@ static partial class Woodland
         return Vector3.Distance(a, b);
     }
 
-    // Corners of every fixed rock in the scenery mesh.
-    static List<Vector3> SceneryStones()
+    // Corners of every fixed rock and clump of grass in the scenery mesh.
+    static List<Vector3> SceneryCorners()
     {
         Mesh mesh = root.Find("Granite and sedges").GetComponent<MeshFilter>().sharedMesh;
         Vector3[] corners = mesh.vertices;
@@ -205,7 +295,7 @@ static partial class Woodland
         List<Vector3> found = new();
         for (int i = 0; i < corners.Length; i++)
         {
-            if (surfaces[i].a == (byte)Surface.Stone)
+            if (surfaces[i].a == (byte)Surface.Stone || surfaces[i].a == (byte)Surface.Grass)
             {
                 found.Add(corners[i]);
             }

@@ -165,7 +165,7 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 
 ### Flying bugs
 
-**Forest → Install Stones** adds a Loose stones object to the saved Woodland scene, with 18 stones in fixed places. It needs Bugs first, does nothing if the stones are already there, and full assembly adds it too. To place them again, delete Loose stones, save, and run it. The percent of stones that hide a bug is **Bug Chance** on that object.
+**Forest → Install Stones** adds a Loose stones object to the saved Woodland scene, with 18 stones in fixed places and a patch of dirt under each. It also adds the three campfire rocks. It needs Bugs first, replaces the first version that had no dirt, does nothing if the current version is already there, and full assembly adds it too. To place them again, delete Loose stones, save, and run it. The percent of stones that hide a bug is **Bug Chance** on that object.
 
 **Forest → Install Bugs** adds a Bugs object to the saved Woodland scene. It holds BugSpawner, BugCatcher, CollectionLog and CollectionPage. It does nothing if Bugs is already there, and full assembly adds it too.
 

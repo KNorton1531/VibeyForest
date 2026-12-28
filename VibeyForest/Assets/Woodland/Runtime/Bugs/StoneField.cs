@@ -13,10 +13,12 @@ public sealed class StoneField : MonoBehaviour
     [Range(0, 100)] public float bugChance = 30;
 
     int day;
+    BugCatcher catcher;
 
     void Start()
     {
         day = clock.Day;
+        catcher = spawner.GetComponent<BugCatcher>();
     }
 
     void Update()
@@ -55,11 +57,18 @@ public sealed class StoneField : MonoBehaviour
     void LookUnder(LooseStone stone)
     {
         stone.looked = true;
+        string found = "nothing";
         if (Random.value * 100 < bugChance)
         {
             // Crawl away from the stone, so it isn't dropped on top of the bug.
             Vector3 away = stone.StartPosition - stone.transform.position;
-            spawner.SpawnUnderStone(stone.StartPosition, away);
+            Bug bug = spawner.SpawnUnderStone(stone.StartPosition, away);
+            found = bug.Type.name;
+            // Bugs can't be caught with full hands, and the stone may be hiding it.
+            catcher.ShowMessage("Something was hiding there!", "Let go of the stone, then click the bug");
         }
+#if UNITY_EDITOR
+        Debug.Log("Stone: " + found);
+#endif
     }
 }

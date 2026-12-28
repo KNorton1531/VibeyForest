@@ -90,8 +90,15 @@ public sealed class BugCatcher : MonoBehaviour
                 detail += "   Your biggest yet!";
             }
         }
-        messageEnds = Time.time + messageSeconds;
+        ShowMessage(title, detail);
         spawner.Remove(bug);
+    }
+
+    public void ShowMessage(string newTitle, string newDetail)
+    {
+        title = newTitle;
+        detail = newDetail;
+        messageEnds = Time.time + messageSeconds;
     }
 
     void OnGUI()

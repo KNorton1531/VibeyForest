@@ -117,7 +117,7 @@ Keep this short and simple.
 A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm each step with the owner before starting it.
 
 1. **Camp setup.** *Done as a prototype and liked by the owner.* Boat start, dragging the backpack, holding to unpack and build, objectives, compass and the debug skip.
-2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click, the log page on Tab and saving are first versions for the owner to judge. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones and 8 crawling bugs are in as a first version.
+2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click, the log page on Tab and saving are first versions for the owner to judge. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones, the three campfire rocks and 8 crawling bugs are in as a first version. The owner asked for dirt under each stone to show where bugs come out.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.

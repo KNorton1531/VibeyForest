@@ -36,7 +36,7 @@ Hold **Tab** to see your collection log, with how many of each bug you've caught
 
 ## Look under stones
 
-Loose stones sit just off the trails and around camp. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls off slowly. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
+Loose stones sit on patches of dark dirt, just off the trails and around camp. The three rocks by the campfire count too. Grey rocks without dirt are fixed scenery. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls out of the dirt slowly, and a message tells you when one does. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
 
 Each stone is checked once a day. A new day puts every stone back, ready to look under again. While holding **Tab**, press **Q** to switch the log between flying bugs and bugs under stones.
 

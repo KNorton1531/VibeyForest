@@ -1,10 +1,10 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Loose stones can now hide crawling bugs, on World-dev. Waiting for the owner to play it.
+28 December 2026 · Bugs under stones are now easy to see and come out of dirt patches, on World-dev. Waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. Bugs under stones came next. See [the latest change](#latest-change--bugs-under-stones).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were made easier to see. See [the latest change](#latest-change--dirt-patches-and-clearer-bugs).
 - **Next action.** The owner plays the bugs, stones and sleeping, and says what to change. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
@@ -31,7 +31,7 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Time, season and weather box.** Top left, always on. [Details](#earlier-change--time-season-and-weather-box)
 - **Days from 6am to 1am.** [Details](#earlier-change--days-from-6am-to-1am)
 - **Sleeping in the tent.** Fades to black and starts the next day. [Details](#earlier-change--sleep-in-the-tent)
-- **Bugs under stones, part of roadmap step 2.** 18 stones to lift and 8 crawling bugs. [Details](#latest-change--bugs-under-stones)
+- **Bugs under stones, part of roadmap step 2.** 21 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#latest-change--dirt-patches-and-clearer-bugs)
 
 There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
@@ -63,7 +63,22 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Bugs under stones
+## Latest change · Dirt patches and clearer bugs
+
+- **Owner feedback.** "Sleeping works well, however I'm not seeing any bugs under the rocks. I've moved about 20 and seen nothing. Can you place a patch of dirt under these rocks so we can see where they should be spawning?"
+- **Cause.** The bugs were almost certainly there but too hard to see. Without Play, the real code grabbed all 18 stones, and 3,600 lifts gave 3,600 rolls and 1,039 bugs (28.9%). In a test picture at the game's 270p size, most were dark smudges a few pixels tall. They were drawn 8 to 18 cm long and partly sunk into the ground, and they crawl away behind the stone in your hand. Nothing said one had appeared. The owner's own session had ended, so this wasn't seen happening live.
+- **Clearer bugs.** They are drawn 21 to 40 cm long, stand on the ground and have lighter colours. Sizes in the log are unchanged. A message now says when a stone was hiding something.
+- **Dirt.** Every stone sits on a ragged patch of dark earth that stays put when the stone moves. It shows in every season, including snow. Bugs come out of the middle.
+- **Stones.** The 18 stones moved to new spots clear of grass. The three campfire rocks look the same, so they now hide bugs too, which makes 21. The chance is still 30%.
+- **Editor log.** Each lift writes one line to the Console, such as "Stone: nothing" or "Stone: Pill Woodlouse". It isn't in builds.
+- **Checked.** The open Unity 6000.7.1f1 Editor recompiled with no C# errors or warnings. The same check on the new version grabbed all 21 stones, and 420 lifts gave 420 rolls and 118 bugs (28.1%). Pictures rendered in the Editor show the bugs clearly on the dirt in autumn and winter. In the scene, only the stones and the three campfire rocks changed.
+- **Not run.** No Play session, build or `-checkWalk`. The pictures don't include the handheld filter. Crawling, catching and the message are untested in the game.
+- **Playtest request.** Move stones around camp and watch the dirt. When the message appears, let go and click the bug. If nothing shows up, check the Console for the "Stone:" lines.
+
+## Earlier change · Bugs under stones
+
+The first version. The owner saw no bugs in it, so their size and colours, the stone positions and the campfire rocks changed as described above.
+
 
 - **Owner request.** "Yes please, let's start on the stones. These should still be bugs, but these don't fly, and pretty slow. Don't make every rock produce a bug, only a small percentage to start, like 30%"
 - **Stones.** 18 loose stones of 2.5 to 6 kg: 15 around the trail loop and 3 around camp. They stay fixed in the ground until grabbed, so nothing else knocks them loose. The three campfire rocks are unchanged and never hide bugs.

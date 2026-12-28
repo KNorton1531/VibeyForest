@@ -58,7 +58,7 @@ public sealed class BugModel
                 break;
             case BugShape.Woodlouse:
                 // Overlapping plates.
-                StandHeight = .14f;
+                StandHeight = .2f;
                 AddBody(.5f, .02f, .15f, edge, body);
                 AddBody(.36f, -.2f, .21f, body, wing);
                 AddBody(.12f, -.38f, .2f, wing, body);
@@ -66,21 +66,21 @@ public sealed class BugModel
                 AddLegs(6, .3f, -.36f, .32f, edge);
                 break;
             case BugShape.GroundBeetle:
-                StandHeight = .16f;
+                StandHeight = .2f;
                 AddBody(.18f, -.5f, .2f, wing, edge);
                 AddBody(.36f, .02f, .14f, body, body);
                 AddBody(.5f, .26f, .09f, body, body);
                 AddLegs(3, .26f, -.16f, .42f, body);
                 break;
             case BugShape.LongBeetle:
-                StandHeight = .1f;
-                AddBody(.5f, .3f, .085f, body, body);
-                AddBody(.36f, .1f, .09f, wing, wing);
-                AddBody(.16f, -.5f, .1f, body, edge);
+                StandHeight = .12f;
+                AddBody(.5f, .28f, .11f, body, body);
+                AddBody(.36f, .08f, .12f, wing, wing);
+                AddBody(.16f, -.5f, .12f, body, edge);
                 AddLegs(3, .3f, .02f, .28f, wing);
                 break;
             case BugShape.Centipede:
-                StandHeight = .07f;
+                StandHeight = .1f;
                 for (int i = 0; i < 7; i++)
                 {
                     float front = .5f - i * .135f;
@@ -89,9 +89,9 @@ public sealed class BugModel
                     {
                         colour = wing;
                     }
-                    AddBody(front, front - .19f, .06f, colour, colour);
+                    AddBody(front, front - .19f, .095f, colour, colour);
                 }
-                AddLegs(8, .4f, -.42f, .15f, edge);
+                AddLegs(8, .4f, -.42f, .22f, edge);
                 break;
             default:
                 AddBody(.18f, -.3f, .06f, body, body);

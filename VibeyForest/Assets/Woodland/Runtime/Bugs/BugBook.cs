@@ -237,6 +237,7 @@ public static class BugBook
 
         // ---------- UNDER STONES, ALL YEAR ----------
         // These have legs instead of wings, and wingColour is the second body colour.
+        // They come out onto dark earth, so keep the colours fairly light.
         // Keep at least one common bug here with no needs, so there is always something to find.
         new BugType
         {
@@ -247,7 +248,7 @@ public static class BugBook
             needs = BugWeather.Any, likes = BugWeather.Raining,
             smallest = 1, biggest = 1.8f,
             speed = .18f,
-            shape = BugShape.Woodlouse, bodyColour = 0x8E929A, wingColour = 0x6E727A, edgeColour = 0xB4B8BE,
+            shape = BugShape.Woodlouse, bodyColour = 0xB4BAC4, wingColour = 0x969CA8, edgeColour = 0xD8DCE2,
         },
         new BugType
         {
@@ -258,7 +259,7 @@ public static class BugBook
             needs = BugWeather.Any, likes = BugWeather.Clear,
             smallest = 1, biggest = 1.8f,
             speed = .15f,
-            shape = BugShape.Woodlouse, bodyColour = 0x4C5468, wingColour = 0x5E6880, edgeColour = 0x8A94AC,
+            shape = BugShape.Woodlouse, bodyColour = 0x7C8CB8, wingColour = 0x94A4D0, edgeColour = 0xC0CCEC,
         },
         new BugType
         {
@@ -269,7 +270,7 @@ public static class BugBook
             needs = BugWeather.Any, likes = BugWeather.Any,
             smallest = 1.5f, biggest = 3,
             speed = .16f,
-            shape = BugShape.Centipede, bodyColour = 0x5A3A3E, wingColour = 0x7A5054, edgeColour = 0xA87C74,
+            shape = BugShape.Centipede, bodyColour = 0xC07C68, wingColour = 0xDC9C84, edgeColour = 0xF0C4B0,
         },
         new BugType
         {
@@ -280,7 +281,7 @@ public static class BugBook
             needs = BugWeather.Any, likes = BugWeather.Any,
             smallest = 1.8f, biggest = 3.2f,
             speed = .5f,
-            shape = BugShape.Centipede, bodyColour = 0xB0592A, wingColour = 0xC8743A, edgeColour = 0xE8A050,
+            shape = BugShape.Centipede, bodyColour = 0xE07A34, wingColour = 0xF09A4C, edgeColour = 0xFFC878,
         },
         new BugType
         {
@@ -291,7 +292,7 @@ public static class BugBook
             needs = BugWeather.Any, likes = BugWeather.Cloudy,
             smallest = 2, biggest = 3.2f,
             speed = .36f,
-            shape = BugShape.LongBeetle, bodyColour = 0x2A2A30, wingColour = 0x3A3A44, edgeColour = 0x5A5A66,
+            shape = BugShape.LongBeetle, bodyColour = 0x5A5A70, wingColour = 0x787890, edgeColour = 0xA4A4BC,
         },
         new BugType
         {
@@ -302,7 +303,7 @@ public static class BugBook
             needs = BugWeather.Any, likes = BugWeather.Raining,
             smallest = 2, biggest = 3.4f,
             speed = .42f,
-            shape = BugShape.GroundBeetle, bodyColour = 0x2E2440, wingColour = 0x5A3C8E, edgeColour = 0x8A5CC8,
+            shape = BugShape.GroundBeetle, bodyColour = 0x6A4AA8, wingColour = 0x8E60D0, edgeColour = 0xBC90F0,
         },
         new BugType
         {
