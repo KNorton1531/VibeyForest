@@ -65,7 +65,7 @@ public sealed class BugSpawner : MonoBehaviour
         }
     }
 
-    // Bugs from under stones don't take up room for flying ones.
+    // Bugs from under stones and on trees don't take up room for flying ones.
     int CountFlying()
     {
         int count = 0;
@@ -85,6 +85,15 @@ public sealed class BugSpawner : MonoBehaviour
         BugType type = BugOdds.RollUnderStone(ReadConditions(), Random.value);
         Bug bug = Spawn(type, spot, false);
         bug.CrawlAway(direction);
+        return bug;
+    }
+
+    // TreeBugs calls this for each tree it picks.
+    public Bug SpawnOnTree(TreePerch perch)
+    {
+        BugType type = BugOdds.RollOnTree(ReadConditions(), Random.value);
+        Bug bug = Spawn(type, perch.spot, false);
+        bug.RestOn(perch);
         return bug;
     }
 
@@ -167,7 +176,22 @@ public sealed class BugSpawner : MonoBehaviour
         Vector3 forward = walker.transform.forward;
         Vector3 spot = walker.eyes.transform.position + forward * 3;
         // Bugs from under stones move down to the ground by themselves.
-        Spawn(type, spot, true);
+        Bug bug = Spawn(type, spot, true);
+        if (type.home == BugHome.OnTrees)
+        {
+            TreePerch perch = null;
+            TreeBugs trees = FindAnyObjectByType<TreeBugs>();
+            if (trees != null)
+            {
+                perch = trees.FindFree(spot, 4);
+            }
+            if (perch == null)
+            {
+                // No tree close by, so show its back to the player in mid-air.
+                perch = new TreePerch { spot = spot, outward = -forward };
+            }
+            bug.RestOn(perch);
+        }
     }
 
     void RemoveOldBugs()
@@ -178,6 +202,11 @@ public sealed class BugSpawner : MonoBehaviour
             if (bug == null)
             {
                 bugs.RemoveAt(i);
+                continue;
+            }
+            if (bug.Type != null && bug.Type.home == BugHome.OnTrees && !bug.IsTest)
+            {
+                // These wait all day. TreeBugs clears them away.
                 continue;
             }
             float distance = Vector3.Distance(bug.transform.position, walker.transform.position);

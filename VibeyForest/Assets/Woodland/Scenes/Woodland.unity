@@ -441,6 +441,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &7863258
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4425,6 +4426,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &154440255
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4798,6 +4800,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &160629401
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -11325,6 +11328,7 @@ Transform:
   - {fileID: 749332635}
   - {fileID: 1284335924}
   - {fileID: 1345506688}
+  - {fileID: 1596083683}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &406409453
@@ -13840,6 +13844,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &498770899
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -15950,6 +15955,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &556028958
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -17297,6 +17303,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &599377730
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -20481,6 +20488,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &722614770
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -23131,6 +23139,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!1 &816998185
 GameObject:
   m_ObjectHideFlags: 0
@@ -23182,6 +23191,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &816998188
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -23961,6 +23971,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &857105981
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -24281,6 +24292,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &861083899
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -25608,6 +25620,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &906361139
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -27059,6 +27072,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &946988409
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -29886,6 +29900,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &1030868168
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -34223,6 +34238,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &1181470452
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -38359,6 +38375,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &1344043465
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -39628,6 +39645,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &1404424097
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -41656,6 +41674,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!1 &1494556249
 GameObject:
   m_ObjectHideFlags: 0
@@ -42282,6 +42301,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &1518964630
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -44320,6 +44340,114 @@ CapsuleCollider:
   m_Height: 6
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1596083682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1596083683}
+  - component: {fileID: 1596083684}
+  m_Layer: 0
+  m_Name: Tree bugs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1596083683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596083682}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 395237865}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1596083684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596083682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bca1fe6c31ffe584d967574b0241a905, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeBugs
+  clock: {fileID: 395237864}
+  spawner: {fileID: 1284335926}
+  bugsPerDay: 8
+  perches:
+  - spot: {x: -0.47257867, y: 7.0265684, z: 8.051908}
+    outward: {x: 0.974824, y: 0.014604118, z: 0.22249688}
+  - spot: {x: -3.3433487, y: 6.7459927, z: 11.678263}
+    outward: {x: 0.78175133, y: 0.014356164, z: -0.62342495}
+  - spot: {x: 0.62814415, y: 7.05202, z: 9.789434}
+    outward: {x: 0.9748233, y: 0.014640658, z: 0.22249733}
+  - spot: {x: 6.3508034, y: 7.02682, z: 8.056877}
+    outward: {x: -0.9748229, y: 0.01464871, z: 0.22249857}
+  - spot: {x: -0.24806598, y: 6.5470047, z: 13.804377}
+    outward: {x: 0.7817483, y: 0.0145222945, z: -0.6234251}
+  - spot: {x: 8.00374, y: 6.7645817, z: 11.121277}
+    outward: {x: -0.43383753, y: 0.014489439, z: 0.9008746}
+  - spot: {x: 12.952101, y: 5.7316513, z: 13.230278}
+    outward: {x: -0.4338374, y: 0.01463888, z: 0.90087223}
+  - spot: {x: 21.315674, y: 5.6346807, z: 25.267075}
+    outward: {x: -0.9748248, y: 0.014478043, z: 0.2225019}
+  - spot: {x: 18.886837, y: 5.647189, z: 27.838934}
+    outward: {x: -0.9748219, y: 0.014702173, z: 0.2224997}
+  - spot: {x: 25.450771, y: 6.011882, z: 30.43687}
+    outward: {x: -0.43383816, y: 0.0145089505, z: 0.900874}
+  - spot: {x: 36.197746, y: 3.248897, z: 44.916992}
+    outward: {x: -0.974827, y: 0.014422895, z: 0.2224954}
+  - spot: {x: -5.173059, y: 3.1253893, z: 45.356094}
+    outward: {x: 0, y: 0.014448706, z: -0.9998956}
+  - spot: {x: -3.400774, y: 4.7479477, z: 37.85344}
+    outward: {x: -0.43384096, y: 0.014473848, z: 0.90087324}
+  - spot: {x: -11.0242405, y: 4.119261, z: 38.677963}
+    outward: {x: 0.43385422, y: 0.010941902, z: 0.90091664}
+  - spot: {x: -14.772765, y: 2.8918192, z: 45.045277}
+    outward: {x: 0, y: 0.010990904, z: -0.99993956}
+  - spot: {x: -20.386925, y: 4.2760916, z: 41.49161}
+    outward: {x: 0, y: 0.010896771, z: -0.99994063}
+  - spot: {x: -17.351406, y: 4.210181, z: 36.902306}
+    outward: {x: -0.43384507, y: 0.010883298, z: 0.90092176}
+  - spot: {x: -23.199905, y: 3.9691963, z: 40.30623}
+    outward: {x: 0.78177696, y: 0.011001306, z: -0.6234612}
+  - spot: {x: -27.401928, y: 4.7110806, z: 40.043953}
+    outward: {x: 0.7817863, y: 0.010899268, z: -0.6234511}
+  - spot: {x: -36.13642, y: 7.1325026, z: 29.673262}
+    outward: {x: 0.78177935, y: 0.010910922, z: -0.6234597}
+  - spot: {x: -32.5045, y: 8.032583, z: 17.259111}
+    outward: {x: 0.433836, y: 0.014509073, z: 0.90087503}
+  - spot: {x: -23.34822, y: 7.1309237, z: 14.679184}
+    outward: {x: -0.78178525, y: 0.0109688, z: -0.62345123}
+  - spot: {x: -25.927742, y: 6.925767, z: 9.161583}
+    outward: {x: 0.9748698, y: 0.010932271, z: 0.22250682}
+  - spot: {x: -20.14217, y: 7.0240536, z: 13.230228}
+    outward: {x: -0.7817817, y: 0.010968814, z: -0.6234557}
+  - spot: {x: -24.195763, y: 7.038236, z: 3.2559884}
+    outward: {x: 0.4338391, y: 0.014455929, z: 0.9008745}
+  - spot: {x: -11.978299, y: 6.5545883, z: 4.4458795}
+    outward: {x: -0.78174835, y: 0.014643452, z: -0.62342215}
+  - spot: {x: -11.85129, y: 6.2362227, z: -4.32961}
+    outward: {x: -0.4338374, y: 0.014274618, z: 0.9008781}
+  - spot: {x: -8.132877, y: 6.661194, z: -2.5493555}
+    outward: {x: 0.43383676, y: 0.014593289, z: 0.90087324}
+  - spot: {x: -3.347021, y: 6.882263, z: -6.555993}
+    outward: {x: -0.43383977, y: 0.014338704, z: 0.9008759}
+  - spot: {x: -1.5220916, y: 7.208247, z: -7.6916122}
+    outward: {x: -0.4338407, y: 0.014283551, z: 0.90087634}
 --- !u!1 &1596657810
 GameObject:
   m_ObjectHideFlags: 0
@@ -47542,6 +47670,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!1 &1681394838
 GameObject:
   m_ObjectHideFlags: 0
@@ -53049,6 +53178,7 @@ MonoBehaviour:
   clearDistance: 0.5
   looked: 0
   needsReset: 0
+  told: 0
 --- !u!54 &1889367438
 Rigidbody:
   m_ObjectHideFlags: 0

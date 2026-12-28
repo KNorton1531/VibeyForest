@@ -14,11 +14,11 @@ public sealed class BugModel
     readonly List<Mesh> meshes = new();
     readonly Transform parent;
     readonly Material material;
-    // On crawling bugs these are the left and right legs.
+    // On crawling bugs these are the left and right legs. Bugs on trees may not have them.
     Transform leftWing;
     Transform rightWing;
 
-    // How far the middle of a crawling bug sits above the ground, at full size 1.
+    // How far the middle of a crawling or resting bug sits above the surface, at full size 1.
     public float StandHeight { get; private set; }
 
     public BugModel(BugType type, Transform parent, Material material)
@@ -92,6 +92,45 @@ public sealed class BugModel
                     AddBody(front, front - .19f, .095f, colour, colour);
                 }
                 AddLegs(8, .4f, -.42f, .22f, edge);
+                break;
+            case BugShape.Ladybird:
+                StandHeight = .06f;
+                AddShell(0, .5f, .22f, .2f, body);
+                AddShell(-.06f, .44f, .4f, .34f, wing);
+                AddSpots(edge);
+                AddLegs(3, .22f, -.26f, .5f, body);
+                break;
+            case BugShape.ShieldBug:
+                StandHeight = .06f;
+                AddShell(-.12f, .38f, .28f, .15f, edge);
+                AddShell(.12f, .27f, .35f, .19f, body);
+                AddShell(-.06f, .24f, .2f, .24f, wing);
+                AddShell(.36f, .14f, .12f, .13f, body);
+                AddLegs(3, .24f, -.24f, .5f, edge);
+                AddAntennae(.46f, .24f, edge);
+                break;
+            case BugShape.BarkBeetle:
+                StandHeight = .06f;
+                AddShell(.38f, .12f, .11f, .15f, body);
+                for (int i = 0; i < 5; i++)
+                {
+                    Color32 stripe = wing;
+                    if (i % 2 == 1)
+                    {
+                        stripe = edge;
+                    }
+                    AddShell(.2f - i * .13f, .15f, .19f - i * .012f, .2f - i * .012f, stripe);
+                }
+                AddLegs(3, .26f, -.2f, .36f, body);
+                AddAntennae(.46f, .34f, edge);
+                break;
+            case BugShape.RestingMoth:
+                StandHeight = .06f;
+                AddShell(.3f, .16f, .1f, .18f, body);
+                AddRestingWing(1, wing, edge);
+                AddRestingWing(-1, wing, edge);
+                MakePart("Wings");
+                AddAntennae(.42f, .2f, body);
                 break;
             default:
                 AddBody(.18f, -.3f, .06f, body, body);
@@ -219,6 +258,85 @@ public sealed class BugModel
             Vector3 foot = new(reach * side, -StandHeight, z * 1.15f);
             WingTriangle(top, foot, bottom, side, colour);
         }
+    }
+
+    // A low oval dome that sits flat on the surface. Middle is how far forward its centre is.
+    void AddShell(float middle, float halfLength, float halfWidth, float height, Color32 colour)
+    {
+        const int sides = 10;
+        Vector3 top = new(0, height - StandHeight, middle);
+        for (int i = 0; i < sides; i++)
+        {
+            Vector3 lowA = ShellPoint(i, sides, middle, halfLength, halfWidth, -StandHeight);
+            Vector3 lowB = ShellPoint(i + 1, sides, middle, halfLength, halfWidth, -StandHeight);
+            float shoulder = height * .72f - StandHeight;
+            Vector3 highA = ShellPoint(i, sides, middle, halfLength * .7f, halfWidth * .7f, shoulder);
+            Vector3 highB = ShellPoint(i + 1, sides, middle, halfLength * .7f, halfWidth * .7f, shoulder);
+            Triangle(lowA, lowB, highB, colour);
+            Triangle(lowA, highB, highA, colour);
+            Triangle(highA, highB, top, colour);
+        }
+        MakePart("Shell");
+    }
+
+    static Vector3 ShellPoint(int index, int sides, float middle, float halfLength, float halfWidth, float height)
+    {
+        float angle = index * Mathf.PI * 2 / sides;
+        return new Vector3(Mathf.Sin(angle) * halfWidth, height, middle + Mathf.Cos(angle) * halfLength);
+    }
+
+    // The seven spots on a ladybird: one at the front and three down each side.
+    void AddSpots(Color32 colour)
+    {
+        Vector3[] places =
+        {
+            new(0, .27f, .2f),
+            new(.16f, .26f, .06f), new(.26f, .17f, -.14f), new(.12f, .24f, -.27f),
+            new(-.16f, .26f, .06f), new(-.26f, .17f, -.14f), new(-.12f, .24f, -.27f)
+        };
+        const float size = .075f;
+        foreach (Vector3 place in places)
+        {
+            Vector3 front = place + new Vector3(0, 0, size);
+            Vector3 back = place - new Vector3(0, 0, size);
+            Vector3 left = place - new Vector3(size, 0, 0);
+            Vector3 right = place + new Vector3(size, 0, 0);
+            Vector3 top = place + new Vector3(0, size * .6f, 0);
+            Triangle(front, right, top, colour);
+            Triangle(right, back, top, colour);
+            Triangle(back, left, top, colour);
+            Triangle(left, front, top, colour);
+        }
+        MakePart("Spots");
+    }
+
+    void AddAntennae(float front, float length, Color32 colour)
+    {
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Vector3 inner = new(.02f * side, .02f, front - .04f);
+            Vector3 outer = new(.07f * side, .02f, front - .04f);
+            Vector3 tip = new((.06f + length * .7f) * side, 0, front + length * .6f);
+            WingTriangle(inner, tip, outer, side, colour);
+        }
+        MakePart("Antennae");
+    }
+
+    // Folded back like a sloping roof, with a coloured band showing near the end.
+    void AddRestingWing(int side, Color32 wing, Color32 band)
+    {
+        Vector3 shoulder = new(.02f * side, .1f, .3f);
+        Vector3 bandInner = new(.01f * side, .1f, -.06f);
+        Vector3 bandOuter = new(.32f * side, -.03f, -.08f);
+        Vector3 endInner = new(.01f * side, .07f, -.22f);
+        Vector3 endOuter = new(.43f * side, -.05f, -.27f);
+        Vector3 tipInner = new(.01f * side, .05f, -.32f);
+        Vector3 tipOuter = new(.42f * side, -.05f, -.4f);
+        WingTriangle(shoulder, bandOuter, bandInner, side, wing);
+        WingTriangle(bandInner, bandOuter, endOuter, side, band);
+        WingTriangle(bandInner, endOuter, endInner, side, band);
+        WingTriangle(endInner, endOuter, tipOuter, side, wing);
+        WingTriangle(endInner, tipOuter, tipInner, side, wing);
     }
 
     static Vector3 WingPoint(Vector2 point, int side)

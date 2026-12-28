@@ -20,6 +20,10 @@ public sealed class CollectionPage : MonoBehaviour
             {
                 page = BugHome.UnderStones;
             }
+            else if (page == BugHome.UnderStones)
+            {
+                page = BugHome.OnTrees;
+            }
             else
             {
                 page = BugHome.Air;
@@ -64,6 +68,11 @@ public sealed class CollectionPage : MonoBehaviour
         if (page == BugHome.UnderStones)
         {
             title = "UNDER STONES";
+            hint = "Q   On trees";
+        }
+        else if (page == BugHome.OnTrees)
+        {
+            title = "ON TREES";
             hint = "Q   Flying bugs";
         }
         int found = 0;
@@ -96,13 +105,13 @@ public sealed class CollectionPage : MonoBehaviour
         }
         else
         {
-            DrawUnderStones(box.x + 22, box.y + 50);
+            DrawAllYear(page, box.x + 22, box.y + 50);
         }
         GUI.matrix = oldMatrix;
     }
 
     // Two columns, filled from the top left.
-    void DrawUnderStones(float x, float y)
+    void DrawAllYear(BugHome home, float x, float y)
     {
         GameHud.Text(new Rect(x, y, 330, 20), "ALL YEAR", 12, GameHud.Muted, 1, TextAnchor.MiddleLeft);
         y += 26;
@@ -110,7 +119,7 @@ public sealed class CollectionPage : MonoBehaviour
         int index = 0;
         foreach (BugType bug in BugBook.All)
         {
-            if (bug.home == BugHome.UnderStones)
+            if (bug.home == home)
             {
                 int column = index / rows;
                 int row = index % rows;

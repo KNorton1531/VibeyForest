@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// One bug flying or crawling around in the world. BugSpawner creates it and BugCatcher catches it.
+// One bug flying, crawling or resting in the world. BugSpawner creates it and BugCatcher catches it.
 public sealed class Bug : MonoBehaviour
 {
     const float GrowSeconds = .6f;
@@ -11,6 +11,11 @@ public sealed class Bug : MonoBehaviour
     const float CrawlShortest = .17f;
     const float CrawlPerCentimetre = .045f;
     const float CrawlStaySeconds = 40;
+    // The same idea for bugs on trees. Moths are already big, so real size counts for less.
+    const float RestShortest = .19f;
+    const float RestPerCentimetre = .017f;
+    // Tree trunks are a little thinner than their colliders. This far out from the bark is always clear of them.
+    public const float TrunkSpace = .12f;
     // Crawling bugs turn back before the ground gets this close to the lake surface.
     const float LowestCrawl = .2f;
 
@@ -21,6 +26,23 @@ public sealed class Bug : MonoBehaviour
     public bool IsTest { get; private set; }
     // The time it gets bored and leaves.
     public float LeaveTime { get; private set; }
+
+    // Where the player has to be able to see to catch it.
+    public Vector3 CatchPoint
+    {
+        get
+        {
+            if (Type.home == BugHome.OnTrees)
+            {
+                return transform.position + transform.up * TrunkSpace;
+            }
+            else
+            {
+                // Aim a little high, so the ground can't hide a crawling bug.
+                return transform.position + Vector3.up * .05f;
+            }
+        }
+    }
 
     BugSpawner spawner;
     BugModel model;
@@ -68,12 +90,24 @@ public sealed class Bug : MonoBehaviour
             longestRest = 1.6f;
             CrawlAway(transform.forward);
         }
+        else if (type.home == BugHome.OnTrees)
+        {
+            fullScale = RestShortest + size * RestPerCentimetre;
+        }
         else
         {
             SetFlightStyle(type.flight);
             height = transform.position.y;
             PickTarget();
         }
+    }
+
+    // Sit flat against the bark, facing up the trunk.
+    public void RestOn(TreePerch perch)
+    {
+        Vector3 upTheTrunk = Vector3.ProjectOnPlane(Vector3.up, perch.outward);
+        transform.position = perch.spot + perch.outward * model.StandHeight * fullScale;
+        transform.rotation = Quaternion.LookRotation(upTheTrunk, perch.outward);
     }
 
     // Head off in this direction straight away, to get clear of the stone.
@@ -143,6 +177,10 @@ public sealed class Bug : MonoBehaviour
         if (crawls)
         {
             Crawl(seconds);
+            return;
+        }
+        if (Type.home == BugHome.OnTrees)
+        {
             return;
         }
         CheckForPlayer();

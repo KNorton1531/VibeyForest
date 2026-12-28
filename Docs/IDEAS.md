@@ -54,7 +54,7 @@ Collection logs are a big part of the game. Every group should be fun to find an
 
 | Group | How you find it | What makes it fun |
 | --- | --- | --- |
-| Bugs | Catch them in the open or under stones and logs. Depends on season and time of day | Display cases, and some only come out at night |
+| Bugs | Catch them in the open, on tree trunks, or under stones and logs. Depends on season and time of day | Display cases, and some only come out at night |
 | Animals | *Suggestion:* watch or befriend them instead of catching | Rare ones could follow you home |
 | Fish | Fishing in the lake | Tanks and displays |
 | Plants | Foraging around the forest | Pots and pressed displays |
@@ -117,7 +117,7 @@ Keep this short and simple.
 A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm each step with the owner before starting it.
 
 1. **Camp setup.** *Done as a prototype and liked by the owner.* Boat start, dragging the backpack, holding to unpack and build, objectives, compass and the debug skip.
-2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click, the log page on Tab and saving are first versions for the owner to judge. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones, the three campfire rocks and 8 crawling bugs are in as a first version. The owner asked for dirt under each stone to show where bugs come out.
+2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click, the log page on Tab and saving are first versions for the owner to judge. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones, the three campfire rocks and 8 crawling bugs are in as a first version. The owner asked for dirt under each stone to show where bugs come out. The last group is 8 bugs that rest on tree trunks and never move. The owner said bugs are done for now after these, so confirm what comes next.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.

@@ -95,11 +95,16 @@ public sealed class CampSetup : MonoBehaviour
         work.Cancel();
         compass.Hide();
         messageEnds = 0;
-        // The day stays the same, so the stones wouldn't refill by themselves.
+        // The day stays the same, so the stones and trees wouldn't refill by themselves.
         StoneField stones = FindAnyObjectByType<StoneField>();
         if (stones != null)
         {
             stones.Refill();
+        }
+        TreeBugs trees = FindAnyObjectByType<TreeBugs>();
+        if (trees != null)
+        {
+            trees.Refill();
         }
         foreach (CampSupply supply in supplies)
         {

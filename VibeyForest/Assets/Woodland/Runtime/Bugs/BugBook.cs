@@ -327,5 +327,90 @@ public static class BugBook
             speed = .2f,
             shape = BugShape.Woodlouse, bodyColour = 0xC8D4E8, wingColour = 0xE4ECF8, edgeColour = 0xFFE8B0, glows = true,
         },
+
+        // ---------- ON TREES, ALL YEAR ----------
+        // These rest on a trunk all day and never move. TreeBugs picks them when the day starts.
+        // Keep them any time and any weather, so every tree it picks can have one.
+        // They sit on dark pine and pale birch, so use strong colours that show up on both.
+        new BugType
+        {
+            id = "bug.seven-spot-ladybird", name = "Seven-spot Ladybird",
+            about = "Bright red so that birds know it tastes awful. Count the spots.",
+            home = BugHome.OnTrees, rarity = Rarity.Common,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Clear,
+            smallest = .5f, biggest = .8f,
+            shape = BugShape.Ladybird, bodyColour = 0x26262C, wingColour = 0xE2321E, edgeColour = 0x1C1C22,
+        },
+        new BugType
+        {
+            id = "bug.hawthorn-shield-bug", name = "Hawthorn Shield Bug",
+            about = "A little green and red shield. It makes a dreadful smell if you bother it.",
+            home = BugHome.OnTrees, rarity = Rarity.Common,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Any,
+            smallest = 1.2f, biggest = 1.7f,
+            shape = BugShape.ShieldBug, bodyColour = 0x5CB83C, wingColour = 0x7ED052, edgeColour = 0xB8402E,
+        },
+        new BugType
+        {
+            id = "bug.cardinal-beetle", name = "Cardinal Beetle",
+            about = "Scarlet from the neck down. It hunts for smaller things under loose bark.",
+            home = BugHome.OnTrees, rarity = Rarity.Common,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Any,
+            smallest = 1.2f, biggest = 1.9f,
+            shape = BugShape.BarkBeetle, bodyColour = 0x2A1C1C, wingColour = 0xD83A20, edgeColour = 0xE8543A,
+        },
+        new BugType
+        {
+            id = "bug.wasp-beetle", name = "Wasp Beetle",
+            about = "Dressed as a wasp, but completely harmless.",
+            home = BugHome.OnTrees, rarity = Rarity.Uncommon,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Clear,
+            smallest = .9f, biggest = 1.7f,
+            shape = BugShape.BarkBeetle, bodyColour = 0x2C2A26, wingColour = 0x2C2A26, edgeColour = 0xFFD02E,
+        },
+        new BugType
+        {
+            id = "bug.merveille-du-jour", name = "Merveille du Jour",
+            about = "A minty green moth that thinks it is hidden. On lichen, it would be.",
+            home = BugHome.OnTrees, rarity = Rarity.Uncommon,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Misty,
+            smallest = 4, biggest = 5.2f,
+            shape = BugShape.RestingMoth, bodyColour = 0xC8F0CC, wingColour = 0x86DCA4, edgeColour = 0x24443A,
+        },
+        new BugType
+        {
+            id = "bug.red-underwing", name = "Red Underwing",
+            about = "Grey and forgettable, until you spot the scarlet underneath.",
+            home = BugHome.OnTrees, rarity = Rarity.Rare,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Calm,
+            smallest = 6.5f, biggest = 8,
+            shape = BugShape.RestingMoth, bodyColour = 0x9A96A4, wingColour = 0xB0ACBC, edgeColour = 0xE83A34,
+        },
+        new BugType
+        {
+            id = "bug.purple-emperor", name = "Purple Emperor",
+            about = "The king of the woods, down from the treetops to sip sap. Hardly anyone gets this close.",
+            home = BugHome.OnTrees, rarity = Rarity.Legendary,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Clear,
+            smallest = 7.5f, biggest = 9.2f,
+            shape = BugShape.RestingMoth, bodyColour = 0x4A3A78, wingColour = 0x7A48E0, edgeColour = 0xF6F2FF,
+        },
+        new BugType
+        {
+            id = "bug.lanternback-beetle", name = "Lanternback Beetle",
+            about = "Golden bands glow across its back, as if someone left a light on inside.",
+            home = BugHome.OnTrees, rarity = Rarity.Mythic,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Any,
+            smallest = 2.5f, biggest = 4,
+            shape = BugShape.BarkBeetle, bodyColour = 0x2848B0, wingColour = 0x3A6CE8, edgeColour = 0xFFE0A0, glows = true,
+        },
     };
 }

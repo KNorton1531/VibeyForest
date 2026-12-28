@@ -158,12 +158,23 @@ public static class BugOdds
     // For a stone that does hide a bug, so this always finds one. StoneField decides how many stones do.
     public static BugType RollUnderStone(BugConditions now, float random)
     {
-        float total = TotalChance(BugHome.UnderStones, now);
-        BugType found = Pick(BugHome.UnderStones, now, random * total);
+        return AlwaysPick(BugHome.UnderStones, now, random);
+    }
+
+    // For a tree that has a bug on it, so this always finds one too. TreeBugs decides how many trees do.
+    public static BugType RollOnTree(BugConditions now, float random)
+    {
+        return AlwaysPick(BugHome.OnTrees, now, random);
+    }
+
+    static BugType AlwaysPick(BugHome home, BugConditions now, float random)
+    {
+        float total = TotalChance(home, now);
+        BugType found = Pick(home, now, random * total);
         if (found == null)
         {
             // A roll of exactly 1 can land just past the end, so use the most common kind.
-            found = Pick(BugHome.UnderStones, now, 0);
+            found = Pick(home, now, 0);
         }
         return found;
     }

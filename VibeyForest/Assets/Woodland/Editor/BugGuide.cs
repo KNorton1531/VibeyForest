@@ -23,8 +23,8 @@ static class BugGuide
         Line(text, "");
         Line(text, "<!-- Made by Forest > Update Bug Guide in Unity. Edit BugBook.cs instead of this file. -->");
         Line(text, "");
-        Line(text, "All " + BugBook.All.Count + " bugs in the game: " + Count(BugHome.Air) + " that fly and "
-            + Count(BugHome.UnderStones) + " that hide under stones. This page is made from `Runtime/Bugs/BugBook.cs`,"
+        Line(text, "All " + BugBook.All.Count + " bugs in the game: " + Count(BugHome.Air) + " that fly, "
+            + Count(BugHome.UnderStones) + " that hide under stones and " + Count(BugHome.OnTrees) + " that rest on trees. This page is made from `Runtime/Bugs/BugBook.cs`,"
             + " so change a bug there and then run **Forest → Update Bug Guide** in Unity.");
         Line(text, "");
         AddRarities(text);
@@ -33,6 +33,7 @@ static class BugGuide
             AddSeason(text, season);
         }
         AddUnderStones(text);
+        AddOnTrees(text);
         AddNotes(text);
         return text.ToString();
     }
@@ -87,6 +88,45 @@ static class BugGuide
         foreach (BugType bug in BugBook.All)
         {
             if (bug.home == BugHome.UnderStones)
+            {
+                Line(text, "- **" + bug.name + ".** " + bug.about);
+            }
+        }
+        Line(text, "");
+    }
+
+    static void AddOnTrees(StringBuilder text)
+    {
+        // The number is set on the Tree bugs object in the scene.
+        int perDay = 8;
+        TreeBugs trees = Object.FindAnyObjectByType<TreeBugs>();
+        if (trees != null)
+        {
+            perDay = trees.bugsPerDay;
+        }
+        Line(text, "## On trees");
+        Line(text, "");
+        Line(text, "Each day, " + perDay + " trees near the trail have a bug resting on the trunk. They never move, turn up in"
+            + " every season and stay until they are caught or the day or season changes. The trees are spread around the"
+            + " trail and picked at random.");
+        Line(text, "");
+        Line(text, "The rarities above decide which bug it is, shared only between bugs on trees. **Likes** uses the"
+            + " weather when the bugs are placed, which is usually 6 in the morning.");
+        Line(text, "");
+        Line(text, "| Bug | Rarity | Likes | Size |");
+        Line(text, "| --- | --- | --- | --- |");
+        foreach (BugType bug in BugBook.All)
+        {
+            if (bug.home == BugHome.OnTrees)
+            {
+                Line(text, "| **" + bug.name + "** | " + bug.rarity + " | " + bug.likes + " | "
+                    + Number(bug.smallest) + " to " + Number(bug.biggest) + " cm |");
+            }
+        }
+        Line(text, "");
+        foreach (BugType bug in BugBook.All)
+        {
+            if (bug.home == BugHome.OnTrees)
             {
                 Line(text, "- **" + bug.name + ".** " + bug.about);
             }
@@ -157,7 +197,7 @@ static class BugGuide
     {
         Line(text, "## What the columns mean");
         Line(text, "");
-        Line(text, "- **Size** is the wingspan, or the body length for beetles, fireflies and bugs under stones. Every bug rolls its own size."
+        Line(text, "- **Size** is the wingspan, or the body length for beetles, fireflies, shield bugs and bugs under stones. Every bug rolls its own size."
             + " Middle sizes are normal, and the collection log keeps your biggest.");
         Line(text, "- **Speed** compares with the player, who walks at 3 m/s and sprints at 4.8 m/s.");
         Line(text, "- **Flight.** Flutter bobs along. Dart dashes, then hovers. Drift floats slowly. Buzz is heavy and"
@@ -172,7 +212,7 @@ static class BugGuide
         Line(text, "3. Run **Forest → Update Bug Guide**.");
         Line(text, "4. Press F9 in Play to look through every bug in turn.");
         Line(text, "");
-        Line(text, "The log has room for five flying bugs per season and 20 under stones. It needs a new layout before a season gets"
+        Line(text, "The log has room for five flying bugs per season, 20 under stones and 20 on trees. It needs a new layout before a season gets"
             + " a sixth.");
     }
 

@@ -167,6 +167,8 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 
 **Forest → Install Stones** adds a Loose stones object to the saved Woodland scene, with 18 stones in fixed places and a patch of dirt under each. It also adds the three campfire rocks. It needs Bugs first, replaces the first version that had no dirt, does nothing if the current version is already there, and full assembly adds it too. To place them again, delete Loose stones, save, and run it. The percent of stones that hide a bug is **Bug Chance** on that object.
 
+**Forest → Install Tree Bugs** adds a Tree bugs object to the saved Woodland scene, with the 30 places on tree trunks where a bug can rest. They are measured from the visible bark, face the trail and avoid branches and birch marks. It needs Bugs first, does nothing if it is already there, and full assembly adds it too. To find the places again, delete Tree bugs, save, and run it. **Bugs Per Day** on that object is how many trees have a bug.
+
 **Forest → Install Bugs** adds a Bugs object to the saved Woodland scene. It holds BugSpawner, BugCatcher, CollectionLog and CollectionPage. It does nothing if Bugs is already there, and full assembly adds it too.
 
 - **Bug list.** Runtime/Bugs/BugBook.cs is the only place bugs are defined. After changing it, run **Forest → Update Bug Guide** to rewrite [the guide](Collectables/Bugs.md).

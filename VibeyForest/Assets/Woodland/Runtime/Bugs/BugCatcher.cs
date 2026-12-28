@@ -64,8 +64,8 @@ public sealed class BugCatcher : MonoBehaviour
             {
                 continue;
             }
-            // No catching through trees and rocks. Aim a little high, so the ground can't hide a crawling bug.
-            if (!Physics.Linecast(eyes.position, bug.transform.position + Vector3.up * .05f))
+            // No catching through trees and rocks.
+            if (!Physics.Linecast(eyes.position, bug.CatchPoint))
             {
                 best = bug;
                 bestMiss = miss;

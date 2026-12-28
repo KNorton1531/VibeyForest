@@ -4,7 +4,7 @@ Everything you can collect in the game, one page per group.
 
 | Group | Page | How many | Status |
 | --- | --- | --- | --- |
-| Bugs | [Bugs](Bugs.md) | 28 | 20 flying bugs and 8 under stones |
+| Bugs | [Bugs](Bugs.md) | 36 | 20 flying bugs, 8 under stones and 8 on trees |
 
 Other groups, such as fish, plants and toys, are on the [idea sheet](../IDEAS.md#collection-groups). Add a row here when one gets its first item.
 

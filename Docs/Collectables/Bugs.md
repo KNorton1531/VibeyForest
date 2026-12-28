@@ -2,7 +2,7 @@
 
 <!-- Made by Forest > Update Bug Guide in Unity. Edit BugBook.cs instead of this file. -->
 
-All 28 bugs in the game: 20 that fly and 8 that hide under stones. This page is made from `Runtime/Bugs/BugBook.cs`, so change a bug there and then run **Forest → Update Bug Guide** in Unity.
+All 36 bugs in the game: 20 that fly, 8 that hide under stones and 8 that rest on trees. This page is made from `Runtime/Bugs/BugBook.cs`, so change a bug there and then run **Forest → Update Bug Guide** in Unity.
 
 ## Rarity
 
@@ -108,9 +108,35 @@ When a stone does hide something, there is always a bug. The rarities above deci
 - **Blue Ground Beetle.** A brilliant metallic blue beetle from old, damp woods. Hardly anyone has seen one.
 - **Moonstone Woodlouse.** Its shell glows like a tiny moon. It only wakes once the sun is down.
 
+## On trees
+
+Each day, 8 trees near the trail have a bug resting on the trunk. They never move, turn up in every season and stay until they are caught or the day or season changes. The trees are spread around the trail and picked at random.
+
+The rarities above decide which bug it is, shared only between bugs on trees. **Likes** uses the weather when the bugs are placed, which is usually 6 in the morning.
+
+| Bug | Rarity | Likes | Size |
+| --- | --- | --- | --- |
+| **Seven-spot Ladybird** | Common | Clear | 0.5 to 0.8 cm |
+| **Hawthorn Shield Bug** | Common | Any | 1.2 to 1.7 cm |
+| **Cardinal Beetle** | Common | Any | 1.2 to 1.9 cm |
+| **Wasp Beetle** | Uncommon | Clear | 0.9 to 1.7 cm |
+| **Merveille du Jour** | Uncommon | Misty | 4 to 5.2 cm |
+| **Red Underwing** | Rare | Calm | 6.5 to 8 cm |
+| **Purple Emperor** | Legendary | Clear | 7.5 to 9.2 cm |
+| **Lanternback Beetle** | Mythic | Any | 2.5 to 4 cm |
+
+- **Seven-spot Ladybird.** Bright red so that birds know it tastes awful. Count the spots.
+- **Hawthorn Shield Bug.** A little green and red shield. It makes a dreadful smell if you bother it.
+- **Cardinal Beetle.** Scarlet from the neck down. It hunts for smaller things under loose bark.
+- **Wasp Beetle.** Dressed as a wasp, but completely harmless.
+- **Merveille du Jour.** A minty green moth that thinks it is hidden. On lichen, it would be.
+- **Red Underwing.** Grey and forgettable, until you spot the scarlet underneath.
+- **Purple Emperor.** The king of the woods, down from the treetops to sip sap. Hardly anyone gets this close.
+- **Lanternback Beetle.** Golden bands glow across its back, as if someone left a light on inside.
+
 ## What the columns mean
 
-- **Size** is the wingspan, or the body length for beetles, fireflies and bugs under stones. Every bug rolls its own size. Middle sizes are normal, and the collection log keeps your biggest.
+- **Size** is the wingspan, or the body length for beetles, fireflies, shield bugs and bugs under stones. Every bug rolls its own size. Middle sizes are normal, and the collection log keeps your biggest.
 - **Speed** compares with the player, who walks at 3 m/s and sprints at 4.8 m/s.
 - **Flight.** Flutter bobs along. Dart dashes, then hovers. Drift floats slowly. Buzz is heavy and slow to turn.
 - **Shy within** is how close you can get before it flies off.
@@ -123,4 +149,4 @@ When a stone does hide something, there is always a bug. The rarities above deci
 3. Run **Forest → Update Bug Guide**.
 4. Press F9 in Play to look through every bug in turn.
 
-The log has room for five flying bugs per season and 20 under stones. It needs a new layout before a season gets a sixth.
+The log has room for five flying bugs per season, 20 under stones and 20 on trees. It needs a new layout before a season gets a sixth.

@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Stones now refill after a season change or a camp restart, and say when they are empty or already checked, on World-dev. Waiting for the owner to play it.
+28 December 2026 · Bugs now rest on tree trunks too, on World-dev. The owner said bugs are done for now after this. Waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. See [the latest change](#latest-change--stones-that-refill).
-- **Next action.** The owner plays the bugs, stones and sleeping, and says what to change. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). Bugs on trees are [the latest change](#latest-change--bugs-on-trees).
+- **Next action.** The owner plays the bugs on trees and says what to change. Then ask the owner which [roadmap](IDEAS.md#roadmap) step comes next, because bugs are done for now. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
@@ -32,6 +32,7 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Days from 6am to 1am.** [Details](#earlier-change--days-from-6am-to-1am)
 - **Sleeping in the tent.** Fades to black and starts the next day. [Details](#earlier-change--sleep-in-the-tent)
 - **Bugs under stones, part of roadmap step 2.** 21 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#earlier-change--dirt-patches-and-clearer-bugs)
+- **Bugs on trees, part of roadmap step 2.** 8 bugs that rest on trunks, on 8 of 30 trees each day. [Details](#latest-change--bugs-on-trees)
 
 There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
@@ -63,7 +64,18 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Stones that refill
+## Latest change · Bugs on trees
+
+- **Owner request.** "I think for now we need one more style of bug. One that can be found on trees. Simply have some static on trees is all we need. Add a new category of bug that simply rest on tree trunks. We can be done with bugs after this."
+- **Bugs.** Seven-spot Ladybird, Hawthorn Shield Bug and Cardinal Beetle are common. Wasp Beetle and Merveille du Jour are uncommon, Red Underwing is rare, Purple Emperor is legendary and the glowing Lanternback Beetle is mythic. All turn up in any season, at any time and in any weather.
+- **Where.** 30 trees near the trail have a fixed place on the bark, 1 to 1.7 m up. Each day 8 of them have a bug, one in each eighth of the trail. A new day, a new season, **Restart camp setup** or a new Play session picks again. A caught bug isn't replaced before then.
+- **Log, F9 and F1.** On trees is the third page with Q. F9 includes them, on a nearby trunk if there is one. **Refill stones** is now **Refill bug spots** and does both.
+- **Checked.** The Editor recompiled with no C# errors or warnings. The real code was run in the Editor without Play. All 30 places could be caught from in front, from 40 degrees to each side and from 2.8 m away, and none through the trunk. Over 400 days there were always 8 bugs on 8 different trees. 200,000 flying rolls and 200,000 stone rolls matched the version before this one. All 36 ids are different and the old 28 are unchanged. Pictures at the game's 270p size, without the handheld filter, show every bug clearly in autumn, winter and at night, though the Wasp Beetle and Shield Bug are dim on dark pine at night. The scene only gained the Tree bugs object.
+- **Not run.** No Play session, build or `-checkWalk`. Catching with a real click, the new log page and F1 button on screen are untested.
+- **Console.** The check left "Destroy may not be called from edit mode" errors in the owner's Console. They came from the check, not the game.
+- **Playtest request.** Walk the trail and look at the trunks facing it. Catch one, then hold **Tab** and press **Q** twice.
+
+## Earlier change · Stones that refill
 
 - **Owner feedback.** "So I did have the bugs appearing in the first play, but after a couple days and when I swapped to winter, and restarted I couldn't get them to spawn. I was testing a lot of rocks over and over and non were spawning."
 - **Cause.** Each stone is checked once a day, and only a new day refilled them. Changing season with F4 or F1, and **Restart camp setup**, keep the same day, so checked stones stayed used up. Lifting one again did nothing and said nothing. Winter itself doesn't stop these bugs.
