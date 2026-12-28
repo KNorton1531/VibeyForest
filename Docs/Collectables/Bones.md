@@ -6,7 +6,7 @@ All 20 bones in the game. Each set builds one whole animal. This page is made fr
 
 ## Where they are
 
-Small glowing cracks in the forest floor, among the trees and away from the path. Each day 6 of 24 places have one. Hold Q to choose the shovel, then click 3 times. Every glowing crack holds something.
+Wide cracks in the forest floor that glow from inside, among the trees and away from the path. Each day 6 of 22 places have one. Hold Q to choose the shovel, then click 3 times. Every glowing crack holds something.
 
 Every bone is equally easy to find, so they have no rarity. A bone you haven't found yet is 3 times as likely as one you have.
 

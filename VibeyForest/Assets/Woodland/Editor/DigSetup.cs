@@ -5,11 +5,14 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Finds places in the forest that can be dug up, and makes the glowing cracks and the hole.
+// Finds places in the forest that can be dug up, and makes the glowing cracks.
 static partial class Woodland
 {
     const string DigName = "Dig spots";
+    // Stops early when the next place would be too close to another.
     const int DigPlacesWanted = 24;
+    const int FewestDigPlaces = 16;
+    const float DigSpace = 6;
     const int CrackShapes = 5;
     // Metres from the nearest part of the trail.
     const float NearestDig = 5;
@@ -17,9 +20,13 @@ static partial class Woodland
     // Metres from the middle of camp.
     const float DigCampSpace = 14;
     // How far a crack can reach from its middle, in metres.
-    const float CrackReach = .65f;
-    // Just above the ground, so they never flicker through each other.
-    const float CrackHeight = .014f;
+    const float CrackReach = 1.2f;
+    // The opening sits just above the ground, higher than any bump under it.
+    const float CrackHeight = .035f;
+    const float CrackBump = .028f;
+    const float CrackDepth = .48f;
+    // The strip of cut earth along the edge.
+    const float CrackLip = .03f;
 
     // Upgrade the saved scene without rebuilding anything else. Replaces any dig spots that are already there.
     [MenuItem("Forest/Install Dig Spots")]
@@ -67,12 +74,18 @@ static partial class Woodland
         digs.camp = camp;
         digs.tools = camp.walker.GetComponent<HeldTools>();
         digs.catcher = root.Find(BugsName).GetComponent<BugCatcher>();
-        List<Mesh> cracks = new();
+        digs.material = material;
+        List<Mesh> openings = new();
+        List<Mesh> walls = new();
         for (int i = 0; i < CrackShapes; i++)
         {
-            cracks.Add(CrackMesh(i + 1));
+            MakeCrack(i + 1, openings, walls);
         }
-        Mesh hole = HoleMesh();
+        Mesh sparks = SparksMesh();
+        Material mark = HoleMaterial("Hole mark", "Vibey/Hole Mark");
+        Material open = HoleMaterial("Hole open", "Vibey/Hole Open");
+        Material wall = HoleMaterial("Hole walls", "Vibey/Hole Walls");
+        Material spark = HoleMaterial("Hole sparks", "Vibey/Hole Sparks");
         Boulder(Vector3.zero, Vector3.one * .03f, C(0x6B4A30), 5);
         digs.clod = BakeMesh("Dirt clod");
 
@@ -85,11 +98,14 @@ static partial class Woodland
             thing.transform.rotation = Quaternion.FromToRotation(Vector3.up, GroundUp(place.x, place.z))
                 * Quaternion.Euler(0, R(0, 360), 0);
             DigSpot spot = thing.AddComponent<DigSpot>();
-            spot.crack = AddFlatShape(thing, cracks[spots.Count % CrackShapes]);
-            GameObject middle = new("Hole");
-            middle.transform.SetParent(thing.transform, false);
-            AddFlatShape(middle, hole);
-            spot.hole = middle.transform;
+            GameObject crack = new("Crack");
+            crack.transform.SetParent(thing.transform, false);
+            spot.crack = crack.transform;
+            int shape = spots.Count % CrackShapes;
+            // Drawn twice, once to mark the opening and once to clear it.
+            AddCrackPart(crack, "Opening", openings[shape], mark, open);
+            spot.walls = AddCrackPart(crack, "Walls", walls[shape], wall);
+            spot.sparks = AddCrackPart(crack, "Sparks", sparks, spark);
             // DigSpots switches on the ones it picks each day.
             thing.SetActive(false);
             spots.Add(spot);
@@ -98,13 +114,27 @@ static partial class Woodland
         Debug.Log("Placed " + spots.Count + " dig spots.");
     }
 
-    static MeshRenderer AddFlatShape(GameObject thing, Mesh mesh)
+    static MeshRenderer AddCrackPart(GameObject crack, string name, Mesh mesh, params Material[] materials)
     {
-        thing.AddComponent<MeshFilter>().sharedMesh = mesh;
-        MeshRenderer renderer = thing.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = material;
+        GameObject part = new(name);
+        part.transform.SetParent(crack.transform, false);
+        part.AddComponent<MeshFilter>().sharedMesh = mesh;
+        MeshRenderer renderer = part.AddComponent<MeshRenderer>();
+        renderer.sharedMaterials = materials;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return renderer;
+    }
+
+    static Material HoleMaterial(string name, string shader)
+    {
+        string path = Gen + name + ".mat";
+        Material made = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!made)
+        {
+            made = new Material(Shader.Find(shader));
+            AssetDatabase.CreateAsset(made, path);
+        }
+        return made;
     }
 
     // ---------- Places ----------
@@ -130,9 +160,9 @@ static partial class Woodland
                 good.Add(spot);
             }
         }
-        if (good.Count < DigPlacesWanted)
+        if (good.Count == 0)
         {
-            throw new InvalidOperationException("Only found " + good.Count + " places to dig.");
+            throw new InvalidOperationException("Found nowhere to dig.");
         }
 
         List<Vector3> kept = new() { good[random.Next(good.Count)] };
@@ -149,7 +179,15 @@ static partial class Woodland
                     bestSpace = space;
                 }
             }
+            if (bestSpace < DigSpace)
+            {
+                break;
+            }
             kept.Add(best);
+        }
+        if (kept.Count < FewestDigPlaces)
+        {
+            throw new InvalidOperationException("Only found " + kept.Count + " places to dig.");
         }
         Debug.Log("Kept " + kept.Count + " of " + good.Count + " good places to dig.");
         // In order around the island, so DigSpots can spread them out.
@@ -166,12 +204,17 @@ static partial class Woodland
         {
             return false;
         }
+        // The bare brown patches that Canopy.shader draws in spring would look like dirt around the crack.
+        if (Mathf.Sin(.72f * spot.x) + Mathf.Cos(1.2f * spot.z) > .4f)
+        {
+            return false;
+        }
         if (GroundUp(spot.x, spot.z).y < .9f || trunks.Count(t => FlatDistance(t, spot) < 6) < 2)
         {
             return false;
         }
         // Clear of trunks, rocks and loose stones.
-        foreach (Collider thing in Physics.OverlapSphere(spot + Vector3.up * .4f, 1.1f))
+        foreach (Collider thing in Physics.OverlapSphere(spot + Vector3.up * .4f, 1.4f))
         {
             if (thing.name != "Moss and trail")
             {
@@ -180,7 +223,7 @@ static partial class Woodland
         }
         foreach (Vector3 corner in scenery)
         {
-            if (FlatDistance(spot, corner) < CrackReach + .15f)
+            if (FlatDistance(spot, corner) < CrackReach)
             {
                 return false;
             }
@@ -193,7 +236,7 @@ static partial class Woodland
         SupplyDrop drop = root.GetComponentInChildren<SupplyDrop>(true);
         foreach (Transform landing in drop.spots)
         {
-            if (FlatDistance(spot, landing.position) < 2)
+            if (FlatDistance(spot, landing.position) < 2.5f)
             {
                 return false;
             }
@@ -201,18 +244,18 @@ static partial class Woodland
         return true;
     }
 
-    // A crack is one flat sheet, so the ground has to be flat enough that it can't bulge up through it.
+    // The opening is one flat sheet, so the ground has to be flat enough that it can't bulge up through it.
     static bool IsFlat(Vector3 spot)
     {
         MeshCollider ground = root.Find("Moss and trail").GetComponent<MeshCollider>();
         Plane sheet = new(GroundUp(spot.x, spot.z), spot);
         for (int i = 0; i < 12; i++)
         {
-            for (int ring = 0; ring <= 2; ring++)
+            for (int ring = 0; ring <= 4; ring++)
             {
-                Vector3 edge = spot + Rad(i * Mathf.PI / 6) * CrackReach * ring * .5f;
+                Vector3 edge = spot + Rad(i * Mathf.PI / 6) * CrackReach * ring * .25f;
                 Ray down = new(edge + Vector3.up * 5, Vector3.down);
-                if (!ground.Raycast(down, out RaycastHit hit, 10) || Mathf.Abs(sheet.GetDistanceToPoint(hit.point)) > .01f)
+                if (!ground.Raycast(down, out RaycastHit hit, 10) || Mathf.Abs(sheet.GetDistanceToPoint(hit.point)) > CrackBump)
                 {
                     return false;
                 }
@@ -282,125 +325,195 @@ static partial class Woodland
 
     // ---------- Shapes ----------
 
-    // One jagged line through the middle, with two or three long forks.
-    static Mesh CrackMesh(int number)
+    // The flat opening of the crack being made. The walls go straight into the shared lists.
+    static readonly List<Vector3> opening = new();
+
+    // A jagged middle with 8 to 10 bent arms. Makes the flat opening and the walls that hang below it.
+    static void MakeCrack(int number, List<Mesh> openings, List<Mesh> walls)
     {
-        List<Vector3> right = CrackPath(Vector3.zero, 0, CrackReach * R(.8f, .95f));
-        List<Vector3> left = CrackPath(Vector3.zero, 180, CrackReach * R(.8f, .95f));
-        // The middle belongs to both sides, so the line has no gap.
-        CrackLine(right, 0);
-        CrackLine(left, 0);
-        CrackFork(right, 1, R(35, 55), R(.28f, .38f));
-        CrackFork(left, 2, R(30, 50), R(.2f, .3f));
-        if (number % 2 == 0)
+        opening.Clear();
+        int arms = 8 + number % 3;
+        // The edge of the middle has a corner between every two arms.
+        List<Vector3> corners = new();
+        List<Vector3> floor = new();
+        List<float> angles = new();
+        for (int i = 0; i < arms; i++)
         {
-            CrackFork(left, 1, R(-60, -40), R(.22f, .32f));
+            float angle = (i + R(-.16f, .16f)) * Mathf.PI * 2 / arms;
+            angles.Add(angle);
+            corners.Add(Rad(angle) * R(.28f, .38f) + Vector3.up * CrackHeight);
+            floor.Add(Rad(angle) * R(.19f, .25f) + Vector3.down * CrackDepth * R(.88f, 1));
         }
-        return BakeMesh("Forest crack " + number);
-    }
-
-    // Leaves the line at one of its corners.
-    static void CrackFork(List<Vector3> line, int corner, float turn, float length)
-    {
-        Vector3 along = line[corner + 1] - line[corner];
-        float heading = Mathf.Atan2(along.z, along.x) * Mathf.Rad2Deg;
-        float faded = corner / (line.Count - 1f);
-        CrackLine(CrackPath(line[corner], heading + turn, length), faded);
-    }
-
-    // Short straight steps that turn one way and then the other. Heading is in degrees.
-    static List<Vector3> CrackPath(Vector3 start, float heading, float length)
-    {
-        const int steps = 6;
-        List<Vector3> path = new() { start };
-        float side = 1;
-        if (R() < .5f)
+        Vector3 top = Vector3.up * CrackHeight;
+        Vector3 bottom = Vector3.down * CrackDepth;
+        int first = random.Next(arms);
+        for (int i = 0; i < arms; i++)
         {
-            side = -1;
-        }
-        Vector3 place = start;
-        for (int i = 0; i < steps; i++)
-        {
-            float angle = (heading + side * R(12, 38)) * Mathf.Deg2Rad;
-            place += new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * length / steps * R(.8f, 1.25f);
-            path.Add(place);
-            side = -side;
-        }
-        return path;
-    }
+            int next = (i + 1) % arms;
+            Vector3 left = corners[i];
+            Vector3 right = corners[next];
+            Vector3 deep = (left + right) * .5f;
+            deep.y = -CrackDepth * R(.7f, .85f);
+            opening.AddRange(new[] { top, left, right });
+            // The middle, down to its floor.
+            WallFace(bottom, floor[i], floor[next]);
+            WallFace(floor[i], floor[next], deep);
+            WallFace(Lower(left), floor[i], deep);
+            WallFace(Lower(right), floor[next], deep);
 
-    // Faded is 0 in the glowing middle and 1 at a dark tip. Forks start partway.
-    static void CrackLine(List<Vector3> path, float faded)
-    {
-        // The dark split, then the glow inside it.
-        CrackLayer(path, faded, .021f, .003f, false);
-        CrackLayer(path, faded, .015f, 0, true);
-    }
-
-    static void CrackLayer(List<Vector3> path, float faded, float widest, float thinnest, bool glow)
-    {
-        // Two pieces for each step, so the colour fades smoothly.
-        List<Vector3> line = new();
-        for (int i = 0; i < path.Count - 1; i++)
-        {
-            line.Add(path[i]);
-            line.Add((path[i] + path[i + 1]) * .5f);
-        }
-        line.Add(path[path.Count - 1]);
-
-        for (int i = 0; i < line.Count - 1; i++)
-        {
-            float start = Mathf.Lerp(faded, 1, i / (line.Count - 1f));
-            float end = Mathf.Lerp(faded, 1, (i + 1) / (line.Count - 1f));
-            Vector3 startSide = CrackSide(line, i) * Mathf.Lerp(widest, thinnest, start);
-            Vector3 endSide = CrackSide(line, i + 1) * Mathf.Lerp(widest, thinnest, end);
-            Vector3 up = Vector3.up * CrackHeight;
-            Color colour = C(0x2A1C14, 1, Surface.Ember);
-            if (glow)
+            float end = angles[next];
+            if (end < angles[i])
             {
-                up += Vector3.up * .003f;
-                float heat = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.15f, .7f, (start + end) * .5f));
-                if (heat <= 0)
-                {
-                    continue;
-                }
-                colour = Color.Lerp(colour, C(0xF0A83C, 1, Surface.Ember), heat);
-                colour.a = (byte)Surface.Ember / 255f;
+                end += Mathf.PI * 2;
             }
-            Quad(line[i] - startSide + up, line[i + 1] - endSide + up, line[i + 1] + endSide + up,
-                line[i] + startSide + up, colour);
+            // Long arms with short ones between them. Every third one splits in two.
+            float length = R(.46f, .62f);
+            int bends = 1;
+            if ((i + first) % 2 == 0)
+            {
+                length = R(.76f, .88f);
+                bends = 2;
+            }
+            CrackArm(left, right, deep, (angles[i] + end) * .5f, length, bends, (i + first) % 3 == 0);
+        }
+        Mesh inside = BakeMesh("Crack walls " + number);
+        for (int i = 0; i < opening.Count; i += 3)
+        {
+            Tri(opening[i], opening[i + 1], opening[i + 2], Color.white);
+        }
+        openings.Add(BakeMesh("Crack opening " + number));
+        walls.Add(inside);
+    }
+
+    // One piece of an arm, and then the rest of it. Both walls slope down to a line along the middle.
+    static void CrackArm(Vector3 left, Vector3 right, Vector3 deep, float heading, float length, int bends, bool splits)
+    {
+        Vector3 start = (left + right) * .5f;
+        if (bends == 0)
+        {
+            // The sharp end.
+            Vector3 tip = start + Rad(heading) * length;
+            opening.AddRange(new[] { left, tip, right });
+            Lip(left, tip);
+            Lip(right, tip);
+            WallFace(Lower(left), Lower(tip), deep);
+            WallFace(Lower(right), Lower(tip), deep);
+            return;
+        }
+        float piece = length * R(.3f, .42f);
+        Vector3 middle = start + Rad(heading) * piece;
+        Vector3 side = Rad(heading + Mathf.PI * .5f) * Vector3.Distance(left, right) * R(.34f, .42f);
+        Vector3 nextLeft = middle - side;
+        Vector3 nextRight = middle + side;
+        Vector3 nextDeep = middle;
+        nextDeep.y = deep.y * R(.6f, .75f);
+        opening.AddRange(new[] { left, nextLeft, nextRight, left, nextRight, right });
+        Lip(left, nextLeft);
+        Lip(right, nextRight);
+        WallPiece(Lower(left), Lower(nextLeft), deep, nextDeep);
+        WallPiece(Lower(right), Lower(nextRight), deep, nextDeep);
+        float turn = R(.5f, .85f);
+        if (random.Next(2) == 0)
+        {
+            turn = -turn;
+        }
+        float rest = length - piece;
+        if (splits && bends == 1)
+        {
+            // A corner in the middle, with half of the arm on each side of it.
+            Vector3 fork = middle + Rad(heading) * .03f;
+            Vector3 leftDeep = (nextLeft + fork) * .5f;
+            Vector3 rightDeep = (nextRight + fork) * .5f;
+            leftDeep.y = nextDeep.y * .8f;
+            rightDeep.y = nextDeep.y * .8f;
+            opening.AddRange(new[] { nextLeft, fork, nextRight });
+            WallFace(Lower(nextLeft), leftDeep, nextDeep);
+            WallFace(Lower(nextRight), rightDeep, nextDeep);
+            WallFace(Lower(fork), leftDeep, nextDeep);
+            WallFace(Lower(fork), rightDeep, nextDeep);
+            CrackArm(nextLeft, fork, leftDeep, heading - R(.35f, .55f), rest * R(.8f, 1), 0, false);
+            CrackArm(fork, nextRight, rightDeep, heading + R(.35f, .55f), rest * R(.55f, .8f), 0, false);
+        }
+        else
+        {
+            CrackArm(nextLeft, nextRight, nextDeep, heading + turn, rest, bends - 1, splits);
         }
     }
 
-    // Points across the line. Corners use the direction halfway between both pieces, so they have no gaps.
-    static Vector3 CrackSide(List<Vector3> line, int index)
+    static Vector3 Lower(Vector3 edge)
     {
-        Vector3 before = line[Mathf.Max(0, index - 1)];
-        Vector3 after = line[Mathf.Min(line.Count - 1, index + 1)];
-        return Vector3.Cross(Vector3.up, (after - before).normalized);
+        return edge + Vector3.down * CrackLip;
     }
 
-    // A small ragged gap in the ground. It can't cut into the real ground, so the dark middle makes it look deep.
-    static Mesh HoleMesh()
+    // A thin strip of cut earth that the light doesn't reach. It shows how thick the ground is.
+    static void Lip(Vector3 a, Vector3 b)
     {
-        const int sides = 11;
-        List<Vector3> edge = new();
-        for (int i = 0; i < sides; i++)
+        // Split where the wall below is split, so no gaps show between them.
+        Vector3 middle = (a + b) * .5f;
+        Quad(a, middle, Lower(middle), Lower(a), WallColour(1.7f, 0));
+        Quad(middle, b, Lower(b), Lower(middle), WallColour(1.7f, 0));
+    }
+
+    static void WallPiece(Vector3 topStart, Vector3 topEnd, Vector3 deepStart, Vector3 deepEnd)
+    {
+        WallFace(topStart, topEnd, deepEnd);
+        WallFace(topStart, deepEnd, deepStart);
+    }
+
+    // One side, broken into four flat chunks.
+    static void WallFace(Vector3 a, Vector3 b, Vector3 c)
+    {
+        Vector3 facing = Vector3.Cross(b - a, c - a).normalized;
+        if (facing.y < 0)
         {
-            Vector3 place = Rad(i * Mathf.PI * 2 / sides) * R(.13f, .19f);
-            // Longer than it is wide, along the crack.
-            place.z *= .75f;
-            edge.Add(place);
+            facing = -facing;
         }
-        Vector3 up = Vector3.up * (CrackHeight + .006f);
-        for (int i = 0; i < sides; i++)
+        // Sides turned different ways get a different shade, so the corners between them show.
+        float shade = .86f + .3f * Vector3.Dot(facing, new Vector3(.8f, 0, .6f));
+        Vector3 ab = (a + b) * .5f;
+        Vector3 bc = (b + c) * .5f;
+        Vector3 ca = (c + a) * .5f;
+        WallChunk(a, ab, ca, shade);
+        WallChunk(ab, b, bc, shade);
+        WallChunk(ca, bc, c, shade);
+        WallChunk(ab, bc, ca, shade);
+    }
+
+    static void WallChunk(Vector3 a, Vector3 b, Vector3 c, float shade)
+    {
+        Tri(a, b, c, WallColour(shade * R(.9f, 1.1f), LightAt((a + b + c) / 3)));
+    }
+
+    // The light comes from deep in the middle. It fades on the way up and out along the arms.
+    static float LightAt(Vector3 place)
+    {
+        float near = Mathf.Clamp01(1 - new Vector2(place.x, place.z).magnitude / .8f);
+        float deep = Mathf.Clamp01(-place.y / CrackDepth);
+        return Mathf.Clamp01(near * (.42f + .9f * deep));
+    }
+
+    // Halved, because a saved colour can't be brighter than 1. The shader doubles it again.
+    static Color WallColour(float shade, float light)
+    {
+        return new Color(shade * .5f, 0, 0, light);
+    }
+
+    // Every corner of a spark starts at the same point. The shader spreads them out into a square.
+    // The heights are spread over the whole climb, so Unity knows how much room the sparks need.
+    static Mesh SparksMesh()
+    {
+        const int count = 12;
+        for (int i = 0; i < count; i++)
         {
-            Vector3 a = edge[i];
-            Vector3 b = edge[(i + 1) % sides];
-            Tri(up, up + a, up + b, C(0x4A3222));
-            Vector3 deeper = Vector3.up * .003f;
-            Tri(up + deeper, up + deeper + a * .72f, up + deeper + b * .72f, C(0x1A110C));
+            Vector3 place = Rad(R(0, Mathf.PI * 2)) * R(.02f, .2f) + Vector3.up * i * 1.3f / (count - 1);
+            float seed = R();
+            Color lowLeft = new(0, 0, seed);
+            Color lowRight = new(1, 0, seed);
+            Color highLeft = new(0, 1, seed);
+            Color highRight = new(1, 1, seed);
+            points.AddRange(new[] { place, place, place, place, place, place });
+            colors.AddRange(new Color32[] { lowLeft, highLeft, highRight, lowLeft, highRight, lowRight });
         }
-        return BakeMesh("Dig hole");
+        return BakeMesh("Crack sparks");
     }
 }

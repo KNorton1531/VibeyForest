@@ -18,6 +18,8 @@ public sealed class DigSpots : MonoBehaviour
     [Min(.05f)] public float aimRadius = .5f;
     [Min(1)] public float messageSeconds = 8;
 
+    // What the dirt and the bones are drawn with.
+    public Material material;
     // One lump of flying dirt.
     public Mesh clod;
 
@@ -131,7 +133,7 @@ public sealed class DigSpots : MonoBehaviour
             return;
         }
         spot.Dig();
-        DirtPuff.Make(clod, spot.crack.sharedMaterial, spot.Middle);
+        DirtPuff.Make(clod, material, spot.Middle);
     }
 
     // Returns false when there is nowhere to put it.
@@ -165,7 +167,7 @@ public sealed class DigSpots : MonoBehaviour
             Celebrate(bone, log);
         }
         catcher.ShowMessage(bone.name, detail);
-        FindPop.Make(new BoneModel().Make(bone), spot.crack.sharedMaterial, spot.Middle,
+        FindPop.Make(new BoneModel().Make(bone), material, spot.Middle,
             camp.walker.eyes.transform);
     }
 

@@ -201,11 +201,12 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 
 ### Specimen crate and research credits
 
-**Forest → Install Dig Spots** adds a Dig spots object to the saved Woodland scene, with 24 places that can be dug up. They are among the trees, 5 to 14 m from the trail, on ground that is nearly flat, and clear of trunks, rocks, grass, loose stones, camp and the beach. The installer spreads out from camp in half-metre squares where the player fits, and only uses places it reaches that way. It needs Held Tools first and full assembly adds it too. Running it again replaces the dig spots that are there, with the same result each time. The code is in Editor/DigSetup.cs and Runtime/Digging.
+**Forest → Install Dig Spots** adds a Dig spots object to the saved Woodland scene, with 22 places that can be dug up. They are among the trees, 5 to 14 m from the trail, on ground that is nearly flat, at least 6 m apart, and clear of trunks, rocks, grass, loose stones, camp, the beach and the brown ground patches of spring. The installer spreads out from camp in half-metre squares where the player fits, and only uses places it reaches that way. It needs Held Tools first and full assembly adds it too. Running it again replaces the dig spots that are there, with the same result each time. The code is in Editor/DigSetup.cs and Runtime/Digging.
 
 - **Tuning.** DigSpots has **Spots Per Day**, the reach and the aim radius. Runtime/Digging/DigTable.cs has what comes up and how likely it is.
 - **Bone list.** Runtime/Bones/BoneBook.cs is the only place bones are defined, including the strokes that draw them. After changing it, run **Forest → Update Bone Guide** to rewrite [the guide](Collectables/Bones.md).
-- **Glow.** The cracks use the Ember surface, number 13, in Art/Canopy.shader.
+- **The hole.** The terrain has no real hole. Three shaders draw one in order, after everything solid. HoleMark marks the pixels where the flat opening can be seen, using the stencil buffer. HoleOpen pushes the depth of those pixels back to the far distance. HoleWalls then draws the walls that hang below the ground, only inside the mark. Trees and grass in front aren't marked, so they still cover it. The opening floats 3.5 cm above the ground, and the installer only picks ground with bumps under 2.8 cm.
+- **Glow.** The light is baked into the wall meshes as vertex alpha, and HoleWalls turns it into colour. DigSpot changes `_Glow` as you dig. HoleSparks moves the sparks in the shader. None of it uses a Unity Light.
 
 **Forest → Install Specimen Crate** adds a Specimen crate object to the saved Woodland scene and links BugCatcher to it. It needs Camp Setup and Bugs first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Specimen crate, save, and run it. The code is in Editor/CrateSetup.cs and Runtime/Research.
 

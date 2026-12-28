@@ -13,7 +13,7 @@ static partial class Woodland
     static Material material;
     static System.Random random;
     static float R(float a=0,float b=1) => a+(b-a)*(float)random.NextDouble();
-    enum Surface { Sky, Ground, Path, Pine, Leaves, Buds, Grass, Stone, Lake, Glint, Flame, Shore, Moss, Ember, Plain=255 }
+    enum Surface { Sky, Ground, Path, Pine, Leaves, Buds, Grass, Stone, Lake, Glint, Flame, Shore, Moss, Plain=255 }
     static Color C(int hex,float value=1,Surface surface=Surface.Plain)
     {
         var c = new Color((hex>>16)/255f, ((hex>>8)&255)/255f, (hex&255)/255f).linear * value;

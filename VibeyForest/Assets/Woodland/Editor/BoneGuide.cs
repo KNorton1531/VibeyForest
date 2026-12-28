@@ -20,7 +20,7 @@ static class BoneGuide
     {
         // The number is set on the Dig spots object in the scene.
         int perDay = 6;
-        int places = 24;
+        int places = 22;
         DigSpots digs = Object.FindAnyObjectByType<DigSpots>();
         if (digs != null)
         {
@@ -38,7 +38,7 @@ static class BoneGuide
         Line(text, "");
         Line(text, "## Where they are");
         Line(text, "");
-        Line(text, "Small glowing cracks in the forest floor, among the trees and away from the path. Each day "
+        Line(text, "Wide cracks in the forest floor that glow from inside, among the trees and away from the path. Each day "
             + perDay + " of " + places + " places have one. Hold Q to choose the shovel, then click "
             + DigSpot.DigsNeeded + " times. Every glowing crack holds something.");
         Line(text, "");
