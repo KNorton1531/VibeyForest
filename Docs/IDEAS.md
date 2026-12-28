@@ -103,7 +103,11 @@ The owner wants a reason to keep catching the same bugs, and something to upgrad
 - **A bag with a limit you can upgrade.** It should be limiting without being unfun. *Built as the inventory bar.*
 - **One overall bug research skill.** It groups every bug into a single level, which might make unlocks more streamlined.
 
-**Chosen on 28 December 2026:** a very simple inventory bar at the bottom of the screen, for bugs and whatever comes next. It starts with 3 spaces and grows later. Bug levels and skills are still undecided.
+**Chosen on 28 December 2026:** a very simple inventory bar at the bottom of the screen, for bugs and whatever comes next. It starts with 3 spaces and grows later. Bug levels and skills are still undecided. After playing it, the owner added these rules:
+
+- Bugs never stack, even of the same type.
+- With a full inventory you can't pick up a bug, and none are let go.
+- The deposit box, which is the crate at camp, has a **daily limit**. It should be upgradeable later. When it's full, you can't pick up any bugs.
 
 The owner described the bag limit and the overall skill as either one or the other. Per-bug levels were the owner's first idea. *Suggestion:* a skill could unlock better nets, more bug spots, a faster catch and then rarer bugs.
 
@@ -128,7 +132,9 @@ The owner set this order on 28 December 2026. A rough version of all of it is in
 5. **Days 1 to 3.** These are about exploring. Quests encourage you to catch bugs and pack them for your contact. More skills follow, such as digging for treasure.
 6. **The laptop.** After that introduction, a second crate brings a laptop. Set it up at camp to request upgrades.
 
-*Agent's choices, not confirmed:* tools don't take up inventory spaces, five of the same bug share a space, the laptop falls on the morning of day 4 once the quests are done, and the quest list itself.
+**Tools are held and used.** The owner asked for a model of each that you can hold, with animation. You choose one from a **wheel**, and need the correct tool for the job. The first version is in. Only the net has a job so far.
+
+*Agent's choices, not confirmed:* tools don't take up inventory spaces, the crate takes 6 bugs a day, Q opens the wheel, the laptop falls on the morning of day 4 once the quests are done, and the quest list itself.
 
 **Earlier feedback, 27 December 2026.** The owner called the first camp setup a "perfect prototyping start", and asked for the objective box, light flavour text, holding to work and the compass. Hold times, wording and layout can still change.
 
@@ -150,7 +156,7 @@ A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm 
 
 ### Before first finds
 
-- How you catch a bug for good. A click works for now, and a hold or a net are still options.
+- How you catch a bug for good. A click with the net in hand works for now.
 - Whether the bug book is the right look for every group. Cards give nothing away until found, not even the rarity.
 - Whether the season and time of day should be saved. The opening, the day, the inventory and upgrades are. Each run starts in autumn at 06:00.
 - What quests look like after the laptop arrives.

@@ -34,6 +34,10 @@ public sealed class CampLaptop : MonoBehaviour
 
         Mouse mouse = Mouse.current;
         aimed = mouse != null && (placing || model.activeSelf) && IsAimedAt();
+        if (aimed)
+        {
+            camp.walker.UseAim();
+        }
         if (!aimed || !mouse.leftButton.isPressed)
         {
             StopHolding();

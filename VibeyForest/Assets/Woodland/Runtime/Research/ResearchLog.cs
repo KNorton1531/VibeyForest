@@ -42,6 +42,8 @@ public sealed class ResearchLog : MonoBehaviour
 {
     public ForestTime clock;
     public Inventory inventory;
+    [Tooltip("How many bugs the crate takes each day.")]
+    [Min(1)] public int spacesPerDay = 6;
 
     ResearchSave save = new();
     // 0 means the day hasn't been checked yet.
@@ -51,7 +53,12 @@ public sealed class ResearchLog : MonoBehaviour
 
     public int Credits => save.credits;
     public int BagCount => inventory.Count(ItemKind.Bug);
+    // The crate is emptied every night, so this is also how many were packed today.
     public int CrateCount => save.crate.Count;
+    // Everything asks this for the limit, so an upgrade can add to it here later.
+    public int CrateSpaces => spacesPerDay;
+    // An older save can hold more than the limit, so this never goes below 0.
+    public int CrateRoom => Mathf.Max(0, CrateSpaces - CrateCount);
     public bool HasLetter => save.letter.Count > 0;
 
     void OnEnable()
@@ -67,27 +74,27 @@ public sealed class ResearchLog : MonoBehaviour
         {
             return;
         }
-        if (day != 0 && clock.Day > day)
+        // Jumping back a day with F1 counts too, or a full crate would stay full.
+        if (day != 0 && clock.Day != day)
         {
             StudyCrate();
         }
         day = clock.Day;
     }
 
-    // Moves every bug from the inventory into the crate.
-    public void PackCrate()
+    // Moves bugs from the inventory into the crate until it's full. Returns how many went in.
+    public int PackCrate()
     {
-        foreach (InventorySpace space in inventory.TakeAll(ItemKind.Bug))
+        List<InventorySpace> packed = inventory.Take(ItemKind.Bug, CrateRoom);
+        foreach (InventorySpace space in packed)
         {
-            foreach (float size in space.sizes)
-            {
-                Specimen bug = new();
-                bug.id = space.id;
-                bug.size = size;
-                save.crate.Add(bug);
-            }
+            Specimen bug = new();
+            bug.id = space.id;
+            bug.size = space.size;
+            save.crate.Add(bug);
         }
         Save();
+        return packed.Count;
     }
 
     // Returns false when there aren't enough credits.
@@ -110,7 +117,8 @@ public sealed class ResearchLog : MonoBehaviour
     }
 
     // Turns everything in the crate into lines of the next letter.
-    void StudyCrate()
+    // CampSetup also calls this for the first night, because the day number doesn't change then.
+    public void StudyCrate()
     {
         if (save.crate.Count == 0)
         {

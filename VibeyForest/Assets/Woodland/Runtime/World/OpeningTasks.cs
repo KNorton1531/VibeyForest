@@ -79,7 +79,7 @@ public static class OpeningTasks
             } },
             new() { heading = "FIRST FINDS", objectives = new CampObjective[]
             {
-                new() { task = CampTask.CatchBug, title = "Catch a bug", detail = "Your new net is ready." },
+                new() { task = CampTask.CatchBug, title = "Catch a bug", detail = "Hold Q to choose your net." },
                 new() { task = CampTask.PackCrate, title = "Pack it for your contact",
                     detail = "Use the wooden crate by the tent." }
             } },

@@ -224,13 +224,19 @@ public sealed class WorldHud : MonoBehaviour
         GUI.matrix = oldMatrix;
     }
 
-    // The credits earned so far. What you're carrying is in the bar at the bottom.
+    // How full the crate is today, and the credits earned so far.
     void DrawResearch(Rect box)
     {
         GameHud.Panel(box, 1);
         Rect inside = new(box.x + 14, box.y, box.width - 28, box.height);
-        GameHud.Text(inside, "Research credits", 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
-        GameHud.Text(inside, research.Credits.ToString(), 12, GameHud.Accent, 1, TextAnchor.MiddleRight);
+        // The crate only appears once camp is built.
+        string crate = "Research";
+        if (camp.Ready)
+        {
+            crate = "Crate " + research.CrateCount + "/" + research.CrateSpaces;
+        }
+        GameHud.Text(inside, crate, 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(inside, research.Credits + " credits", 12, GameHud.Accent, 1, TextAnchor.MiddleRight);
     }
 
     void DrawWeatherIcon(float x, float y)

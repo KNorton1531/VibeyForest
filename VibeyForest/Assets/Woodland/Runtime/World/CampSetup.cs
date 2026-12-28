@@ -220,6 +220,7 @@ public sealed class CampSetup : MonoBehaviour
         {
             // The afternoon you arrive doesn't count, so the first morning is day 1.
             clock.StartDay(1);
+            upgrades.research.StudyCrate();
             objectives.Complete(CampTask.Rest);
             RefillBugs();
         }

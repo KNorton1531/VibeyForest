@@ -39,6 +39,10 @@ public sealed class SpecimenCrate : MonoBehaviour
 
         Mouse mouse = Mouse.current;
         aimed = mouse != null && IsAimedAtCrate();
+        if (aimed)
+        {
+            walker.UseAim();
+        }
         if (!aimed || !mouse.leftButton.isPressed)
         {
             StopHolding();
@@ -57,7 +61,7 @@ public sealed class SpecimenCrate : MonoBehaviour
                 return;
             }
             // Only a new press counts, so another job can't flow straight into packing.
-            holding = research.BagCount > 0;
+            holding = research.BagCount > 0 && research.CrateRoom > 0;
         }
         if (holding)
         {
@@ -122,13 +126,20 @@ public sealed class SpecimenCrate : MonoBehaviour
 
     void Pack()
     {
-        int count = research.BagCount;
+        // Only as many as fit. The rest stay in the bag.
+        int count = research.PackCrate();
         string packed = ResearchLog.BugCountText(count);
-        research.PackCrate();
         camp.objectives.Add(CampTask.PackCrate, count);
         camp.objectives.Add(CampTask.PackMore, count);
         StopHolding();
-        camp.ShowMessage(packed + " packed. Expect a letter in the morning.", messageSeconds);
+        if (research.CrateRoom == 0)
+        {
+            camp.ShowMessage(packed + " packed. The crate is full for today.", messageSeconds);
+        }
+        else
+        {
+            camp.ShowMessage(packed + " packed. Expect a letter in the morning.", messageSeconds);
+        }
     }
 
     void OnGUI()
@@ -141,18 +152,29 @@ public sealed class SpecimenCrate : MonoBehaviour
         {
             GameHud.AimText("Read the letter");
         }
+        else if (research.CrateRoom == 0)
+        {
+            GameHud.AimText("Full for today (" + CountText() + ")");
+        }
         else if (research.BagCount > 0)
         {
-            GameHud.WorkRing(progress, "Hold to pack " + ResearchLog.BugCountText(research.BagCount));
+            int count = Mathf.Min(research.BagCount, research.CrateRoom);
+            GameHud.WorkRing(progress,
+                "Hold to pack " + ResearchLog.BugCountText(count) + " (" + CountText() + " today)");
         }
         else if (research.CrateCount > 0)
         {
-            GameHud.AimText(ResearchLog.BugCountText(research.CrateCount) + " packed for tonight");
+            GameHud.AimText("Packed for tonight (" + CountText() + ")");
         }
         else
         {
             GameHud.AimText("Catch some bugs to pack in here");
         }
+    }
+
+    string CountText()
+    {
+        return research.CrateCount + "/" + research.CrateSpaces;
     }
 
     void OnDisable()

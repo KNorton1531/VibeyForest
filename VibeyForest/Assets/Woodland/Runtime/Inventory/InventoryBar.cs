@@ -6,6 +6,7 @@ public sealed class InventoryBar : MonoBehaviour
 {
     public Inventory inventory;
     public CampSetup camp;
+    public HeldTools tools;
 
     const float Box = 48;
     const float Gap = 6;
@@ -76,11 +77,6 @@ public sealed class InventoryBar : MonoBehaviour
         {
             GUI.DrawTexture(new Rect(box.x + 4, box.y + 4, 40, 40), picture);
         }
-        if (space.sizes.Count > 1)
-        {
-            Rect corner = new(box.xMax - 22, box.yMax - 17, 20, 16);
-            GameHud.ShadowText(corner, "x" + space.sizes.Count, 12, GameHud.Cream, 1);
-        }
     }
 
     void DrawTools(Rect bar)
@@ -92,7 +88,15 @@ public sealed class InventoryBar : MonoBehaviour
         GameHud.Panel(box, 1);
         for (int i = 0; i < ToolBook.All.Length; i++)
         {
-            GameHud.Icon(ToolBook.All[i].icon, box.x + Edge + i * step, box.y + Edge, 2, GameHud.Accent);
+            ToolType tool = ToolBook.All[i];
+            float x = box.x + Edge + i * step;
+            Color colour = GameHud.Muted;
+            if (tool.kind == tools.Selected)
+            {
+                colour = GameHud.Accent;
+                GameHud.Fill(new Rect(x - 4, box.y + Edge - 4, icon + 8, icon + 8), GameHud.Muted, .25f);
+            }
+            GameHud.Icon(tool.icon, x, box.y + Edge, 2, colour);
         }
     }
 

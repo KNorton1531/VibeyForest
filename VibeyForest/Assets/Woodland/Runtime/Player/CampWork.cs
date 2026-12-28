@@ -33,6 +33,10 @@ public sealed class CampWork : MonoBehaviour
             return;
         }
         Work(mouse.leftButton.wasPressedThisFrame, mouse.leftButton.isPressed, Time.deltaTime);
+        if (aimed)
+        {
+            walker.UseAim();
+        }
     }
 
     internal void Work(bool pressed, bool down, float seconds)

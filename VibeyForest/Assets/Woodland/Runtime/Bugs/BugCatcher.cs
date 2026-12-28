@@ -12,6 +12,7 @@ public sealed class BugCatcher : MonoBehaviour
     public Inventory inventory;
     public CampUpgrades upgrades;
     public CampObjectives objectives;
+    public HeldTools tools;
     [Min(1)] public float reach = 3.4f;
     [Tooltip("Extra reach from the longer net, in metres.")]
     [Min(0)] public float longNetReach = 1.2f;
@@ -28,6 +29,12 @@ public sealed class BugCatcher : MonoBehaviour
     string note = "";
     float noteEnds;
     int catchFrame = -1;
+    // Why the bug under the dot can't be caught. Empty when it can, or when there isn't one.
+    string blocked = "";
+
+    // HeldTools reads these two, so the net swings once for a catch and not at all for a blocked one.
+    internal bool CaughtNow => catchFrame == Time.frameCount;
+    internal bool IsBlocked => blocked != "";
 
     // True when left click belongs to a bug, so TentSleep leaves it alone.
     internal bool UsingClick => aimed != null || catchFrame == Time.frameCount;
@@ -35,6 +42,7 @@ public sealed class BugCatcher : MonoBehaviour
     void Update()
     {
         aimed = null;
+        blocked = "";
         if (walker.testing || !walker.CanInteract || grabber.Held)
         {
             return;
@@ -50,6 +58,15 @@ public sealed class BugCatcher : MonoBehaviour
             }
             aimed = null;
         }
+        if (aimed != null)
+        {
+            blocked = WhyNot(aimed);
+            if (blocked != "")
+            {
+                // Leave the click alone, so a passing bug never gets in the way of the crate or tent.
+                aimed = null;
+            }
+        }
         if (aimed != null && mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
             Catch(aimed);
@@ -58,6 +75,29 @@ public sealed class BugCatcher : MonoBehaviour
             grabber.IgnoreClick();
             aimed = null;
         }
+    }
+
+    // The reason this bug can't be caught, or nothing when it can.
+    string WhyNot(Bug bug)
+    {
+        if (tools.Selected != ToolKind.Net)
+        {
+            return "Hold Q and choose your net";
+        }
+        // Test bugs are never saved, so they don't need any room.
+        if (bug.IsTest)
+        {
+            return "";
+        }
+        if (upgrades.research.CrateRoom == 0)
+        {
+            return "The crate is full for today. Get some sleep.";
+        }
+        if (inventory.IsFull)
+        {
+            return "Your bag is full. Pack your bugs at camp.";
+        }
+        return "";
     }
 
     Bug FindBug()
@@ -112,11 +152,7 @@ public sealed class BugCatcher : MonoBehaviour
             {
                 detail += "   Your biggest yet!";
             }
-            // The log keeps the record, even when there's no room to carry the bug itself.
-            if (!inventory.Add(ItemKind.Bug, bug.Type.id, bug.Size))
-            {
-                detail += "   No room, so you let it go";
-            }
+            inventory.Add(ItemKind.Bug, bug.Type.id, bug.Size);
             objectives.Add(CampTask.CatchBug, 1);
             objectives.Add(CampTask.CatchMore, 1);
         }
@@ -157,6 +193,12 @@ public sealed class BugCatcher : MonoBehaviour
                 label = "Catch " + aimed.Type.name;
             }
             GameHud.ShadowText(new Rect(middle - 150, screenHeight * .5f + 14, 300, 20), label, 14, GameHud.Cream, 1);
+        }
+        else if (blocked != "" && walker.CanInteract && !walker.AimIsUsed)
+        {
+            // Anything else under the dot shows its own text in the same place.
+            GameHud.ShadowText(new Rect(middle - 150, screenHeight * .5f + 14, 300, 20), blocked, 14,
+                GameHud.Cream, 1);
         }
 
         float left = messageEnds - Time.time;

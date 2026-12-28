@@ -39,6 +39,10 @@ public sealed class TentSleep : MonoBehaviour
         RemindAtBedtime();
         Mouse mouse = Mouse.current;
         aimed = mouse != null && IsAimedAtTent();
+        if (aimed)
+        {
+            clock.walker.UseAim();
+        }
         if (!aimed || !mouse.leftButton.isPressed)
         {
             StopHolding();

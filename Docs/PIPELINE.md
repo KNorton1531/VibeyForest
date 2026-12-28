@@ -184,21 +184,32 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 
 **Forest → Install Opening Days** adds an Opening days object to the saved Woodland scene and links the inventory, upgrades, supply crate and laptop to what is already there. It needs Stones and the Specimen Crate first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Opening days, save, and run it. The code is in Editor/OpeningSetup.cs, Runtime/Inventory and Runtime/Opening.
 
-- **Inventory.** Inventory.cs holds the spaces. For a new kind of item, add an ItemKind at the end and draw it in InventoryBar.
+- **Inventory.** Inventory.cs holds the spaces, one item in each. Loading splits up any stacks from older saves. For a new kind of item, add an ItemKind at the end and draw it in InventoryBar.
 - **Upgrades.** Add one to UpgradeBook.cs, then check `upgrades.Has(id)` in the thing it changes.
 - **Supply crate.** One object is used for both deliveries. It falls when its objective comes up. Landing spots are trail points, so they can always be reached.
 - **Saves.** opening.json, inventory.json and upgrades.json sit beside collection.json and research.json. `-checkWalk` never writes them.
+
+### Held tools
+
+**Forest → Install Held Tools** adds a Tool hand object under the walker's camera, with the pickaxe, net and shovel models. It adds HeldTools and ToolWheel to the walker, and links BugCatcher, InventoryBar and SupplyDrop to them. It needs Opening Days first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Tool hand and remove HeldTools and ToolWheel from the walker, save, and run it. The code is in Editor/ToolSetup.cs, HeldTools.cs, ToolWheel.cs and ToolBook.cs.
+
+- **Order.** `HeldTools.models` must match the order of `ToolBook.All`.
+- **Movement.** The swings are in `HeldTools.AddSwing`. Their lengths, the hand's place and the bob are settings on the component.
+- **Clicks.** Anything that shows text under the dot or wants the click calls `ForestWalker.UseAim` each frame. HeldTools runs last and doesn't swing on those frames. New things to click should call it too.
+- **A job for a tool.** Check `tools.Selected`, as `BugCatcher.WhyNot` does.
+- **Clipping.** The models have no colliders and are kept small and close to the camera, so they can still poke into something right in front of you.
 
 ### Specimen crate and research credits
 
 **Forest → Install Specimen Crate** adds a Specimen crate object to the saved Woodland scene and links BugCatcher to it. It needs Camp Setup and Bugs first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Specimen crate, save, and run it. The code is in Editor/CrateSetup.cs and Runtime/Research.
 
 - **Pay.** ResearchPay has the credits for each rarity and the first-time bonus. The smallest of a kind gets the base amount and the biggest gets double. It doesn't touch the scene.
-- **The night.** ResearchLog studies the crate whenever `ForestTime.Day` goes up, so sleeping and the F1 day buttons all work. An unread letter gets longer instead of being replaced. Credits are paid when the letter is opened.
+- **The limit.** `ResearchLog.spacesPerDay` is 6. Everything reads `CrateSpaces`, so an upgrade can add to it there. BugCatcher stops catches while the crate is full.
+- **The night.** ResearchLog studies and empties the crate whenever `ForestTime.Day` changes, so sleeping and the F1 day buttons all work. CampSetup does it for the first night, when the day number stays at 1. An unread letter gets longer instead of being replaced. Credits are paid when the letter is opened.
 - **First time.** This means the first one the contact studies, not the first one caught. Bugs caught before the crate existed still count as new when another is sent.
 - **Showing it.** SpecimenCrate keeps the crate hidden until camp is ready. LetterPage draws the letter, with ten bugs at most and the rest added up in one row.
 - **Saving.** ResearchLog writes `research.json` next to `collection.json`. Delete it to start research again.
-- **Testing.** F9 test bugs never go in the bag. `-checkWalk` never studies or saves anything.
+- **Testing.** F9 test bugs never go in the bag and ignore both limits, but still need the net. `-checkWalk` never studies or saves anything.
 
 ### Movement and footsteps
 

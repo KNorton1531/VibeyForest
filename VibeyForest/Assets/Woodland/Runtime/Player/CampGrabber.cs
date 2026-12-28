@@ -61,6 +61,10 @@ public sealed class CampGrabber : MonoBehaviour
         hovered = !held && TryTarget(out var target) ? target.rigidbody : null;
         if (mouse.leftButton.wasPressedThisFrame && !held && ignoredFrame != Time.frameCount) TryGrab();
         if (held && !mouse.leftButton.isPressed) Release();
+        if (held || hovered)
+        {
+            walker.UseAim();
+        }
     }
 
     internal bool TryTarget(out RaycastHit hit)

@@ -29,13 +29,19 @@ Your progress is saved once camp is built. The next run starts at camp, at 06:00
 
 ## The first days
 
-1. On the first morning a crate falls from the sky onto the trail. Follow the compass and hold **left click** to open it. It holds a pickaxe, a bug net and a shovel. Only the net does something so far.
+1. On the first morning a crate falls from the sky onto the trail. Follow the compass and hold **left click** to open it. It holds a pickaxe, a bug net and a shovel, and puts the net in your hand.
 2. For three days, the box in the top right gives you small quests to explore, catch bugs and pack them for your contact.
 3. On the morning of day 4, once those are done, a second crate brings a laptop. Hold **left click** at its outline in camp to set it up. Click it to spend credits on upgrades.
 
+## Choose a tool
+
+Hold **Q** to open the tool wheel, move the mouse towards a tool and let go of **Q** to hold it. The choices are the bug net, pickaxe, shovel and empty hands. You can keep walking while it's open. Letting go without moving the mouse keeps what you have, and **Escape** cancels.
+
+**Left click** uses the tool. You need the net in your hand to catch a bug. The pickaxe and shovel only play their movement so far. Everything else, such as lifting stones or packing the crate, works whatever you're holding. You start each run with empty hands.
+
 ## Your inventory
 
-The bar at the bottom shows what you're carrying. It starts with 3 spaces, and each holds up to five of the same bug. Your tools are shown beside it and don't take up space. If there's no room, a catch still counts in your book, but the bug is let go. Pack bugs in the crate at camp to make room.
+The bar at the bottom shows what you're carrying. It starts with 3 spaces, and each holds one bug. Your tools are shown beside it, with the one you're holding lit up, and don't take up space. When the bar is full you can't catch any more. Pack bugs in the crate at camp to make room.
 
 ## Move camp objects
 
@@ -43,7 +49,7 @@ Once camp is set up, aim the centre dot at the hanging lantern or one of the thr
 
 ## Catch bugs
 
-Bugs turn up near you as you explore, depending on the season, time of day and weather. Aim the centre dot at one within reach and **left click** to catch it. You need the net from the first supply crate. Some fly off if you get too close.
+Bugs turn up near you as you explore, depending on the season, time of day and weather. Hold your net, aim the centre dot at one within reach and **left click** to catch it. Some fly off if you get too close. If your bag or the crate at camp is full, a line under the dot tells you and the bug stays where it is.
 
 ## Read your collection books
 
@@ -57,11 +63,12 @@ You stand still while reading, but time carries on. Finds are saved between runs
 
 ## Send bugs to your research contact
 
-Every bug you catch also goes in your inventory, if there's room. The box under the clock shows your research credits.
+Every bug you catch also goes in your inventory. The box under the clock shows how full the crate is today and your research credits.
 
 1. Once camp is ready, a wooden crate stands to the left of the tent door. Aim at it and hold **left click** for a second to pack your bugs.
-2. Sleep in the tent. Your contact studies the crate overnight.
-3. In the morning a letter lies on the crate. **Left click** it to read it and collect your credits.
+2. The crate takes 6 bugs a day. Any that don't fit stay in your inventory. Once it's full, you can't catch more until the next day.
+3. Sleep in the tent. Your contact studies the crate overnight, which empties it.
+4. In the morning a letter lies on the crate. **Left click** it to read it and collect your credits.
 
 The first of each kind you send, rarer bugs and bigger bugs pay more. Your cards and biggest sizes never change when you send a bug. The crate, letter and credits are saved between runs.
 

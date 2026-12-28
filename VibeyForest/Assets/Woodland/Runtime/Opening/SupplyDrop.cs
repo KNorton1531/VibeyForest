@@ -8,6 +8,7 @@ public sealed class SupplyDrop : MonoBehaviour
 {
     public CampSetup camp;
     public BugCatcher catcher;
+    public HeldTools tools;
     public GameObject model;
     public GameObject parachute;
     public BoxCollider box;
@@ -111,6 +112,10 @@ public sealed class SupplyDrop : MonoBehaviour
     void Open()
     {
         aimed = IsAimedAt();
+        if (aimed)
+        {
+            camp.walker.UseAim();
+        }
         Mouse mouse = Mouse.current;
         if (!aimed || mouse == null || !mouse.leftButton.isPressed)
         {
@@ -148,7 +153,8 @@ public sealed class SupplyDrop : MonoBehaviour
     {
         if (task == CampTask.OpenTools)
         {
-            camp.ShowMessage("A pickaxe, a bug net and a shovel!", messageSeconds);
+            tools.Select(ToolKind.Net);
+            camp.ShowMessage("A pickaxe, a bug net and a shovel! Hold Q to choose a tool.", messageSeconds);
         }
         else
         {

@@ -29,8 +29,22 @@ public sealed class ForestWalker : MonoBehaviour
 
     bool menuOpen;
     int menuFrame = -1;
-    public bool CanInteract => isActiveAndEnabled && !asleep && !menuOpen && menuFrame!=Time.frameCount &&
+    // On while the tool wheel is open. The player can still walk, but the mouse moves the wheel instead.
+    internal bool choosing;
+    int aimFrame = -1;
+    // True when the player is in control, even if the tool wheel is open.
+    internal bool InControl => isActiveAndEnabled && !asleep && !menuOpen && menuFrame!=Time.frameCount &&
         Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
+    public bool CanInteract => InControl && !choosing;
+
+    // Anything that shows its own text under the dot, or wants the click, calls this every frame.
+    // It stops the held tool from swinging at things like the crate and the tent.
+    internal void UseAim()
+    {
+        aimFrame = Time.frameCount;
+    }
+
+    internal bool AimIsUsed => aimFrame == Time.frameCount;
 
     // True when the centre dot is within radius metres of this spot and the spot is close enough to use.
     public bool IsLookingAt(Vector3 spot, float reach, float radius)
@@ -112,10 +126,13 @@ public sealed class ForestWalker : MonoBehaviour
             }
             return;
         }
-        var delta = mouse.delta.ReadValue() * sensitivity;
-        transform.Rotate(0, delta.x, 0);
-        pitch = Mathf.Clamp(pitch - delta.y, -82, 82);
-        eyes.transform.localRotation = Quaternion.Euler(pitch,0,0);
+        if (!choosing)
+        {
+            var delta = mouse.delta.ReadValue() * sensitivity;
+            transform.Rotate(0, delta.x, 0);
+            pitch = Mathf.Clamp(pitch - delta.y, -82, 82);
+            eyes.transform.localRotation = Quaternion.Euler(pitch,0,0);
+        }
         float x = keys.dKey.ReadValue() - keys.aKey.ReadValue();
         float z = keys.wKey.ReadValue() - keys.sKey.ReadValue();
         bool sprinting=keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed;
