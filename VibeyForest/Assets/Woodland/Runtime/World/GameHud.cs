@@ -50,6 +50,17 @@ static class GameHud
         GUI.Label(area, text, label);
     }
 
+    // Text that carries on to the next line when it reaches the edge.
+    public static void Paragraph(Rect area, string text, int size, Color colour)
+    {
+        GUIStyle label = Style(size, TextAnchor.UpperLeft);
+        label.wordWrap = true;
+        label.normal.textColor = colour;
+        GUI.Label(area, text, label);
+        // The style is shared, and everything else stays on one line.
+        label.wordWrap = false;
+    }
+
     // Progress around the centre dot while holding left click, with what it does underneath.
     public static void WorkRing(float progress, string prompt)
     {

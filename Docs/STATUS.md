@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Bugs now rest on tree trunks too, on World-dev. The owner said bugs are done for now after this. Waiting for the owner to play it.
+28 December 2026 · The collection log is now a book with tabs, turning pages and cards, on World-dev. Waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). Bugs on trees are [the latest change](#latest-change--bugs-on-trees).
-- **Next action.** The owner plays the bugs on trees and says what to change. Then ask the owner which [roadmap](IDEAS.md#roadmap) step comes next, because bugs are done for now. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#latest-change--collection-books) are the latest change.
+- **Next action.** The owner opens the bug book and says what to change. Then ask the owner which [roadmap](IDEAS.md#roadmap) step comes next, because bugs are done for now. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
@@ -27,12 +27,13 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Camp setup, roadmap step 1.** Boat start, dragging the backpack, holding to unpack and build, objectives, compass, and the F1 skip, restart and start-ready options. [Details](#earlier-change--objectives-holding-and-compass)
 - **Performance tools.** F8 readout, `-showFps` logging, and a frame limit with F1 buttons.
 
-- **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch, a log page on Tab and saved records. [Details](#earlier-change--flying-bugs)
+- **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch and saved records. [Details](#earlier-change--flying-bugs)
 - **Time, season and weather box.** Top left, always on. [Details](#earlier-change--time-season-and-weather-box)
 - **Days from 6am to 1am.** [Details](#earlier-change--days-from-6am-to-1am)
 - **Sleeping in the tent.** Fades to black and starts the next day. [Details](#earlier-change--sleep-in-the-tent)
 - **Bugs under stones, part of roadmap step 2.** 21 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#earlier-change--dirt-patches-and-clearer-bugs)
-- **Bugs on trees, part of roadmap step 2.** 8 bugs that rest on trunks, on 8 of 30 trees each day. [Details](#latest-change--bugs-on-trees)
+- **Bugs on trees, part of roadmap step 2.** 8 bugs that rest on trunks, on 8 of 30 trees each day. [Details](#earlier-change--bugs-on-trees)
+- **Collection books.** The bug book on Tab, with tabs, turning pages and cards. [Details](#latest-change--collection-books)
 
 There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
@@ -64,7 +65,19 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Bugs on trees
+## Latest change · Collection books
+
+- **Owner request.** "Let's turn the Collection log into a set of books. Each group of collectables has its own book. Books have tabs for each type, like tree, flying and rocks. Pages are turnable, entries for each bug in the book are card-like. Hidden until found."
+- **Book.** Bugs is the only book so far. A row under the open book lists every book, ready for more. Tabs are Flying, Rocks and Trees, each with its own count. Flying has a page per season.
+- **Cards.** Six to a page. A found card has a picture, name, rarity, biggest, number caught and description. A hidden card is face down with a question mark. Ids and the save file didn't change.
+- **Controls.** Tab now opens and closes the book instead of being held, so the mouse is free to click. A, D, the arrow keys or the page corners turn pages. Q or a click changes tab. Escape and the X close it too.
+- **Agent's choices, not confirmed by the owner.** Tab as a toggle, hiding the rarity until found (the old page showed it), time carrying on while reading, and all colours and sizes.
+- **Checked.** The real book code was run outside Unity against small stand-ins for Unity's classes. All 36 cards were made, and turning, tabs, corners, closing, reopening and F1 passed. Pictures drawn from it at 1920 x 1080 and 1024 x 576 showed the text fitting on the pages viewed.
+- **Compile check.** Compiled in the open Unity 6000.7.1f1 Editor on 28 December with no errors, and the Console showed no warnings afterwards. **Forest → Update Bug Guide** was run and its output matches the committed `Bugs.md`.
+- **Not run.** No Play session, build or `-checkWalk`. The book hasn't been seen in the game.
+- **Playtest request.** Press **Tab**, turn pages with **D**, and click each tab. Close it, catch something new, and check that its card has turned over.
+
+## Earlier change · Bugs on trees
 
 - **Owner request.** "I think for now we need one more style of bug. One that can be found on trees. Simply have some static on trees is all we need. Add a new category of bug that simply rest on tree trunks. We can be done with bugs after this."
 - **Bugs.** Seven-spot Ladybird, Hawthorn Shield Bug and Cardinal Beetle are common. Wasp Beetle and Merveille du Jour are uncommon, Red Underwing is rare, Purple Emperor is legendary and the glowing Lanternback Beetle is mythic. All turn up in any season, at any time and in any weather.

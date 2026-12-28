@@ -175,6 +175,8 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 - **Spawn rules.** BugOdds has the rarity chances, weather checks and the liked weather bonus. It doesn't touch the scene, so it can be tested on its own.
 - **Tuning.** BugSpawner has how many bugs, how often it rolls, how far away they appear and how much bigger than life they are drawn. BugCatcher has the reach and aim radius.
 - **Models.** BugModel builds each bug from code with the shared Forest material. Glowing parts use the Flame surface ID, so keep `GlowSurface` in step with `Woodland.Surface`.
+- **Books.** CollectionPage opens the books on Tab, turns pages and handles clicks. BookDrawing draws the cover, pages and cards. CollectionBook holds the tabs and pages, six cards to a page, and knows nothing about bugs. BugPages fills in the bug book from BugBook. BugPicture draws each card's picture from the BugModel shape, so new bugs need no artwork.
+- **Another book.** Write a class like BugPages for the new group and add its book in `CollectionPage.MakeBooks`. It then appears in the row under the open book.
 - **Saving.** CollectionLog writes `collection.json` to `Application.persistentDataPath`. The Editor and the Windows build share it. Delete the file to start the log again.
 - **Testing.** F9 shows each bug in turn. `-checkWalk` runs without any bugs.
 

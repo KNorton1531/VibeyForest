@@ -1,166 +1,405 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Hold Tab to see the bug pages of the collection log, and press Q to switch between them.
+// Press Tab to open the collection books. Each group of collectables has its own book.
 public sealed class CollectionPage : MonoBehaviour
 {
     public ForestWalker walker;
     public CollectionLog log;
+    [Min(.05f)] public float turnSeconds = .4f;
 
-    bool showing;
-    BugHome page = BugHome.Air;
+    const float CoverEdge = 10;
+    const float TabHeight = 30;
+    const float FooterHeight = 34;
+    const float BookWidth = BookDrawing.PageWidth * 2 + CoverEdge * 2;
+    const float BookHeight = BookDrawing.PageHeight + CoverEdge * 2;
+    const float FullHeight = TabHeight + BookHeight + FooterHeight;
+
+    List<CollectionBook> books;
+    CollectionBook book;
+    bool open;
+    // Two pages show at once, so spread 0 is pages 0 and 1.
+    int spread;
+    int nextSpread;
+    bool turning;
+    float turned;
+
+    // To add a book, write a class like BugPages and add its book here.
+    void MakeBooks()
+    {
+        books = new List<CollectionBook>();
+        books.Add(BugPages.Make());
+        book = books[0];
+        spread = 0;
+        turning = false;
+    }
 
     void Update()
     {
         Keyboard keys = Keyboard.current;
-        showing = keys != null && !walker.testing && walker.CanInteract && keys.tabKey.isPressed;
-        if (showing && keys.qKey.wasPressedThisFrame)
+        if (keys == null || walker.testing)
         {
-            if (page == BugHome.Air)
+            return;
+        }
+        if (!open)
+        {
+            if (keys.tabKey.wasPressedThisFrame && walker.CanInteract)
             {
-                page = BugHome.UnderStones;
+                Open();
             }
-            else if (page == BugHome.UnderStones)
+            return;
+        }
+        if (keys.f1Key.wasPressedThisFrame)
+        {
+            // The F1 panel is opening and takes over the mouse, so just put the book away.
+            open = false;
+            return;
+        }
+        if (keys.tabKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)
+        {
+            Close();
+            return;
+        }
+
+        if (turning)
+        {
+            turned += Time.deltaTime / turnSeconds;
+            if (turned >= 1)
             {
-                page = BugHome.OnTrees;
+                spread = nextSpread;
+                turning = false;
             }
-            else
-            {
-                page = BugHome.Air;
-            }
+        }
+        if (keys.dKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame)
+        {
+            TurnTo(spread + 1);
+        }
+        else if (keys.aKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame)
+        {
+            TurnTo(spread - 1);
+        }
+        else if (keys.qKey.wasPressedThisFrame)
+        {
+            NextTab();
         }
     }
 
-    public static Color RarityColour(Rarity rarity)
+    void Open()
     {
-        switch (rarity)
+        if (books == null)
         {
-            case Rarity.Common:
-                return new Color(.78f, .82f, .78f);
-            case Rarity.Uncommon:
-                return new Color(.45f, .82f, .46f);
-            case Rarity.Rare:
-                return new Color(.38f, .66f, .98f);
-            case Rarity.Legendary:
-                return new Color(.99f, .7f, .25f);
-            default:
-                return new Color(.95f, .42f, .72f);
+            MakeBooks();
+        }
+        open = true;
+        // Stops walking and shows the mouse pointer.
+        walker.SetMenu(true);
+    }
+
+    void Close()
+    {
+        open = false;
+        walker.SetMenu(false);
+    }
+
+    void TurnTo(int newSpread)
+    {
+        if (turning || newSpread == spread || newSpread < 0 || newSpread >= book.SpreadCount)
+        {
+            return;
+        }
+        nextSpread = newSpread;
+        turned = 0;
+        turning = true;
+    }
+
+    void NextTab()
+    {
+        int next = book.tabs.IndexOf(CurrentTab()) + 1;
+        if (next >= book.tabs.Count)
+        {
+            next = 0;
+        }
+        TurnTo(book.tabs[next].firstPage / 2);
+    }
+
+    // Changes as soon as the page starts turning.
+    BookTab CurrentTab()
+    {
+        int current = spread;
+        if (turning)
+        {
+            current = nextSpread;
+        }
+        return book.pages[current * 2].tab;
+    }
+
+    void ChangeBook(CollectionBook newBook)
+    {
+        if (newBook != book)
+        {
+            book = newBook;
+            spread = 0;
+            turning = false;
         }
     }
 
     void OnGUI()
     {
-        if (!showing || Event.current.type != EventType.Repaint)
+        if (!open)
         {
             return;
         }
-        const float width = 740;
-        const float height = 520;
-        // Shrink to fit short windows too.
-        float scale = Mathf.Min(GameHud.Scale(), Screen.height / (height + 40));
+        // Sit in front of the other boxes and the centre dot, but behind the fade when sleeping.
+        GUI.depth = -5;
+        float scale = Mathf.Min(GameHud.Scale(), Screen.width / (BookWidth + 30));
+        scale = Mathf.Min(scale, Screen.height / (FullHeight + 30));
         Matrix4x4 oldMatrix = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
-        Rect box = new((Screen.width / scale - width) * .5f, (Screen.height / scale - height) * .5f, width, height);
-        GameHud.Panel(box, 1);
+        float left = (Screen.width / scale - BookWidth) * .5f;
+        float top = (Screen.height / scale - FullHeight) * .5f;
+        Rect cover = new(left, top + TabHeight, BookWidth, BookHeight);
 
-        string title = "FLYING BUGS";
-        string hint = "Q   Under stones";
-        if (page == BugHome.UnderStones)
+        if (Event.current.type == EventType.Repaint)
         {
-            title = "UNDER STONES";
-            hint = "Q   On trees";
+            GameHud.Fill(new Rect(0, 0, Screen.width / scale, Screen.height / scale), Color.black, .5f);
         }
-        else if (page == BugHome.OnTrees)
+        // The tabs are drawn first, so their bottom edge tucks in behind the cover.
+        TabRow(cover);
+        if (Event.current.type == EventType.Repaint)
         {
-            title = "ON TREES";
-            hint = "Q   Flying bugs";
+            BookDrawing.Cover(cover, book.cover);
+            DrawPages(cover);
         }
-        int found = 0;
-        int total = 0;
-        foreach (BugType bug in BugBook.All)
-        {
-            if (bug.home != page)
-            {
-                continue;
-            }
-            total++;
-            if (log.Find(bug.id) != null)
-            {
-                found++;
-            }
-        }
-        GameHud.Text(new Rect(box.x + 22, box.y + 14, 300, 24), title, 18, GameHud.Accent, 1, TextAnchor.MiddleLeft);
-        GameHud.Text(new Rect(box.xMax - 222, box.y + 14, 200, 24), found + " / " + total + " found", 14,
-            GameHud.Cream, 1, TextAnchor.MiddleRight);
-
-        GameHud.Text(new Rect(box.x + width * .5f - 100, box.y + 14, 200, 24), hint, 12, GameHud.Muted, 1,
-            TextAnchor.MiddleCenter);
-
-        if (page == BugHome.Air)
-        {
-            DrawSeason(Season.Spring, box.x + 22, box.y + 50);
-            DrawSeason(Season.Summer, box.x + 382, box.y + 50);
-            DrawSeason(Season.Autumn, box.x + 22, box.y + 282);
-            DrawSeason(Season.Winter, box.x + 382, box.y + 282);
-        }
-        else
-        {
-            DrawAllYear(page, box.x + 22, box.y + 50);
-        }
+        PageCorners(cover);
+        BookRow(cover);
         GUI.matrix = oldMatrix;
     }
 
-    // Two columns, filled from the top left.
-    void DrawAllYear(BugHome home, float x, float y)
+    void TabRow(Rect cover)
     {
-        GameHud.Text(new Rect(x, y, 330, 20), "ALL YEAR", 12, GameHud.Muted, 1, TextAnchor.MiddleLeft);
-        y += 26;
-        const int rows = 10;
-        int index = 0;
-        foreach (BugType bug in BugBook.All)
+        const float width = 120;
+        BookTab current = CurrentTab();
+        for (int i = 0; i < book.tabs.Count; i++)
         {
-            if (bug.home == home)
+            BookTab tab = book.tabs[i];
+            Rect area = new(cover.x + 20 + i * (width + 6), cover.y - TabHeight + BookDrawing.TabTuck, width, TabHeight);
+            if (tab == current)
             {
-                int column = index / rows;
-                int row = index % rows;
-                DrawBug(bug, x + column * 360, y + row * 38);
-                index++;
+                // The open tab stands taller.
+                area.y -= 6;
+                area.height += 6;
             }
+            if (Event.current.type == EventType.Repaint)
+            {
+                BookDrawing.Tab(area, tab.name + "   " + CountText(tab), tab.colour, tab == current);
+            }
+            if (GUI.Button(area, GUIContent.none, GUIStyle.none))
+            {
+                TurnTo(tab.firstPage / 2);
+            }
+        }
+        Rect close = new(cover.xMax - 50, cover.y - TabHeight + BookDrawing.TabTuck, 30, TabHeight);
+        if (Event.current.type == EventType.Repaint)
+        {
+            BookDrawing.Tab(close, "X", GameHud.Cream, true);
+        }
+        if (GUI.Button(close, GUIContent.none, GUIStyle.none))
+        {
+            Close();
         }
     }
 
-    void DrawSeason(Season season, float x, float y)
+    void PageCorners(Rect cover)
     {
-        GameHud.Text(new Rect(x, y, 330, 20), season.ToString().ToUpper(), 12, GameHud.Muted, 1, TextAnchor.MiddleLeft);
-        y += 26;
-        foreach (BugType bug in BugBook.All)
+        // Fits in the strip below the cards.
+        const float width = 60;
+        const float height = 24;
+        float y = cover.yMax - CoverEdge - height;
+        Rect back = new(cover.x + CoverEdge, y, width, height);
+        Rect forward = new(cover.xMax - CoverEdge - width, y, width, height);
+        if (Event.current.type == EventType.Repaint && !turning)
         {
-            if (bug.home == BugHome.Air && bug.season == season)
+            if (spread > 0)
             {
-                DrawBug(bug, x, y);
-                y += 38;
+                BookDrawing.Arrow(back, -1);
             }
+            if (spread < book.SpreadCount - 1)
+            {
+                BookDrawing.Arrow(forward, 1);
+            }
+        }
+        if (GUI.Button(back, GUIContent.none, GUIStyle.none))
+        {
+            TurnTo(spread - 1);
+        }
+        if (GUI.Button(forward, GUIContent.none, GUIStyle.none))
+        {
+            TurnTo(spread + 1);
         }
     }
 
-    void DrawBug(BugType bug, float x, float y)
+    // Every book, along the bottom. Click one to read it.
+    void BookRow(Rect cover)
     {
-        CollectionRecord record = log.Find(bug.id);
-        Color rarity = RarityColour(bug.rarity);
-        GameHud.Fill(new Rect(x, y + 3, 4, 28), rarity, 1);
-        if (record == null)
+        const float width = 130;
+        for (int i = 0; i < books.Count; i++)
         {
-            GameHud.Text(new Rect(x + 14, y, 190, 18), "???", 14, GameHud.Muted, 1, TextAnchor.MiddleLeft);
-            GameHud.Text(new Rect(x + 14, y + 17, 190, 16), bug.rarity.ToString(), 11, rarity, 1, TextAnchor.MiddleLeft);
+            CollectionBook other = books[i];
+            Rect area = new(cover.x + i * (width + 6), cover.yMax + 10, width, 24);
+            if (Event.current.type == EventType.Repaint)
+            {
+                // A null tab counts the whole book.
+                string text = other.title + "   " + CountText(other, null);
+                GameHud.Panel(area, 1);
+                Color colour = GameHud.Muted;
+                if (other == book)
+                {
+                    colour = GameHud.Accent;
+                }
+                GameHud.Text(area, text, 12, colour, 1, TextAnchor.MiddleCenter);
+            }
+            if (GUI.Button(area, GUIContent.none, GUIStyle.none))
+            {
+                ChangeBook(other);
+            }
+        }
+        if (Event.current.type == EventType.Repaint)
+        {
+            GameHud.Text(new Rect(cover.xMax - 320, cover.yMax + 10, 320, 24),
+                "A / D  Turn page     Q  Next tab     Tab  Close", 12, GameHud.Cream, 1, TextAnchor.MiddleRight);
+        }
+    }
+
+    string CountText(BookTab tab)
+    {
+        return CountText(book, tab);
+    }
+
+    string CountText(CollectionBook counted, BookTab tab)
+    {
+        int found = 0;
+        int total = 0;
+        foreach (BookPage page in counted.pages)
+        {
+            if (tab != null && page.tab != tab)
+            {
+                continue;
+            }
+            foreach (BookEntry entry in page.entries)
+            {
+                total++;
+                if (log.Find(entry.id) != null)
+                {
+                    found++;
+                }
+            }
+        }
+        return found + " / " + total;
+    }
+
+    void DrawPages(Rect cover)
+    {
+        if (!turning)
+        {
+            DrawPage(cover, spread * 2);
+            DrawPage(cover, spread * 2 + 1);
+            return;
+        }
+
+        int oldLeft = spread * 2;
+        int oldRight = oldLeft + 1;
+        int newLeft = nextSpread * 2;
+        int newRight = newLeft + 1;
+        // The turning page gets thinner until it stands straight up, then wider on the other side.
+        float width = Mathf.Max(.02f, Mathf.Abs(Mathf.Cos(turned * Mathf.PI)));
+        bool firstHalf = turned < .5f;
+        if (nextSpread > spread)
+        {
+            DrawPage(cover, oldLeft);
+            DrawPage(cover, newRight);
+            if (firstHalf)
+            {
+                DrawTurningPage(cover, oldRight, width);
+            }
+            else
+            {
+                DrawTurningPage(cover, newLeft, width);
+            }
         }
         else
         {
-            GameHud.Text(new Rect(x + 14, y, 190, 18), bug.name, 14, GameHud.Cream, 1, TextAnchor.MiddleLeft);
-            GameHud.Text(new Rect(x + 14, y + 17, 190, 16), bug.rarity.ToString(), 11, rarity, 1, TextAnchor.MiddleLeft);
-            GameHud.Text(new Rect(x + 200, y, 130, 18), "Biggest " + CollectionLog.SizeText(record.biggest), 12,
-                GameHud.Cream, 1, TextAnchor.MiddleRight);
-            GameHud.Text(new Rect(x + 200, y + 17, 130, 16), "Caught " + record.count, 11, GameHud.Muted, 1,
-                TextAnchor.MiddleRight);
+            DrawPage(cover, newLeft);
+            DrawPage(cover, oldRight);
+            if (firstHalf)
+            {
+                DrawTurningPage(cover, oldLeft, width);
+            }
+            else
+            {
+                DrawTurningPage(cover, newRight, width);
+            }
+        }
+    }
+
+    // Squashes a page towards the middle of the book.
+    void DrawTurningPage(Rect cover, int index, float width)
+    {
+        Matrix4x4 oldMatrix = GUI.matrix;
+        Vector3 middle = new(cover.center.x, 0, 0);
+        GUI.matrix = oldMatrix * Matrix4x4.Translate(middle) * Matrix4x4.Scale(new Vector3(width, 1, 1))
+            * Matrix4x4.Translate(-middle);
+        DrawPage(cover, index);
+        // Darker while it stands up, away from the light.
+        GameHud.Fill(PageArea(cover, index), Color.black, (1 - width) * .35f);
+        GUI.matrix = oldMatrix;
+    }
+
+    void DrawPage(Rect cover, int index)
+    {
+        BookPage page = null;
+        // The last page on the right can be missing.
+        if (index < book.pages.Count)
+        {
+            page = book.pages[index];
+        }
+        BookDrawing.Page(PageArea(cover, index), page, index + 1, index % 2 == 0, log);
+    }
+
+    static Rect PageArea(Rect cover, int index)
+    {
+        float x = cover.x + CoverEdge;
+        if (index % 2 == 1)
+        {
+            x += BookDrawing.PageWidth;
+        }
+        return new Rect(x, cover.y + CoverEdge, BookDrawing.PageWidth, BookDrawing.PageHeight);
+    }
+
+    void OnDisable()
+    {
+        if (open && walker != null)
+        {
+            Close();
+        }
+    }
+
+    // Pictures made from code stay in memory until they are destroyed.
+    void OnDestroy()
+    {
+        if (books == null)
+        {
+            return;
+        }
+        foreach (CollectionBook made in books)
+        {
+            foreach (BookPage page in made.pages)
+            {
+                foreach (BookEntry entry in page.entries)
+                {
+                    Destroy(entry.picture);
+                }
+            }
         }
     }
 }

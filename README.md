@@ -32,13 +32,21 @@ Once camp is set up, aim the centre dot at the hanging lantern or one of the thr
 
 Bugs turn up near you as you explore, depending on the season, time of day and weather. Aim the centre dot at one within reach and **left click** to catch it. Some fly off if you get too close.
 
-Hold **Tab** to see your collection log, with how many of each bug you've caught and your biggest. It's saved between runs. The full list of bugs is in the [bug guide](Docs/Collectables/Bugs.md).
+## Read your collection books
+
+Press **Tab** to open your collection log. Each group of collectables has its own book, and bugs are the first. Every bug has a card, which stays face down until you catch one. Then it shows a picture, the rarity, your biggest and how many you've caught.
+
+- **A** and **D**, the arrow keys, or the arrows in the page corners turn the page.
+- **Q**, or a click on a coloured tab, moves between Flying, Rocks and Trees.
+- **Tab**, **Escape** or the X closes the book.
+
+You stand still while reading, but time carries on. Finds are saved between runs. The full list of bugs is in the [bug guide](Docs/Collectables/Bugs.md).
 
 ## Look under stones
 
 Loose stones sit on patches of dark dirt, just off the trails and around camp. The three rocks by the campfire count too. Grey rocks without dirt are fixed scenery. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls out of the dirt slowly, and a message tells you when one does. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
 
-Each stone is checked once a day, and a short note tells you when it was empty or already checked. A new day, a new season or **Restart camp setup** puts every stone back, ready to look under again. For testing, **F1 → Refill bug spots** does it straight away, for stones and trees. While holding **Tab**, press **Q** to switch the log between flying bugs, bugs under stones and bugs on trees.
+Each stone is checked once a day, and a short note tells you when it was empty or already checked. A new day, a new season or **Restart camp setup** puts every stone back, ready to look under again. For testing, **F1 → Refill bug spots** does it straight away, for stones and trees.
 
 ## Check the trees
 

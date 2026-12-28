@@ -212,8 +212,7 @@ static class BugGuide
         Line(text, "3. Run **Forest → Update Bug Guide**.");
         Line(text, "4. Press F9 in Play to look through every bug in turn.");
         Line(text, "");
-        Line(text, "The log has room for five flying bugs per season, 20 under stones and 20 on trees. It needs a new layout before a season gets"
-            + " a sixth.");
+        Line(text, "The bug book needs no other changes. It adds a card for the new bug, and another page when one has more than six.");
     }
 
     static string Hour(float hour)

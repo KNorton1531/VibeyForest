@@ -117,7 +117,7 @@ Keep this short and simple.
 A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm each step with the owner before starting it.
 
 1. **Camp setup.** *Done as a prototype and liked by the owner.* Boat start, dragging the backpack, holding to unpack and build, objectives, compass and the debug skip.
-2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click, the log page on Tab and saving are first versions for the owner to judge. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones, the three campfire rocks and 8 crawling bugs are in as a first version. The owner asked for dirt under each stone to show where bugs come out. The last group is 8 bugs that rest on tree trunks and never move. The owner said bugs are done for now after these, so confirm what comes next.
+2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click and saving are first versions for the owner to judge. The owner asked for the log to become a set of books, one per group, with a tab for each type, turnable pages and cards that stay hidden until found. The bug book is in as a first version. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones, the three campfire rocks and 8 crawling bugs are in as a first version. The owner asked for dirt under each stone to show where bugs come out. The last group is 8 bugs that rest on tree trunks and never move. The owner said bugs are done for now after these, so confirm what comes next.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.
@@ -129,7 +129,7 @@ A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm 
 ### Before first finds
 
 - How you catch a bug for good. A click works for now, and a hold or a net are still options.
-- What the collection log should finally look like. Holding Tab shows a plain page for now.
+- Whether the bug book is the right look for every group. Cards give nothing away until found, not even the rarity.
 - Whether camp setup should stay finished once it's done. Only the collection log is saved.
 - Whether objectives and the compass continue after camp setup, and for what.
 

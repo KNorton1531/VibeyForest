@@ -17,3 +17,4 @@ Follow the bugs as the example:
 3. **Ids that never change.** They start with the group, such as `bug.red-admiral`. The collection log saves them.
 4. **The same five rarities.** Common, Uncommon, Rare, Legendary and Mythic.
 5. **The same collection log.** `CollectionLog.cs` saves an id, how many you found and the biggest. It doesn't care which group the id is from.
+6. **Its own book.** `BugPages.cs` turns the bug list into a book with tabs. Write one like it for a new group and add it in `CollectionPage.cs`.
