@@ -216,8 +216,13 @@ public sealed class ForestPreview : MonoBehaviour
         int minutes=Mathf.FloorToInt(clock.Hour*60);
         Text(new Rect(18,38,115,40),$"{minutes/60:00}:{minutes%60:00}",30,pale);
         Text(new Rect(123,40,220,36),$"{clock.Current}    /    Day {clock.Day}",16,accent);
-        float hour=GUI.HorizontalSlider(new Rect(18,87,326,22),clock.Hour,0,24f);
-        if (Mathf.Abs(hour-clock.Hour)>.0001f) { clock.SetHour(hour); clock.paused=true; }
+        float dayHour=(float)clock.DayHour;
+        float hour=GUI.HorizontalSlider(new Rect(18,87,326,22),dayHour,ForestTime.DayStart,ForestTime.DayEnd);
+        if (Mathf.Abs(hour-dayHour)>.0001f)
+        {
+            clock.SetHour(hour);
+            clock.paused=true;
+        }
         for(int i=0;i<4;i++)
         {
             if(Button(18+83*i,110,77,times[i],Mathf.Abs(clock.Hour-hours[i])<.01f))
@@ -232,7 +237,7 @@ public sealed class ForestPreview : MonoBehaviour
         for(int i=0;i<3;i++)
             if(Button(147+i*68,150,61,speeds[i]+"x",clock.speed==speeds[i])) clock.speed=speeds[i];
         Text(new Rect(18,195,310,22),"SEASON    /    F4 TO CYCLE",12,muted);
-        if(Button(18,266,326,"Sleep to 07:00    /    Next season")) clock.SleepOvernight();
+        if(Button(18,266,326,"Sleep to 06:00    /    Next season")) clock.SleepOvernight();
         var picture=clock.walker.picture;
         Text(new Rect(18,310,310,22),"HANDHELD    /    F6 TOGGLE    F7 SIZE",12,muted);
         if(Button(18,338,77,"Original",!picture.enabled)) picture.enabled=false;

@@ -7,10 +7,15 @@ public enum Season { Spring, Summer, Autumn, Winter }
 [DefaultExecutionOrder(-100)]
 public sealed class ForestTime : MonoBehaviour
 {
+    // Each day runs from 6 in the morning to 1 the next morning, then the next day starts.
+    public const float DayStart = 6;
+    public const float DayEnd = 25;
+
     public Light sun;
     public ForestWalker walker;
     public Vector3 lantern;
     public Transform movingLantern;
+    [Tooltip("Real minutes from 6am to 1am.")]
     [Min(.1f)] public float minutesPerDay = 12;
     [Range(0,24)] public float startHour = 16;
     public Season initialSeason = Season.Autumn;
@@ -20,9 +25,12 @@ public sealed class ForestTime : MonoBehaviour
     public bool Frozen => paused || held;
     public float speed = 1;
     public Season Current { get; private set; }
-    public double Hours { get; private set; }
+    public double Hours { get; private set; } = DayStart;
     public float Hour => (float)(Hours % 24);
-    public int Day => 1 + (int)(Hours / 24);
+    // Changes at 6 in the morning, so just after midnight is still the same day.
+    public int Day => 1 + (int)Math.Floor((Hours - DayStart) / 24);
+    // Goes from 6 to 25, so 24.5 is half past midnight.
+    public double DayHour => Hours - (Day - 1) * 24.0;
     // Starts again at 1 whenever the season changes.
     public int DayOfSeason => Day - seasonFirstDay + 1;
     public bool MenuOpen { get; private set; }
@@ -31,7 +39,7 @@ public sealed class ForestTime : MonoBehaviour
 
     void Awake()
     {
-        Hours = startHour;
+        SetHour(startHour);
         Current = initialSeason;
         Apply();
     }
@@ -40,17 +48,40 @@ public sealed class ForestTime : MonoBehaviour
 
     public void Tick(double seconds)
     {
-        if (!Frozen) Hours += seconds * speed * 24 / (60 * Math.Max(.1, minutesPerDay));
+        if (!Frozen)
+        {
+            MoveForward(seconds * speed * (DayEnd - DayStart) / (60 * Math.Max(.1, minutesPerDay)));
+        }
     }
 
-    public void SetHour(float hour) => Hours = Math.Floor(Hours / 24) * 24 + Mathf.Clamp(hour,0,23.999f);
+    void MoveForward(double hours)
+    {
+        while (DayHour + hours >= DayEnd)
+        {
+            // Skip from 1am to 6am. The season stays the same.
+            hours -= DayEnd - DayHour;
+            Hours = Day * 24.0 + DayStart;
+        }
+        Hours += hours;
+    }
+
+    public void SetHour(float hour)
+    {
+        if (hour <= DayEnd - 24)
+        {
+            // Just after midnight belongs to the end of the day.
+            hour += 24;
+        }
+        Hours = (Day - 1) * 24.0 + Mathf.Clamp(hour, DayStart, DayEnd - .001f);
+    }
+
     public void TogglePause()
     {
         paused = !Frozen;
         held = false;
     }
 
-    public void AdvanceHour() => Hours += 1;
+    public void AdvanceHour() => MoveForward(1);
     public void AdvanceDay() => Hours += 24;
     public void SelectSeason(Season value)
     {
@@ -63,10 +94,10 @@ public sealed class ForestTime : MonoBehaviour
 
     public void NextSeason() => SelectSeason((Season)(((int)Current + 1) % 4));
 
-    // The sleep action is deliberately separate from midnight and debug time changes.
+    // The sleep action is deliberately separate from staying up until 1am and debug time changes.
     public void SleepOvernight()
     {
-        Hours = Day * 24.0 + 7;
+        Hours = Day * 24.0 + DayStart;
         NextSeason();
     }
 
@@ -94,7 +125,13 @@ public sealed class ForestTime : MonoBehaviour
 
     public void Apply(float elapsed = 0)
     {
-        Weather.Apply(Hours, Current, elapsed);
+        // The forecast changes at midnight, so keep the evening's weather until the day ends.
+        double weatherHours = Hours;
+        if (Hour < DayStart)
+        {
+            weatherHours = Day * 24.0 - .01;
+        }
+        Weather.Apply(weatherHours, Current, elapsed);
         Weather.UpdateParticles(Current);
         float phase = (Hour - 6) * Mathf.PI / 12;
         float altitude = Mathf.Sin(phase);

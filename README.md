@@ -38,7 +38,7 @@ For testing, press **F9** to bring out each bug in turn, right in front of you. 
 
 ## Time, season and weather
 
-The box in the top left shows the time in ten minute steps, the season, how many days into it you are, and the weather. The day count starts again at 1 when the season changes. The box hides while F1 is open.
+The box in the top left shows the time in ten minute steps, the season, how many days into it you are, and the weather. The day count starts again at 1 when the season changes. The box says **Paused** when time is stopped by F1 or F2, and hides while F1 is open.
 
 ## Handheld picture
 
@@ -54,7 +54,7 @@ The game matches your monitor's refresh rate by default. Open **F1** to switch b
 
 Press **F1** in Play mode or the Windows player. Pick a time preset or drag the slider to hold that light, then switch seasons. F1 or Escape closes the panel and returns mouse look. F2 pauses or resumes time independently of walking. It also ends the hold during camp setup. F3 adds an hour, F4 changes season, F5 jumps to noon.
 
-Start in autumn at 16:00. A full day takes 12 real minutes at 1×. Midnight keeps the season. **Sleep to 07:00** simulates the next morning and changes the season instantly. No bed interaction is required.
+Start in autumn at 16:00. Each day runs from 06:00 to 01:00 and takes 12 real minutes at 1×. At 01:00 the next morning starts at 06:00 in the same season. **Sleep to 06:00** simulates the next morning and changes the season instantly. No bed interaction is required.
 
 Open **F1 → Weather** to preview rain or snow, cloud cover and wind. Moving a slider switches to Manual. Select **Auto** and use **Next day** to compare season-weighted daily forecasts. Clear days stay dry. On cloudy days, winter can get snow and the other seasons can get rain.
 

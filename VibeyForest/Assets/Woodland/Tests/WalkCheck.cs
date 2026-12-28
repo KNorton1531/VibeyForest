@@ -108,15 +108,18 @@ public sealed class WalkCheck : MonoBehaviour
         clock.paused=false;
         int today=clock.Day;
         clock.Tick(.1);
-        Check(clock.Day==today+1 && clock.Hour<.01 && clock.Current==Season.Winter,"midnight");
+        Check(clock.Day==today && clock.Hour<.01 && clock.Current==Season.Winter,"midnight");
+        clock.SetHour(24.999f);
+        clock.Tick(.1);
+        Check(clock.Day==today+1 && Mathf.Abs(clock.Hour-6)<.01f && clock.Current==Season.Winter,"day ends at 1am");
         clock.Tick(clock.minutesPerDay*60*5);
         Check(clock.Day==today+6 && clock.Current==Season.Winter,"multi-day skip");
         double start=clock.Hours;
         for(int i=0;i<600;i++) clock.Tick(1d/60);
-        Check(System.Math.Abs(clock.Hours-start-4d/clock.minutesPerDay)<.00001,"frame rate");
+        Check(System.Math.Abs(clock.Hours-start-19d/6/clock.minutesPerDay)<.00001,"frame rate");
         clock.paused=true;
         clock.SleepOvernight();
-        Check(clock.Current==Season.Spring && clock.Hour==7 && clock.Day==today+7 && clock.paused,"sleep");
+        Check(clock.Current==Season.Spring && clock.Hour==6 && clock.Day==today+7 && clock.paused,"sleep");
         clock.SelectSeason(Season.Autumn);
         foreach(int hour in new[]{6,18,0})
         {

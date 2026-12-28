@@ -98,7 +98,7 @@ The owner approved the result in `07924b6`. Use it as the visual reference for t
 
 ## 03–04 · One clock, four appearances
 
-ForestTime on the generated root owns a double-precision elapsed hour count. Its day and hour derive from that value. The starting hour, season and real minutes per day are editable. Sunrise and sunset are 06:00 and 18:00. SleepOvernight advances to 07:00 on the following day and steps one season. Midnight and manual hour changes never change seasons. A future sleep interaction can call the same method.
+ForestTime on the generated root owns a double-precision elapsed hour count. Its day and hour derive from that value. A day runs from 06:00 to 01:00, then jumps to 06:00 on the next day. The day number changes at 06:00, not midnight. The starting hour, season and real minutes from 06:00 to 01:00 are editable. Sunrise and sunset are 06:00 and 18:00. SleepOvernight advances to 06:00 on the following day and steps one season. Midnight, the end of the day and manual hour changes never change seasons. A future sleep interaction can call the same method.
 
 The C# generator stores surface IDs in vertex colour alpha. Keep Geometry.cs and Canopy.shader IDs aligned. The shader changes lighting, sky, lake, lantern and seasonal colours with global values. Colour, shadow and depth passes hide the same optional foliage. Do not regenerate on Play, redraw the shore or replace colliders when switching looks.
 
@@ -112,7 +112,7 @@ The C# generator stores surface IDs in vertex colour alpha. Keep Geometry.cs and
 
 The panel provides 1×, 4× and 12× playback. The slider and dawn, noon, dusk and midnight buttons freeze the clock. Resume explicitly afterwards. The seasonal buttons and sleep preserve pause. These controls are for Editor and review builds.
 
-Run the Windows player with the verification arguments above. WalkCheck additionally verifies pause, midnight, a multi-day skip, elapsed time, winter sleep into spring, unchanged collider positions and player position. It captures four noon seasons and three lighting presets, then runs the outward loop in autumn at noon and the reverse loop at winter midnight.
+Run the Windows player with the verification arguments above. WalkCheck additionally verifies pause, midnight, the end of the day at 01:00, a multi-day skip, elapsed time, winter sleep into spring, unchanged collider positions and player position. It captures four noon seasons and three lighting presets, then runs the outward loop in autumn at noon and the reverse loop at winter midnight.
 ## 05 · Review evidence
 
 When the owner asks for a tested build:

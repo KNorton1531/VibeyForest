@@ -27,6 +27,8 @@ Slight fantasy is welcome when it adds fun, such as a gadget that pauses time at
 | Collection logs and items you own | What is hiding under stones and logs |
 | | Weather and events |
 
+Each day runs from 6am to 1am, chosen by the owner on 28 December 2026.
+
 The island's land stays the same so players get to know it. The lake is the barrier around it.
 
 ## Finding things

@@ -100,13 +100,17 @@ public sealed class WorldHud : MonoBehaviour
 
     string TimeText()
     {
-        // Move in ten minute steps, because game minutes pass twice a second.
+        // Move in ten minute steps, so the numbers don't flicker by.
         int minutes = Mathf.FloorToInt(clock.Hour * 6) * 10;
         return $"{minutes / 60:00}:{minutes % 60:00}";
     }
 
     string PartOfDay()
     {
+        if (clock.paused)
+        {
+            return "Paused";
+        }
         if (clock.Hour < 5 || clock.Hour >= 21)
         {
             return "Night";

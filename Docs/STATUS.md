@@ -1,10 +1,10 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Flying bugs and a time, season and weather box added on World-dev. Waiting for the owner to play them.
+28 December 2026 · Days now run from 6am to 1am on World-dev. Waiting for the owner to play them.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the latest change](#latest-change--time-season-and-weather-box).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for days from 6am to 1am. See [the latest change](#latest-change--days-from-6am-to-1am).
 - **Next action.** The owner plays the bugs and says what to change. Open questions are under [Before first finds](IDEAS.md#before-first-finds). Bugs under stones are only a suggestion.
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
@@ -28,7 +28,8 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Performance tools.** F8 readout, `-showFps` logging, and a frame limit with F1 buttons.
 
 - **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch, a log page on Tab and saved records. [Details](#earlier-change--flying-bugs)
-- **Time, season and weather box.** Top left, always on. [Details](#latest-change--time-season-and-weather-box)
+- **Time, season and weather box.** Top left, always on. [Details](#earlier-change--time-season-and-weather-box)
+- **Days from 6am to 1am.** [Details](#latest-change--days-from-6am-to-1am)
 
 There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
@@ -60,11 +61,22 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Time, season and weather box
+## Latest change · Days from 6am to 1am
+
+- **Owner request.** "The clock doesn't seem to go past 7pm. Can we make the days go from 6am - 1am"
+- **Why it stopped at 7pm.** Not confirmed. Play had already ended when this was checked, so the live clock couldn't be read. Nothing in the code stops the clock at 19:00, the saved scene has time running at normal speed, and the Editor log shows no script errors from the last Play session. The likely cause is that time was paused. Dragging the F1 time slider, picking an F1 time preset and pressing F2 all pause it, and the box didn't show that.
+- **What changed.** A day runs from 06:00 to 01:00, then jumps to 06:00 the next day in the same season. The day number changes at 06:00 instead of midnight. The F1 slider covers the same hours, and sleeping wakes at 06:00. The box says **Paused** when time is stopped by F1 or F2. The rules are `DayStart` and `DayEnd` in `ForestTime.cs`.
+- **Agent's choices, not confirmed by the owner.** A day still takes 12 real minutes, so each hour is a little longer than before. 1am jumps straight to 6am with no fade, and the player stays where they are. The evening's weather holds past midnight.
+- **Bugs.** Their hours in `BugBook.cs` are unchanged. Hours between 1am and 6am never happen now, so the Dawnglass Mayfly (4 to 9) only has 6 to 9.
+- **Checked.** The open Unity 6000.7.1f1 Editor recompiled the scripts after the edits, and its log shows the build succeeded with no C# errors or warnings. Ten clock checks on that compiled code, run outside Unity, passed. They covered running past 19:00, midnight keeping the day, 1am becoming 6am the next day, a five day skip, clock speed, **F3**, **Next day** and sleeping after midnight. The weather rule, slider and Paused label only compiled.
+- **Not run.** No Play session, build or `-checkWalk`. The WalkCheck tests were updated for the new day but not run.
+- **Playtest request.** Let time run past 7pm and midnight to 1am, and check that it becomes 06:00 the next day. Press F2 and check that the box says Paused. If the clock sticks again without saying Paused, stay in Play and tell the agent.
+
+## Earlier change · Time, season and weather box
 
 - **Owner request.** Show the time of day, the day in the season and the current weather on screen.
 - **What it does.** A small box in the top left has the time in ten minute steps, the part of the day, the season and its day, the weather in words and a pixel weather icon. It hides while F1 is open, because that panel uses the same corner and shows the same details. The code is in `WorldHud.cs`. ForestPreview creates it, so the scene didn't change.
-- **Day of the season.** `ForestTime.DayOfSeason` starts again at 1 whenever the season changes. Sleeping still moves to the next season every time, so the count only passes 1 when the player stays up past midnight or uses **Next day** in F1. How long a season lasts is still an open question in the [idea sheet](IDEAS.md).
+- **Day of the season.** `ForestTime.DayOfSeason` starts again at 1 whenever the season changes. Sleeping still moves to the next season every time, so the count only passes 1 when the player stays up until the day ends, now 1am, or uses **Next day** in F1. How long a season lasts is still an open question in the [idea sheet](IDEAS.md).
 - **Agent's choices, not confirmed by the owner.** The corner, 24-hour time, ten minute steps, wording and icons. Cloud, mist and wind use the same limits as the bugs.
 - **Checked.** The open Unity 6000.7.1f1 Editor recompiled the scripts after they were added, and its log shows the build succeeded with no C# errors or warnings. The icons and layout were drawn as a flat picture outside Unity.
 - **Not run.** No Play session, build or `-checkWalk`. How the box looks over the forest is untested.
