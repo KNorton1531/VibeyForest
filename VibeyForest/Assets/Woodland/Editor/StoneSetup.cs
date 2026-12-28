@@ -52,6 +52,7 @@ static partial class Woodland
 
     static void AddStones(ForestTime clock)
     {
+        Mesh shape = StoneShape();
         // Always the same places.
         random = new System.Random(2812);
         Trace();
@@ -83,23 +84,10 @@ static partial class Woodland
         field.clock = clock;
         field.grabber = clock.walker.GetComponent<CampGrabber>();
         field.spawner = root.Find(BugsName).GetComponent<BugSpawner>();
-        Transform props = root.Find(PropsName);
-        Transform rock = props.Find("Medium granite (9 kg)");
         List<LooseStone> stones = new();
         for (int i = 0; i < spots.Count; i++)
         {
-            stones.Add(AddStone(group.transform, rock, spots[i], i + 1));
-        }
-        // The rocks by the campfire look the same, so they can hide bugs too.
-        foreach (string name in new[] { "Small granite (3 kg)", "Medium granite (9 kg)", "Heavy granite (28 kg)" })
-        {
-            GameObject campRock = props.Find(name).gameObject;
-            LooseStone stone = campRock.GetComponent<LooseStone>();
-            if (!stone)
-            {
-                stone = campRock.AddComponent<LooseStone>();
-            }
-            stones.Add(stone);
+            stones.Add(AddStone(group.transform, shape, spots[i], i + 1));
         }
         field.stones = stones.ToArray();
         AddDirt(group.transform, stones);
@@ -111,6 +99,8 @@ static partial class Woodland
     {
         points.Clear();
         colors.Clear();
+        // The ragged edges always come out the same.
+        random = new System.Random(2813);
         MeshCollider ground = root.Find("Moss and trail").GetComponent<MeshCollider>();
         foreach (LooseStone stone in stones)
         {
@@ -172,9 +162,9 @@ static partial class Woodland
         return hit.point + Vector3.up * .015f;
     }
 
-    static LooseStone AddStone(Transform group, Transform rock, Vector3 spot, int number)
+    static LooseStone AddStone(Transform group, Mesh shape, Vector3 spot, int number)
     {
-        // The rock mesh is .37 m across from its middle.
+        // The shape is .37 m across from its middle.
         float scale = R(.72f, 1);
         Vector3 up = GroundUp(spot.x, spot.z);
         GameObject stone = new("Loose stone " + number);
@@ -183,15 +173,24 @@ static partial class Woodland
         stone.transform.position = spot + up * .07f * scale;
         stone.transform.rotation = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0, R(0, 360), 0);
         stone.transform.localScale = Vector3.one * scale;
-        Mesh mesh = rock.GetComponent<MeshFilter>().sharedMesh;
-        stone.AddComponent<MeshFilter>().sharedMesh = mesh;
-        stone.AddComponent<MeshRenderer>().sharedMaterial = rock.GetComponent<MeshRenderer>().sharedMaterial;
+        stone.AddComponent<MeshFilter>().sharedMesh = shape;
+        stone.AddComponent<MeshRenderer>().sharedMaterial = material;
         MeshCollider collider = stone.AddComponent<MeshCollider>();
-        collider.sharedMesh = mesh;
+        collider.sharedMesh = shape;
         collider.convex = true;
         float kilograms = Mathf.Round(6 * scale * scale * scale * 2) / 2;
         CampBody(stone, kilograms).isKinematic = true;
         return stone.AddComponent<LooseStone>();
+    }
+
+    // One grey boulder, shared by every loose stone.
+    static Mesh StoneShape()
+    {
+        points.Clear();
+        colors.Clear();
+        random = new System.Random(2811);
+        Boulder(Vector3.zero, new Vector3(1, .72f, .86f) * .37f, C(0x858782, 1, Surface.Stone));
+        return BakeMesh("Loose stone");
     }
 
     static void TryPlaces(List<Vector3> spots, List<Vector3> bigStones, Func<Vector2> choose)

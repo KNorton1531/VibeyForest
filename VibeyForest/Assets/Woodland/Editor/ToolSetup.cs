@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Adds the pickaxe, net and shovel to the player's hand, and the wheel to choose one.
+// Adds the pickaxe, net and shovel to the player's hand. HeldTools shows one when it's needed.
 static partial class Woodland
 {
     const string HandName = "Tool hand";
@@ -58,7 +58,6 @@ static partial class Woodland
         var tools = walker.gameObject.AddComponent<HeldTools>();
         tools.walker = walker;
         tools.grabber = camp.grabber;
-        tools.catcher = catcher;
         tools.objectives = camp.objectives;
         tools.upgrades = camp.upgrades;
         tools.hand = hand;
@@ -72,14 +71,8 @@ static partial class Woodland
             model.SetActive(false);
         }
 
-        var wheel = walker.gameObject.AddComponent<ToolWheel>();
-        wheel.walker = walker;
-        wheel.grabber = camp.grabber;
-        wheel.tools = tools;
-
         catcher.tools = tools;
-        opening.GetComponent<InventoryBar>().tools = tools;
-        opening.GetComponentInChildren<SupplyDrop>(true).tools = tools;
+        opening.GetComponent<InventoryPage>().tools = tools;
     }
 
     // Every tool points up, with the hand at 0 and the front facing +Z.

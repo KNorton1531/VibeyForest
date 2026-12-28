@@ -411,8 +411,6 @@ public sealed class WalkCheck : MonoBehaviour
                 float motion=(body.worldCenterOfMass-before).magnitude;
                 Debug.Log($"Grab {body.name}: moved {motion:F2} m, lifted {lift:F2} m.");
                 Check(motion>.11f,"moves "+body.name);
-                if(body.mass<4 && !chain) Check(lift>.35f,"small rock lifts");
-                if(body.mass>25) Check(lift<.30f,"heavy rock stays low");
                 if(body==clock.movingLantern.GetComponentInParent<Rigidbody>())
                 {
                     Check(chain && Vector3.Distance(body.transform.TransformPoint(chain.anchor),chain.connectedAnchor)<.08f,

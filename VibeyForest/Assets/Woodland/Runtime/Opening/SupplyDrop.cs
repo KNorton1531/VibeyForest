@@ -8,7 +8,6 @@ public sealed class SupplyDrop : MonoBehaviour
 {
     public CampSetup camp;
     public BugCatcher catcher;
-    public HeldTools tools;
     public GameObject model;
     public GameObject parachute;
     public BoxCollider box;
@@ -153,8 +152,7 @@ public sealed class SupplyDrop : MonoBehaviour
     {
         if (task == CampTask.OpenTools)
         {
-            tools.Select(ToolKind.Net);
-            camp.ShowMessage("A pickaxe, a bug net and a shovel! Hold Q to choose a tool.", messageSeconds);
+            camp.ShowMessage("A pickaxe, a bug net and a shovel! Click a bug to try the net.", messageSeconds);
         }
         else
         {

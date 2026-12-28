@@ -5,9 +5,9 @@ using UnityEngine;
 // Add new kinds of item to the end, because these are saved as numbers.
 public enum ItemKind { Bug, Bone }
 
-// One space in the bar. It always holds a single item.
+// One thing the player is carrying. Items never stack, because each has its own size.
 [Serializable]
-public sealed class InventorySpace
+public sealed class InventoryItem
 {
     public ItemKind kind;
     public string id;
@@ -20,92 +20,90 @@ public sealed class InventorySpace
 [Serializable]
 public sealed class InventorySave
 {
-    public List<InventorySpace> spaces = new();
+    // Called spaces because older saves use that name.
+    public List<InventoryItem> spaces = new();
 }
 
-// Everything the player is carrying. Tools are kept separately and never take up a space.
+// Everything the player is carrying. There is no limit. Tools are kept separately, in HeldTools.
 public sealed class Inventory : MonoBehaviour
 {
     const string FileName = "inventory";
 
-    public CampUpgrades upgrades;
-    [Min(1)] public int startSpaces = 3;
-
     InventorySave save = new();
 
-    public List<InventorySpace> Spaces => save.spaces;
-    public bool IsFull => save.spaces.Count >= SpaceCount;
-
-    public int SpaceCount
-    {
-        get
-        {
-            int count = startSpaces;
-            if (upgrades.Has(UpgradeBook.FirstPocket))
-            {
-                count++;
-            }
-            if (upgrades.Has(UpgradeBook.SecondPocket))
-            {
-                count++;
-            }
-            return count;
-        }
-    }
+    public List<InventoryItem> Items => save.spaces;
 
     void OnEnable()
     {
         save = SaveFile.Read<InventorySave>(FileName);
-        SplitStacks();
+        SplitStacks(save);
     }
 
     // Older saves kept up to five of the same bug in one space. Give each its own, so none are lost.
-    // This can fill more spaces than the player has, and the bar shows the extra ones.
-    void SplitStacks()
+    public static void SplitStacks(InventorySave save)
     {
-        List<InventorySpace> split = new();
-        foreach (InventorySpace space in save.spaces)
+        List<InventoryItem> split = new();
+        foreach (InventoryItem item in save.spaces)
         {
-            if (space.sizes.Count == 0)
+            if (item.sizes.Count == 0)
             {
-                split.Add(space);
+                split.Add(item);
                 continue;
             }
-            foreach (float size in space.sizes)
+            foreach (float size in item.sizes)
             {
-                split.Add(MakeSpace(space.kind, space.id, size));
+                split.Add(MakeItem(item.kind, item.id, size));
             }
         }
         save.spaces = split;
     }
 
-    static InventorySpace MakeSpace(ItemKind kind, string id, float size)
+    static InventoryItem MakeItem(ItemKind kind, string id, float size)
     {
-        InventorySpace space = new();
-        space.kind = kind;
-        space.id = id;
-        space.size = size;
-        return space;
+        InventoryItem item = new();
+        item.kind = kind;
+        item.id = id;
+        item.size = size;
+        return item;
     }
 
-    // Returns false when there is no room.
-    public bool Add(ItemKind kind, string id, float size)
+    public void Add(ItemKind kind, string id, float size)
     {
-        if (IsFull)
-        {
-            return false;
-        }
-        save.spaces.Add(MakeSpace(kind, id, size));
+        save.spaces.Add(MakeItem(kind, id, size));
         SaveFile.Write(FileName, save);
-        return true;
     }
 
-    // Takes items out, oldest first, and hands them over. Anything past the limit stays.
-    public List<InventorySpace> Take(int most)
+    // How many of one kind the player is carrying.
+    public int Count(ItemKind kind)
     {
-        int count = Mathf.Min(most, save.spaces.Count);
-        List<InventorySpace> taken = save.spaces.GetRange(0, count);
-        save.spaces.RemoveRange(0, count);
+        int count = 0;
+        foreach (InventoryItem item in save.spaces)
+        {
+            if (item.kind == kind)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // Takes out items of one kind, oldest first, and hands them over. Everything else stays.
+    public List<InventoryItem> Take(ItemKind kind, int most)
+    {
+        List<InventoryItem> taken = new();
+        List<InventoryItem> kept = new();
+        foreach (InventoryItem item in save.spaces)
+        {
+            if (item.kind == kind && taken.Count < most)
+            {
+                taken.Add(item);
+            }
+            else
+            {
+                kept.Add(item);
+            }
+        }
+        save.spaces = kept;
         SaveFile.Write(FileName, save);
         return taken;
     }

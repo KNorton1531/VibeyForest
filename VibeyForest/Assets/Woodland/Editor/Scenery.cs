@@ -213,15 +213,4 @@ static partial class Woodland
         body.angularDamping=.9f;
         return body;
     }
-
-    static void CampRock(string name,float x,float z,float radius,float kg)
-    {
-        V p=P(x,z)+V.up*(radius*.72f+.035f);
-        Boulder(p,new V(1,.72f,.86f)*radius,C(0x858782,1,Surface.Stone));
-        var go=Bake(name,origin:p);
-        var collider=go.AddComponent<MeshCollider>();
-        collider.sharedMesh=go.GetComponent<MeshFilter>().sharedMesh;
-        collider.convex=true;
-        CampBody(go,kg);
-    }
 }

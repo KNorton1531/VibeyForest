@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Something that jumps out of a hole, hangs in the air for a moment and then goes in the bag.
+// Something that jumps out of a hole, hangs in the air for a moment and then goes in the inventory.
 public sealed class FindPop : MonoBehaviour
 {
     const float RiseSeconds = .35f;

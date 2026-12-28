@@ -147,7 +147,7 @@ CampGrabber raycasts through the centre of the player camera. The first collider
 
 The post is fixed. The lantern's joint keeps the chain attached, and the shader glow follows the lantern. Moving bodies use local coordinates for their surface detail so the texture follows their rotation and translation. Terrain and scenery still use world-space detail.
 
-WalkCheck exercises the aim ray, motion, lift limits, release, lantern attachment, glow anchor and local shader mapping. Check button feel and the texture in motion during an interactive session.
+WalkCheck exercises the aim ray, motion, release, lantern attachment, glow anchor and local shader mapping. Check button feel and the texture in motion during an interactive session.
 
 ### Camp setup
 
@@ -165,7 +165,7 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 
 ### Flying bugs
 
-**Forest → Install Stones** adds a Loose stones object to the saved Woodland scene, with 18 stones in fixed places and a patch of dirt under each. It also adds the three campfire rocks. It needs Bugs first, replaces the first version that had no dirt, does nothing if the current version is already there, and full assembly adds it too. To place them again, delete Loose stones, save, and run it. The percent of stones that hide a bug is **Bug Chance** on that object.
+**Forest → Install Stones** adds a Loose stones object to the saved Woodland scene, with 18 stones in fixed places and a patch of dirt under each. It needs Bugs first, replaces the first version that had no dirt, does nothing if the current version is already there, and full assembly adds it too. To place them again, delete Loose stones, save, and run it. The percent of stones that hide a bug is **Bug Chance** on that object.
 
 **Forest → Install Tree Bugs** adds a Tree bugs object to the saved Woodland scene, with the 30 places on tree trunks where a bug can rest. They are measured from the visible bark, face the trail and avoid branches and birch marks. It needs Bugs first, does nothing if it is already there, and full assembly adds it too. To find the places again, delete Tree bugs, save, and run it. **Bugs Per Day** on that object is how many trees have a bug.
 
@@ -175,31 +175,32 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 - **Spawn rules.** BugOdds has the rarity chances, weather checks and the liked weather bonus. It doesn't touch the scene, so it can be tested on its own.
 - **Tuning.** BugSpawner has how many bugs, how often it rolls, how far away they appear and how much bigger than life they are drawn. BugCatcher has the reach and aim radius.
 - **Models.** BugModel builds each bug from code with the shared Forest material. Glowing parts use the Flame surface ID, so keep `GlowSurface` in step with `Woodland.Surface`.
-- **Books.** CollectionPage opens the books on Tab, turns pages and handles clicks. BookDrawing draws the cover, pages and cards. CollectionBook holds the tabs and pages, six cards to a page, and knows nothing about bugs. BugPages fills in the bug book from BugBook. BugPicture draws each card's picture from the BugModel shape, so new bugs need no artwork.
+- **Books.** CollectionPage opens the books on R, turns pages and handles clicks. BookDrawing draws the cover, pages and cards. CollectionBook holds the tabs and pages, six cards to a page, and knows nothing about bugs. BugPages fills in the bug book from BugBook. BugPicture draws each card's picture from the BugModel shape, so new bugs need no artwork.
 - **Another book.** Write a class like BugPages for the new group and add its book in `CollectionPage.MakeBooks`. It then appears in the row under the open book.
 - **Saving.** CollectionLog writes `collection.json` to `Application.persistentDataPath`. The Editor and the Windows build share it. Delete the file to start the log again.
 - **Testing.** F9 shows each bug in turn. `-checkWalk` runs without any bugs.
 
 ### Opening days
 
-**Forest → Install Opening Days** adds an Opening days object to the saved Woodland scene and links the inventory, upgrades, supply crate and laptop to what is already there. It needs Stones and the Specimen Crate first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Opening days, save, and run it. The code is in Editor/OpeningSetup.cs, Runtime/Inventory and Runtime/Opening.
+**Forest → Install Opening Days** adds an Opening days object to the saved Woodland scene and links the inventory, upgrades, supply crate and laptop to what is already there. It needs Stones and the Deposit Sites first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Opening days, save, and run it. The code is in Editor/OpeningSetup.cs, Runtime/Inventory and Runtime/Opening.
 
-- **Inventory.** Inventory.cs holds the spaces, one item in each. Loading splits up any stacks from older saves. For a new kind of item, add an ItemKind at the end and draw it in InventoryBar.
-- **Upgrades.** Add one to UpgradeBook.cs, then check `upgrades.Has(id)` in the thing it changes.
+- **Inventory.** Inventory.cs holds the items, with no limit. Loading splits up any stacks from older saves. InventoryPage draws the grid on Tab. For a new kind of item, add an ItemKind at the end, and add its picture and details to InventoryPage.
+- **Upgrades.** Add one to UpgradeBook.cs, then check `upgrades.Has(id)` in the thing it changes. The two old pocket upgrades are gone. CampUpgrades takes them out of older saves once and pays back their 80 and 160 credits.
 - **Supply crate.** One object is used for both deliveries. It falls when its objective comes up. Landing spots are trail points, so they can always be reached.
 - **Saves.** opening.json, inventory.json and upgrades.json sit beside collection.json and research.json. `-checkWalk` never writes them.
 
 ### Held tools
 
-**Forest → Install Held Tools** adds a Tool hand object under the walker's camera, with the pickaxe, net and shovel models. It adds HeldTools and ToolWheel to the walker, and links BugCatcher, InventoryBar and SupplyDrop to them. It needs Opening Days first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Tool hand and remove HeldTools and ToolWheel from the walker, save, and run it. The code is in Editor/ToolSetup.cs, HeldTools.cs, ToolWheel.cs and ToolBook.cs.
+**Forest → Install Held Tools** adds a Tool hand object under the walker's camera, with the pickaxe, net and shovel models. It adds HeldTools to the walker, and links BugCatcher and InventoryPage to it. It needs Opening Days first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Tool hand and remove HeldTools from the walker, save, and run it. The code is in Editor/ToolSetup.cs, HeldTools.cs and ToolBook.cs.
 
+- **Which tool.** `ToolBook.For` is the only place that says which tool a job uses. The player never chooses one. `ToolJob.BreakRock` already gives the pickaxe, but nothing asks for it yet.
+- **A new job.** Add it to ToolJob, then call `tools.Use(job)` when the player clicks. It brings the tool out, plays the swing, puts it away, and returns how many seconds it takes to land. BugCatcher and DigSpots wait that long before anything happens.
 - **Order.** `HeldTools.models` must match the order of `ToolBook.All`.
-- **Movement.** The swings are in `HeldTools.AddSwing`. Their lengths, the hand's place and the bob are settings on the component.
-- **Clicks.** Anything that shows text under the dot or wants the click calls `ForestWalker.UseAim` each frame. HeldTools runs last and doesn't swing on those frames. New things to click should call it too.
-- **A job for a tool.** Check `tools.Selected`, as `BugCatcher.WhyNot` does.
+- **Movement.** The swings are in `HeldTools.AddSwing`. Their lengths, the hand's place, the bob and how long the shovel stays out between digs are settings on the component.
+- **Clicks.** Anything that shows text under the dot or wants the click calls `ForestWalker.UseAim` each frame. DigSpots runs after them and leaves those clicks alone. New things to click should call it too.
 - **Clipping.** The models have no colliders and are kept small and close to the camera, so they can still poke into something right in front of you.
 
-### Specimen crate and research credits
+### Glowing cracks
 
 **Forest → Install Dig Spots** adds a Dig spots object to the saved Woodland scene, with 22 places that can be dug up. They are among the trees, 5 to 14 m from the trail, on ground that is nearly flat, at least 6 m apart, and clear of trunks, rocks, grass, loose stones, camp, the beach and the brown ground patches of spring. The installer spreads out from camp in half-metre squares where the player fits, and only uses places it reaches that way. It needs Held Tools first and full assembly adds it too. Running it again replaces the dig spots that are there, with the same result each time. The code is in Editor/DigSetup.cs and Runtime/Digging.
 
@@ -208,15 +209,18 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 - **The hole.** The terrain has no real hole. Three shaders draw one in order, after everything solid. HoleMark marks the pixels where the flat opening can be seen, using the stencil buffer. HoleOpen pushes the depth of those pixels back to the far distance. HoleWalls then draws the walls that hang below the ground, only inside the mark. Trees and grass in front aren't marked, so they still cover it. The opening floats 3.5 cm above the ground, and the installer only picks ground with bumps under 2.8 cm.
 - **Glow.** The light is baked into the wall meshes as vertex alpha, and HoleWalls turns it into colour. DigSpot changes `_Glow` as you dig. HoleSparks moves the sparks in the shader. None of it uses a Unity Light.
 
-**Forest → Install Specimen Crate** adds a Specimen crate object to the saved Woodland scene and links BugCatcher to it. It needs Camp Setup and Bugs first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Specimen crate, save, and run it. The code is in Editor/CrateSetup.cs and Runtime/Research.
+### Deposit sites and research credits
 
+**Forest → Install Deposit Sites** adds the Bug bin and the Bone site to the saved Woodland scene. It also upgrades the version before it, which had one specimen crate, a tool wheel, an inventory bar and three test rocks by the campfire. It needs Camp Setup and Bugs first, does nothing if the bone site is already there, and full assembly adds both too. The code is in Editor/DepositSetup.cs and Runtime/Research.
+
+- **Another site.** Every site is a DepositSite with its own ItemKind, name, prompt and model. Add an ItemKind, make a model with a collider, and call `AddSite` like `AddBoneSite` does.
 - **Pay.** ResearchPay has the credits for each rarity and the first-time bonus. The smallest of a kind gets the base amount and the biggest gets double. It doesn't touch the scene.
-- **The limit.** `ResearchLog.spacesPerDay` is 6. Everything reads `CrateSpaces`, so an upgrade can add to it there. BugCatcher stops catches while the crate is full.
-- **The night.** ResearchLog studies and empties the crate whenever `ForestTime.Day` changes, so sleeping and the F1 day buttons all work. CampSetup does it for the first night, when the day number stays at 1. An unread letter gets longer instead of being replaced. Credits are paid when the letter is opened.
-- **First time.** This means the first one the contact studies, not the first one caught. Bugs caught before the crate existed still count as new when another is sent.
-- **Showing it.** SpecimenCrate keeps the crate hidden until camp is ready. LetterPage draws the letter, with ten bugs at most and the rest added up in one row.
-- **Saving.** ResearchLog writes `research.json` next to `collection.json`. Delete it to start research again.
-- **Testing.** F9 test bugs never go in the bag and ignore both limits, but still need the net. `-checkWalk` never studies or saves anything.
+- **The limit.** **Spaces Per Day** on each DepositSite is 6. The site only reads it through its `Spaces` property, so an upgrade can add to it there. A full site never stops catching or digging.
+- **The night.** ResearchLog holds what is waiting at every site. It studies and empties them all whenever `ForestTime.Day` changes, so sleeping and the F1 day buttons all work. CampSetup does it for the first night, when the day number stays at 1. An unread letter gets longer instead of being replaced. Credits are paid when the letter is opened.
+- **First time.** This means the first one the contact studies, not the first one caught. Bugs caught before the bug bin existed still count as new when another is sent.
+- **Showing them.** DepositSite keeps its model hidden until camp is ready. Only the bug bin has the letter. LetterPage draws it, with ten finds at most and the rest added up in one row.
+- **Saving.** ResearchLog writes `research.json` next to `collection.json`. Delete it to start research again. Loading sorts the shared crate of older saves into the right sites.
+- **Testing.** F9 test bugs never go in the inventory, but still need the net from the first supply crate. `-checkWalk` never studies or saves anything.
 
 ### Movement and footsteps
 

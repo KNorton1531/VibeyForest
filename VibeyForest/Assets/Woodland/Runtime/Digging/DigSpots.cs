@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Glowing cracks among the trees, and digging them up with the shovel.
+// Glowing cracks among the trees. Click one to dig it up, and the shovel comes out by itself.
 // Forest > Install Dig Spots finds the places and saves them in order around the island.
-// Runs after everything else that can use a click, and before HeldTools swings the shovel.
+// Runs after everything else that can use a click, and before HeldTools moves the shovel.
 [DefaultExecutionOrder(45)]
 public sealed class DigSpots : MonoBehaviour
 {
@@ -56,14 +56,6 @@ public sealed class DigSpots : MonoBehaviour
         {
             return;
         }
-        // Shows the text below, and stops the held tool from swinging by itself.
-        camp.walker.UseAim();
-        string reason = WhyNot();
-        if (reason != "")
-        {
-            prompt = reason;
-            return;
-        }
         if (aimed.Digs == 0)
         {
             prompt = "Dig here";
@@ -74,19 +66,18 @@ public sealed class DigSpots : MonoBehaviour
         }
         Mouse mouse = Mouse.current;
         // The shovel can't start again until its last swing is over, so fast clicks don't help.
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame && tools.ShovelIsReady)
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame && !tools.IsSwinging)
         {
             digging = aimed;
-            hitTime = Time.time + tools.SwingShovel();
+            hitTime = Time.time + tools.Use(ToolJob.Dig);
         }
     }
 
     void FinishSwing()
     {
-        camp.walker.UseAim();
-        if (tools.Selected != ToolKind.Shovel || camp.walker.asleep)
+        if (tools.Shown != ToolKind.Shovel)
         {
-            // Put away halfway through, so it never reached the ground.
+            // The player picked something up or swung the net instead, so it never reached the ground.
             digging = null;
         }
         else if (Time.time >= hitTime)
@@ -98,7 +89,7 @@ public sealed class DigSpots : MonoBehaviour
 
     DigSpot FindSpot()
     {
-        // Holding something, or another job such as the crate, comes first.
+        // Holding something, or another job such as the bug bin, comes first.
         if (!camp.walker.CanInteract || camp.walker.AimIsUsed || camp.grabber.Held || catcher.UsingClick)
         {
             return null;
@@ -114,37 +105,18 @@ public sealed class DigSpots : MonoBehaviour
         return null;
     }
 
-    // The reason nothing can be dug up, or nothing when it can.
-    string WhyNot()
-    {
-        if (tools.Selected != ToolKind.Shovel)
-        {
-            return "Hold Q and choose your shovel";
-        }
-        return catcher.NoRoomReason();
-    }
-
     void Dig(DigSpot spot)
     {
-        bool last = spot.Digs == DigSpot.DigsNeeded - 1;
-        if (last && !TakeFind(spot))
+        if (spot.Digs == DigSpot.DigsNeeded - 1)
         {
-            // No room after all, so the find stays in the ground.
-            return;
+            TakeFind(spot);
         }
         spot.Dig();
         DirtPuff.Make(clod, material, spot.Middle);
     }
 
-    // Returns false when there is nowhere to put it.
-    bool TakeFind(DigSpot spot)
+    void TakeFind(DigSpot spot)
     {
-        string reason = catcher.NoRoomReason();
-        if (reason != "")
-        {
-            catcher.ShowNote(reason);
-            return false;
-        }
         ItemKind kind = DigTable.RollKind(Random.value);
         if (kind == ItemKind.Bone)
         {
@@ -152,7 +124,6 @@ public sealed class DigSpots : MonoBehaviour
         }
         // Other kinds of find go here.
         camp.objectives.Add(CampTask.DigUp, 1);
-        return true;
     }
 
     void TakeBone(DigSpot spot, BoneType bone)

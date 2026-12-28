@@ -22,19 +22,46 @@ public sealed class CampUpgrades : MonoBehaviour
         save = SaveFile.Read<UpgradeSave>(FileName);
     }
 
+    // Waits for Start, so the credits have been loaded by now.
+    void Start()
+    {
+        // The automated walk check must not touch the player's save.
+        if (research.clock.walker.testing)
+        {
+            return;
+        }
+        int refund = RemovePockets(save);
+        if (refund > 0)
+        {
+            SaveFile.Write(FileName, save);
+            research.AddCredits(refund);
+        }
+    }
+
+    // Two old upgrades made the inventory bigger. It has no limit now, so they are taken away.
+    // Returns what they cost, to give back.
+    public static int RemovePockets(UpgradeSave save)
+    {
+        int refund = 0;
+        if (save.owned.Remove("pocket-1"))
+        {
+            refund += 80;
+        }
+        if (save.owned.Remove("pocket-2"))
+        {
+            refund += 160;
+        }
+        return refund;
+    }
+
     public bool Has(string id)
     {
         return save.owned.Contains(id);
     }
 
-    public bool IsUnlocked(UpgradeType upgrade)
-    {
-        return upgrade.needs == null || Has(upgrade.needs);
-    }
-
     public void Buy(UpgradeType upgrade)
     {
-        if (Has(upgrade.id) || !IsUnlocked(upgrade))
+        if (Has(upgrade.id))
         {
             return;
         }

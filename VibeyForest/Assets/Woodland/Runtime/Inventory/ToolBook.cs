@@ -1,39 +1,39 @@
-// What the player can hold. None means empty hands.
+// Every tool in the game. None means empty hands, which is how the player usually walks around.
 public enum ToolKind { None, Pickaxe, Net, Shovel }
 
-// One choice on the tool wheel.
+// Everything that needs a tool.
+public enum ToolJob { CatchBug, Dig, BreakRock }
+
 public sealed class ToolType
 {
     public ToolKind kind;
-    public string name;
     // A small pixel picture. Each # is one filled square.
     public string[] icon;
 }
 
-// The tools from the first supply crate, and empty hands. Only the net does something so far.
+// The tools from the first supply crate, and which one each job uses.
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class ToolBook
 {
-    public static readonly ToolType Hands = new() { kind = ToolKind.None, name = "Empty hands", icon = new[]
+    // The player never chooses a tool. Whatever they click asks HeldTools for one of these jobs.
+    public static ToolKind For(ToolJob job)
     {
-        "....#.#.....",
-        "..#.#.#.....",
-        "..#.#.#.#...",
-        "..#.#.#.#...",
-        "..#.#.#.#...",
-        "..#######...",
-        "#.#######...",
-        "##########..",
-        ".########...",
-        "..#######...",
-        "...#####....",
-        "...#####...."
-    } };
+        switch (job)
+        {
+            case ToolJob.CatchBug:
+                return ToolKind.Net;
+            case ToolJob.Dig:
+                return ToolKind.Shovel;
+            default:
+                // Ready for mining. There are no rocks to break yet.
+                return ToolKind.Pickaxe;
+        }
+    }
 
-    // In the order the bar shows them. HeldTools keeps its models in the same order.
+    // In the order the inventory shows them. HeldTools keeps its models in the same order.
     public static readonly ToolType[] All =
     {
-        new() { kind = ToolKind.Pickaxe, name = "Pickaxe", icon = new[]
+        new() { kind = ToolKind.Pickaxe, icon = new[]
         {
             "...######...",
             ".#########..",
@@ -48,7 +48,7 @@ public static class ToolBook
             "##..........",
             "#..........."
         } },
-        new() { kind = ToolKind.Net, name = "Bug net", icon = new[]
+        new() { kind = ToolKind.Net, icon = new[]
         {
             ".....#####..",
             "....#.#.#.#.",
@@ -63,7 +63,7 @@ public static class ToolBook
             ".##.........",
             "##.........."
         } },
-        new() { kind = ToolKind.Shovel, name = "Shovel", icon = new[]
+        new() { kind = ToolKind.Shovel, icon = new[]
         {
             ".........##.",
             "........####",
@@ -79,7 +79,4 @@ public static class ToolBook
             ".###........"
         } }
     };
-
-    // Clockwise around the wheel, starting at the top.
-    public static readonly ToolType[] Wheel = { All[1], All[0], Hands, All[2] };
 }

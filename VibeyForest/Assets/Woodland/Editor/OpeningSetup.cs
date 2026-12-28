@@ -30,9 +30,9 @@ static partial class Woodland
             Debug.Log("The opening is already installed.");
             return;
         }
-        if (!root.Find(CrateName) || !root.Find(StonesName))
+        if (!root.Find(BugBinName) || !root.Find(StonesName))
         {
-            throw new InvalidOperationException("Install Stones and the Specimen Crate first.");
+            throw new InvalidOperationException("Install Stones and the Deposit Sites first.");
         }
         material = root.Find("Lake").GetComponent<MeshRenderer>().sharedMaterial;
         AddOpening(root.GetComponent<ForestTime>());
@@ -42,17 +42,17 @@ static partial class Woodland
     static void AddOpening(ForestTime clock)
     {
         CampSetup camp = root.Find(SetupName).GetComponent<CampSetup>();
-        ResearchLog research = root.Find(CrateName).GetComponent<ResearchLog>();
+        ResearchLog research = root.Find(BugBinName).GetComponent<ResearchLog>();
         BugCatcher catcher = root.Find(BugsName).GetComponent<BugCatcher>();
         GameObject group = Child(OpeningName, Vector3.zero);
 
         var upgrades = group.AddComponent<CampUpgrades>();
         upgrades.research = research;
         var inventory = group.AddComponent<Inventory>();
-        inventory.upgrades = upgrades;
-        var bar = group.AddComponent<InventoryBar>();
-        bar.inventory = inventory;
-        bar.camp = camp;
+        var page = group.AddComponent<InventoryPage>();
+        page.inventory = inventory;
+        page.camp = camp;
+        page.log = catcher.log;
 
         // Connect everything that was already in the scene.
         camp.upgrades = upgrades;
@@ -136,7 +136,7 @@ static partial class Woodland
         return laptop;
     }
 
-    // A teal box with straps, so it doesn't look like the wooden specimen crate.
+    // A teal box with straps, so it doesn't look like the wooden bug bin.
     static GameObject DropCrate()
     {
         Color strap = C(0xefd197);

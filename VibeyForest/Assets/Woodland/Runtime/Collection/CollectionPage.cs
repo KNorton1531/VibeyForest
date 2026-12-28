@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Press Tab to open the collection books. Each group of collectables has its own book.
+// Press R to open the collection books. Each group of collectables has its own book.
 public sealed class CollectionPage : MonoBehaviour
 {
     public ForestWalker walker;
@@ -45,7 +45,7 @@ public sealed class CollectionPage : MonoBehaviour
         }
         if (!open)
         {
-            if (keys.tabKey.wasPressedThisFrame && walker.CanInteract)
+            if (keys.rKey.wasPressedThisFrame && walker.CanInteract)
             {
                 Open();
             }
@@ -57,7 +57,7 @@ public sealed class CollectionPage : MonoBehaviour
             open = false;
             return;
         }
-        if (keys.tabKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)
+        if (keys.rKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)
         {
             Close();
             return;
@@ -273,7 +273,7 @@ public sealed class CollectionPage : MonoBehaviour
         if (Event.current.type == EventType.Repaint)
         {
             GameHud.Text(new Rect(cover.xMax - 320, cover.yMax + 10, 320, 24),
-                "A / D  Turn page     Q  Next tab     Tab  Close", 12, GameHud.Cream, 1, TextAnchor.MiddleRight);
+                "A / D  Turn page     Q  Next tab     R  Close", 12, GameHud.Cream, 1, TextAnchor.MiddleRight);
         }
     }
 

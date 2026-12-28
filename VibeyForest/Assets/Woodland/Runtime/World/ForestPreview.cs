@@ -137,7 +137,7 @@ public sealed class ForestPreview : MonoBehaviour
         }
         if (research != null && Button(18, 490, 157, "+100 credits"))
         {
-            research.AddTestCredits(100);
+            research.AddCredits(100);
         }
         // Only changes what the books show. Nothing is saved.
         if (log != null && Button(186, 490, 158, "Show all cards", log.showEverything))

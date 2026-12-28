@@ -26,7 +26,7 @@ public static class ResearchPay
         }
     }
 
-    // Works for anything that can go in the crate. Pays nothing for something that's no longer in the game.
+    // Works for anything a deposit site takes. Pays nothing for something that's no longer in the game.
     public static int Credits(string id, float size, bool isNew)
     {
         float pay = 0;
@@ -48,7 +48,7 @@ public static class ResearchPay
         return Mathf.RoundToInt(pay);
     }
 
-    // False if it was taken out of the game while it was in the crate.
+    // False if it was taken out of the game while it was waiting.
     public static bool IsKnown(string id)
     {
         return FindBug(id) != null || BoneBook.Find(id) != null;

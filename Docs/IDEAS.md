@@ -83,7 +83,7 @@ The more useful a gadget is, the rarer it should be. *Suggestion:* give the stro
 
 You are in touch with someone off the island who is interested in what you find. Report a discovery and they reward you. There is no selling, and you never give up your collection.
 
-**The daily loop, agreed by the owner on 28 December 2026.** Pack the bugs you caught into a crate at camp. Your contact studies them overnight, and a letter arrives in the morning with **research credits**. The first of each kind, rarer bugs and bigger bugs pay more. You keep every card and biggest size in your book. The first version is in. Credits buy upgrades on the camp laptop. How the credits work is on hold, because the owner doesn't want to go deep into them yet.
+**The daily loop, agreed by the owner on 28 December 2026.** Drop your finds off at camp. Your contact studies them overnight, and a letter arrives in the morning with **research credits**. The first of each kind, rarer bugs and bigger bugs pay more. You keep every card and biggest size in your book. The first version is in. Credits buy upgrades on the camp laptop. How the credits work is on hold, because the owner doesn't want to go deep into them yet.
 
 - Rewards help with upgrades, decor and tools.
 - *Suggestion:* rewards could arrive by the same boat that dropped you off.
@@ -100,16 +100,20 @@ Levelling should feel like OSRS, but cozy. *Suggestion:* start with Mining, Bug 
 The owner wants a reason to keep catching the same bugs, and something to upgrade. These were the options:
 
 - **A level for each bug.** Every catch levels up that kind of bug, with simple numbered levels up to a max cap. Levels can unlock things.
-- **A bag with a limit you can upgrade.** It should be limiting without being unfun. *Built as the inventory bar.*
+- **A bag with a limit you can upgrade.** It should be limiting without being unfun. *Tried as an inventory bar, then dropped.*
 - **One overall bug research skill.** It groups every bug into a single level, which might make unlocks more streamlined.
 
-**Chosen on 28 December 2026:** a very simple inventory bar at the bottom of the screen, for bugs and whatever comes next. It starts with 3 spaces and grows later. Bug levels and skills are still undecided. After playing it, the owner added these rules:
+**Chosen on 28 December 2026.** The owner first asked for a small bar with 3 spaces, then decided that limiting it would become too annoying later on. Bug levels and skills are still undecided. The rules now:
 
+- The inventory has **no limit**. **Tab** opens it as a grid, like Minecraft or Animal Crossing.
 - Bugs never stack, even of the same type.
-- With a full inventory you can't pick up a bug, and none are let go.
-- The deposit box, which is the crate at camp, has a **daily limit**. It should be upgradeable later. When it's full, you can't pick up any bugs.
+- **R** opens the collection books.
+- **Each collection has its own deposit site** at camp, such as the bug bin and the bone site.
+- Each site has a **daily limit**, which should be upgradeable later.
 
-The owner described the bag limit and the overall skill as either one or the other. Per-bug levels were the owner's first idea. *Suggestion:* a skill could unlock better nets, more bug spots, a faster catch and then rarer bugs.
+*Agent's choice, not confirmed:* a full site no longer stops you catching or digging. The rest wait in your inventory for another day. The owner had asked for a full deposit box to stop pick-ups, but that was when the inventory was small too.
+
+Per-bug levels were the owner's first idea. *Suggestion:* a skill could unlock better nets, more bug spots, a faster catch and then rarer bugs.
 
 ## Home and progression
 
@@ -132,11 +136,11 @@ The owner set this order on 28 December 2026. A rough version of all of it is in
 5. **Days 1 to 3.** These are about exploring. Quests encourage you to catch bugs and pack them for your contact. More skills follow, such as digging for treasure.
 6. **The laptop.** After that introduction, a second crate brings a laptop. Set it up at camp to request upgrades.
 
-**Tools are held and used.** The owner asked for a model of each that you can hold, with animation. You choose one from a **wheel**, and need the correct tool for the job. The first version is in. The net catches bugs and the shovel digs up glowing cracks. The pickaxe has no job yet.
+**Tools are held and used.** The owner asked for a model of each that you can hold, with animation. Choosing one from a wheel was tried, then dropped. Now your **hands are empty by default and tools are used automatically**: bugs bring out the net, glowing cracks the shovel, and rocks will bring out the pickaxe once there are rocks to break.
 
 **Glowing cracks.** The owner asked for subtle cracks in the ground with a slight glow, to dig up with the shovel. They can hold a range of items. After seeing the first version, the owner decided the cracks belong **in the forest**, not along the path, with no dirt around them. Thin, subtle cracks didn't work, so the owner then chose **very obvious cracks with real depth, lit subtly from inside**. The owner likes that style, but wants them **small, with a couple of points at most**. **Bones** are the first group: sets that build a whole animal, starting with two animals of about 10 bones each. The first version is in, with a stag and a bear. More kinds of item in the cracks come later.
 
-*Agent's choices, not confirmed:* tools don't take up inventory spaces, the crate takes 6 bugs a day, Q opens the wheel, the laptop falls on the morning of day 4 once the quests are done, and the quest list itself.
+*Agent's choices, not confirmed:* each deposit site takes 6 finds a day, a full site doesn't stop you collecting, one letter covers every site, the shovel stays out for a second between digs, the laptop falls on the morning of day 4 once the quests are done, and the quest list itself.
 
 **Earlier feedback, 27 December 2026.** The owner called the first camp setup a "perfect prototyping start", and asked for the objective box, light flavour text, holding to work and the compass. Hold times, wording and layout can still change.
 
@@ -147,18 +151,18 @@ The owner set this order on 28 December 2026. A rough version of all of it is in
 A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm each step with the owner before starting it.
 
 1. **Camp setup.** *Done as a prototype and liked by the owner.* Boat start, the backpack, holding to unpack and build, objectives, compass and the debug skip.
-2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click and saving are first versions for the owner to judge. The owner asked for the log to become a set of books, one per group, with a tab for each type, turnable pages and cards that stay hidden until found. The bug book is in as a first version. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones, the three campfire rocks and 8 crawling bugs are in as a first version. The owner asked for dirt under each stone to show where bugs come out. The last group is 8 bugs that rest on tree trunks and never move. The owner said bugs are done for now after these, so confirm what comes next.
+2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click and saving are first versions for the owner to judge. The owner asked for the log to become a set of books, one per group, with a tab for each type, turnable pages and cards that stay hidden until found. The bug book is in as a first version. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones and 8 crawling bugs are in as a first version. The owner asked for dirt under each stone to show where bugs come out. The last group is 8 bugs that rest on tree trunks and never move. The owner said bugs are done for now after these, so confirm what comes next.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.
-6. **Progress.** *Started early at the owner's request.* The specimen crate, morning letter, research credits, inventory bar, supply crates, laptop and four small upgrades are in as a first version. Digging up glowing cracks for bones is in too. Still to come are mining, other things to dig up, more upgrades and the first home upgrade.
+6. **Progress.** *Started early at the owner's request.* The deposit sites, morning letter, research credits, inventory, supply crates, laptop and two small upgrades are in as a first version. Digging up glowing cracks for bones is in too. Still to come are mining, other things to dig up, more upgrades and the first home upgrade.
 7. **Grow it.** More groups, gadgets, events, skills and home upgrades, up to the log cabin.
 
 ## Decide later
 
 ### Before first finds
 
-- How you catch a bug for good. A click with the net in hand works for now.
+- How you catch a bug for good. A click works for now, and the net comes out by itself.
 - Whether the bug book is the right look for every group. Cards give nothing away until found, not even the rarity.
 - Whether the season and time of day should be saved. The opening, the day, the inventory and upgrades are. Each run starts in autumn at 06:00.
 - What quests look like after the laptop arrives.
@@ -167,7 +171,7 @@ A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm 
 
 - Starting season, and how many days a season lasts. Sleeping in the tent never changes the season for now. Only the F1 buttons and F4 do.
 - Who the research contact is, how you talk to them, and what each home upgrade asks for.
-- How bugs level up: per bug, one overall skill, or a bag limit. See [Getting better at bugs](#getting-better-at-bugs).
+- How bugs level up: per bug or one overall skill. See [Getting better at bugs](#getting-better-at-bugs).
 - What else research credits buy, and how much each bug should pay. Duplicates now earn credits too.
 - Which gadgets exist, how rare they are and whether they have limits.
 - What the materials group is for, if it stays.

@@ -1,14 +1,13 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-// Shows the chosen tool in the player's hand and plays its movement on left click.
-// Runs after everything that can use a click, so it only swings when nothing else wanted it.
+// Brings out the right tool for a job, plays its movement and puts it away again.
+// The player never chooses one, so their hands are empty the rest of the time.
+// Runs after everything that can ask for a tool, so it starts moving on the same frame.
 [DefaultExecutionOrder(60)]
 public sealed class HeldTools : MonoBehaviour
 {
     public ForestWalker walker;
     public CampGrabber grabber;
-    public BugCatcher catcher;
     public CampObjectives objectives;
     public CampUpgrades upgrades;
     // Follows the camera. This script moves it for the bobbing and the swings.
@@ -20,40 +19,61 @@ public sealed class HeldTools : MonoBehaviour
     public Vector3 handPlace = new(.27f, -.25f, .42f);
     [Tooltip("How the tool leans while it's just being carried.")]
     public Vector3 handTurn = new(32, 0, 4);
+    [Tooltip("How long a tool takes to come up or go away.")]
     [Min(.05f)] public float switchSeconds = .18f;
     [Min(.05f)] public float netSeconds = .45f;
     [Min(.05f)] public float pickaxeSeconds = .65f;
     [Min(.05f)] public float shovelSeconds = .85f;
+    [Tooltip("The shovel waits this long before it goes away, because a crack takes a few digs.")]
+    [Min(0)] public float shovelWaitSeconds = 1.2f;
     [Tooltip("How far the tool bobs while walking, in metres.")]
     [Min(0)] public float bobSize = .009f;
     [Tooltip("How far the longer net moves up in the hand, in the model's own size.")]
     [Min(0)] public float longNetShift = .2f;
 
-    ToolKind selected = ToolKind.None;
-    // The model on screen. It stays behind while it's lowered, and then swaps.
+    // The tool on screen. None once it has been lowered all the way.
     ToolKind shown = ToolKind.None;
     // 0 is out of sight and 1 is all the way up.
     float raised;
     bool swinging;
     float swingTime;
+    // When the tool goes away after its last swing.
+    float waitEnds;
     float bobTime;
     float bobAmount;
     Vector3 lastPlace;
 
-    public ToolKind Selected => selected;
-
-    // How much of the shovel's swing has passed when the blade hits the ground.
+    // How much of a swing has passed when the tool reaches what it's aimed at.
+    const float NetHit = .4f;
+    const float PickaxeHit = .55f;
     const float ShovelHit = .35f;
 
-    // True when the shovel is up and its last swing is over. DigSpots uses these two.
-    internal bool ShovelIsReady => shown == ToolKind.Shovel && selected == shown && raised >= 1 && !swinging;
+    internal ToolKind Shown => shown;
+    internal bool IsSwinging => swinging;
 
-    // Starts a swing, and returns how many seconds it takes to reach the ground.
-    internal float SwingShovel()
+    // Starts a swing with the right tool. Returns how many seconds it takes to land.
+    internal float Use(ToolJob job)
     {
+        ToolKind tool = ToolBook.For(job);
+        if (shown != tool)
+        {
+            raised = 0;
+            Show(tool);
+        }
         swinging = true;
         swingTime = 0;
-        return shovelSeconds * ShovelHit;
+        if (tool == ToolKind.Net)
+        {
+            return netSeconds * NetHit;
+        }
+        else if (tool == ToolKind.Pickaxe)
+        {
+            return pickaxeSeconds * PickaxeHit;
+        }
+        else
+        {
+            return shovelSeconds * ShovelHit;
+        }
     }
 
     // The tools come in the first supply crate.
@@ -85,12 +105,8 @@ public sealed class HeldTools : MonoBehaviour
     {
         raised = 0;
         swinging = false;
+        waitEnds = 0;
         Show(ToolKind.None);
-    }
-
-    public void Select(ToolKind tool)
-    {
-        selected = tool;
     }
 
     void Update()
@@ -100,31 +116,46 @@ public sealed class HeldTools : MonoBehaviour
         {
             return;
         }
-        if (!HasTools)
+        if (grabber.Held || walker.asleep)
         {
-            // Restarting the opening takes them away again.
-            selected = ToolKind.None;
+            // Their hands are full, or they're in bed.
+            swinging = false;
+            waitEnds = 0;
         }
-        RaiseOrLower();
         Swing();
+        RaiseOrLower();
         Bob();
         MoveHand();
     }
 
+    void Swing()
+    {
+        if (!swinging)
+        {
+            return;
+        }
+        swingTime += Time.deltaTime / SwingSeconds();
+        if (swingTime >= 1)
+        {
+            swinging = false;
+            if (shown == ToolKind.Shovel)
+            {
+                waitEnds = Time.time + shovelWaitSeconds;
+            }
+        }
+    }
+
     void RaiseOrLower()
     {
-        // Out of the way while carrying something or sleeping.
-        bool wanted = shown == selected && !grabber.Held && !walker.asleep;
         float target = 0;
-        if (wanted)
+        if (swinging || Time.time < waitEnds)
         {
             target = 1;
         }
         raised = Mathf.MoveTowards(raised, target, Time.deltaTime / switchSeconds);
-        if (raised <= 0 && shown != selected)
+        if (raised <= 0 && target == 0 && shown != ToolKind.None)
         {
-            swinging = false;
-            Show(selected);
+            Show(ToolKind.None);
         }
     }
 
@@ -138,42 +169,6 @@ public sealed class HeldTools : MonoBehaviour
                 models[i].SetActive(ToolBook.All[i].kind == tool);
             }
         }
-    }
-
-    void Swing()
-    {
-        if (swinging)
-        {
-            swingTime += Time.deltaTime / SwingSeconds();
-            if (swingTime >= 1)
-            {
-                swinging = false;
-            }
-        }
-        if (WantsSwing())
-        {
-            swinging = true;
-            swingTime = 0;
-        }
-    }
-
-    bool WantsSwing()
-    {
-        if (selected == ToolKind.None || shown != selected)
-        {
-            return false;
-        }
-        // A catch always swings the net, even if the last swing hasn't finished.
-        if (catcher.CaughtNow)
-        {
-            return true;
-        }
-        Mouse mouse = Mouse.current;
-        if (swinging || mouse == null || !mouse.leftButton.wasPressedThisFrame)
-        {
-            return false;
-        }
-        return walker.CanInteract && !walker.AimIsUsed && !catcher.IsBlocked;
     }
 
     float SwingSeconds()

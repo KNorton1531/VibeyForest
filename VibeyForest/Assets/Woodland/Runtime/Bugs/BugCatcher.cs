@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Aim the centre dot near a bug and click to catch it.
+// Aim the centre dot near a bug and click to catch it. The net comes out by itself.
 [DefaultExecutionOrder(10)]
 public sealed class BugCatcher : MonoBehaviour
 {
@@ -28,21 +28,25 @@ public sealed class BugCatcher : MonoBehaviour
     const float NoteSeconds = 2;
     string note = "";
     float noteEnds;
-    int catchFrame = -1;
-    // Why the bug under the dot can't be caught. Empty when it can, or when there isn't one.
-    string blocked = "";
-
-    // HeldTools reads these two, so the net swings once for a catch and not at all for a blocked one.
-    internal bool CaughtNow => catchFrame == Time.frameCount;
-    internal bool IsBlocked => blocked != "";
+    // The bug the net is on its way to. It takes a moment to land, but it never misses.
+    Bug netting;
+    float netLands;
 
     // True when left click belongs to a bug, so TentSleep leaves it alone.
-    internal bool UsingClick => aimed != null || catchFrame == Time.frameCount;
+    internal bool UsingClick => aimed != null || netting != null;
 
     void Update()
     {
         aimed = null;
-        blocked = "";
+        if (netting != null)
+        {
+            if (Time.time >= netLands)
+            {
+                Catch(netting);
+                netting = null;
+            }
+            return;
+        }
         if (walker.testing || !walker.CanInteract || grabber.Held)
         {
             return;
@@ -50,7 +54,7 @@ public sealed class BugCatcher : MonoBehaviour
         aimed = FindBug();
         Mouse mouse = Mouse.current;
         // The net comes in the first supply crate.
-        if (aimed != null && !objectives.IsDone(CampTask.OpenTools))
+        if (aimed != null && !tools.HasTools)
         {
             if (mouse != null && mouse.leftButton.wasPressedThisFrame)
             {
@@ -58,52 +62,14 @@ public sealed class BugCatcher : MonoBehaviour
             }
             aimed = null;
         }
-        if (aimed != null)
-        {
-            blocked = WhyNot(aimed);
-            if (blocked != "")
-            {
-                // Leave the click alone, so a passing bug never gets in the way of the crate or tent.
-                aimed = null;
-            }
-        }
         if (aimed != null && mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
-            Catch(aimed);
-            catchFrame = Time.frameCount;
+            netting = aimed;
+            netLands = Time.time + tools.Use(ToolJob.CatchBug);
             // The same click shouldn't also pick up the stone behind the bug.
             grabber.IgnoreClick();
             aimed = null;
         }
-    }
-
-    // The reason this bug can't be caught, or nothing when it can.
-    string WhyNot(Bug bug)
-    {
-        if (tools.Selected != ToolKind.Net)
-        {
-            return "Hold Q and choose your net";
-        }
-        // Test bugs are never saved, so they don't need any room.
-        if (bug.IsTest)
-        {
-            return "";
-        }
-        return NoRoomReason();
-    }
-
-    // Why nothing else can be picked up, or nothing when it can. Digging uses this too.
-    internal string NoRoomReason()
-    {
-        if (upgrades.research.CrateRoom == 0)
-        {
-            return "The crate is full for today. Get some sleep.";
-        }
-        if (inventory.IsFull)
-        {
-            return "Your bag is full. Pack your finds at camp.";
-        }
-        return "";
     }
 
     Bug FindBug()
@@ -199,12 +165,6 @@ public sealed class BugCatcher : MonoBehaviour
                 label = "Catch " + aimed.Type.name;
             }
             GameHud.ShadowText(new Rect(middle - 150, screenHeight * .5f + 14, 300, 20), label, 14, GameHud.Cream, 1);
-        }
-        else if (blocked != "" && walker.CanInteract && !walker.AimIsUsed)
-        {
-            // Anything else under the dot shows its own text in the same place.
-            GameHud.ShadowText(new Rect(middle - 150, screenHeight * .5f + 14, 300, 20), blocked, 14,
-                GameHud.Cream, 1);
         }
 
         float left = messageEnds - Time.time;

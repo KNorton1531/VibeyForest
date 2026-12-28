@@ -39,14 +39,14 @@ static class BoneGuide
         Line(text, "## Where they are");
         Line(text, "");
         Line(text, "Small cracks in the forest floor that glow from inside, among the trees and away from the path. Each day "
-            + perDay + " of " + places + " places have one. Hold Q to choose the shovel, then click "
-            + DigSpot.DigsNeeded + " times. Every glowing crack holds something.");
+            + perDay + " of " + places + " places have one. Click one "
+            + DigSpot.DigsNeeded + " times to dig it up. Every glowing crack holds something.");
         Line(text, "");
         Line(text, "Every bone is equally easy to find, so they have no rarity. A bone you haven't found yet is "
             + Number(DigTable.NewBoneBonus) + " times as likely as one you have.");
         Line(text, "");
-        Line(text, "A bone takes one inventory space, and shares the specimen crate's daily limit with bugs. The contact"
-            + " pays " + Number(ResearchPay.BonePay) + " credits, or "
+        Line(text, "Bones go to the bone site at camp, which has its own daily limit. The contact pays "
+            + Number(ResearchPay.BonePay) + " credits, or "
             + Number(ResearchPay.BonePay * ResearchPay.FirstTimeBonus) + " for the first of each.");
         Line(text, "");
         Line(text, "The book calls an animal \"" + BoneBook.UnknownAnimal + "\" until you find its skull.");

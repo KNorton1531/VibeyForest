@@ -99,10 +99,6 @@ public sealed class LaptopPage : MonoBehaviour
         {
             Button(button, "Owned", false);
         }
-        else if (!upgrades.IsUnlocked(upgrade))
-        {
-            Button(button, "Locked", false);
-        }
         else
         {
             bool canAfford = upgrades.research.Credits >= upgrade.cost;

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The morning letter from the research contact. SpecimenCrate opens it.
+// The morning letter from the research contact. The bug bin opens it. See DepositSite.
 public sealed class LetterPage : MonoBehaviour
 {
     public ForestWalker walker;
@@ -74,15 +74,15 @@ public sealed class LetterPage : MonoBehaviour
     {
         if (newKinds == 1)
         {
-            return "Your crate arrived safely. One of these is completely new to me. What a find!";
+            return "Your parcel arrived safely. One of these is completely new to me. What a find!";
         }
         else if (newKinds > 1)
         {
-            return "Your crate arrived safely. " + newKinds + " of these are completely new to me. I hardly slept!";
+            return "Your parcel arrived safely. " + newKinds + " of these are completely new to me. I hardly slept!";
         }
         else
         {
-            return "Your crate arrived safely. I've met all of these before, but every one teaches me something.";
+            return "Your parcel arrived safely. I've met all of these before, but every one teaches me something.";
         }
     }
 

@@ -219,23 +219,16 @@ public sealed class WorldHud : MonoBehaviour
         GameHud.Text(new Rect(x, box.y + 48, 136, 18), WeatherText(), 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
         if (research != null)
         {
-            DrawResearch(new Rect(box.x, box.yMax + 6, box.width, 28));
+            DrawCredits(new Rect(box.x, box.yMax + 6, box.width, 28));
         }
         GUI.matrix = oldMatrix;
     }
 
-    // How full the crate is today, and the credits earned so far.
-    void DrawResearch(Rect box)
+    void DrawCredits(Rect box)
     {
         GameHud.Panel(box, 1);
         Rect inside = new(box.x + 14, box.y, box.width - 28, box.height);
-        // The crate only appears once camp is built.
-        string crate = "Research";
-        if (camp.Ready)
-        {
-            crate = "Crate " + research.CrateCount + "/" + research.CrateSpaces;
-        }
-        GameHud.Text(inside, crate, 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(inside, "Research", 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
         GameHud.Text(inside, research.Credits + " credits", 12, GameHud.Accent, 1, TextAnchor.MiddleRight);
     }
 

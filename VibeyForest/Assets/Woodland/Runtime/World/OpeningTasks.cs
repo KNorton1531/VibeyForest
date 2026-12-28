@@ -80,14 +80,14 @@ public static class OpeningTasks
             } },
             new() { heading = "FIRST FINDS", objectives = new CampObjective[]
             {
-                new() { task = CampTask.CatchBug, title = "Catch a bug", detail = "Hold Q to choose your net." },
-                new() { task = CampTask.PackCrate, title = "Pack it for your contact",
-                    detail = "Use the wooden crate by the tent." }
+                new() { task = CampTask.CatchBug, title = "Catch a bug", detail = "Click one. Your net comes out by itself." },
+                new() { task = CampTask.PackCrate, title = "Put it in the bug bin",
+                    detail = "It's the wooden crate by the tent." }
             } },
             new() { heading = "EXPLORE THE ISLAND", day = 2, objectives = new CampObjective[]
             {
                 new() { task = CampTask.ReadLetter, title = "Read your contact's letter",
-                    detail = "It comes the morning after you pack." },
+                    detail = "It lies on the bug bin in the morning." },
                 new() { task = CampTask.CatchMore, title = "Catch more bugs", goal = 3,
                     detail = "Check the tree trunks too." },
                 new() { task = CampTask.DigUp, title = "Dig up a glowing crack",
@@ -97,7 +97,7 @@ public static class OpeningTasks
             {
                 new() { task = CampTask.LookUnderStones, title = "Look under stones", goal = 5,
                     detail = "Try the ones on patches of dirt." },
-                new() { task = CampTask.PackMore, title = "Pack more finds", goal = 3,
+                new() { task = CampTask.PackMore, title = "Drop off more bugs", goal = 3,
                     detail = "Your contact can't get enough." }
             } },
             new() { heading = "SPECIAL DELIVERY", day = 4, objectives = new CampObjective[]

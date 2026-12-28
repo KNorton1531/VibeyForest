@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · The cracks to dig up are now small splits in the forest floor with 2 or 3 points, lit from inside, on World-dev. Waiting for the owner to play it.
+28 December 2026 · A tidy-up before the merge to `main` is on World-dev: tools that come out by themselves, a grid inventory, a deposit site for each collection, and no test rocks. Waiting for the owner to play it and merge.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#earlier-change--collection-books) followed. The [specimen crate and research credits](#earlier-change--specimen-crate-and-research-credits) came next, and the owner said to leave them as they are. The [opening days and inventory bar](#earlier-change--opening-days-and-inventory-bar) followed. The owner played them and asked for [limits, held tools and a tool wheel](#earlier-change--limits-held-tools-and-the-tool-wheel). The owner said those are good enough for now and asked for [glowing cracks to dig up, and bones](#earlier-change--glowing-cracks-and-bones). After seeing them, the owner asked for [subtler cracks in the forest](#earlier-change--subtler-cracks-in-the-forest). Those were far too thin, so the owner asked for [very obvious cracks with light inside](#earlier-change--wide-cracks-lit-from-inside). The owner liked that style but wanted them [smaller, with a couple of points](#latest-change--smaller-cracks-with-fewer-points), which is the latest change.
-- **Next action.** The owner looks at the smaller cracks in Play and says what to change. After that, likely next steps are more kinds of thing in the cracks, or something for the pickaxe to do. Confirm it first. How bugs level up is still open in [Getting better at bugs](IDEAS.md#getting-better-at-bugs). The owner wants more to do in the world, so choose sensible defaults instead of asking about numbers.
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#earlier-change--collection-books) followed. The [specimen crate and research credits](#earlier-change--specimen-crate-and-research-credits) came next, and the owner said to leave them as they are. The [opening days and inventory bar](#earlier-change--opening-days-and-inventory-bar) followed. The owner played them and asked for [limits, held tools and a tool wheel](#earlier-change--limits-held-tools-and-the-tool-wheel). The owner said those are good enough for now and asked for [glowing cracks to dig up, and bones](#earlier-change--glowing-cracks-and-bones). After seeing them, the owner asked for [subtler cracks in the forest](#earlier-change--subtler-cracks-in-the-forest). Those were far too thin, so the owner asked for [very obvious cracks with light inside](#earlier-change--wide-cracks-lit-from-inside). The owner liked that style but wanted them [smaller, with a couple of points](#earlier-change--smaller-cracks-with-fewer-points). The owner said those work well and asked for the [tidy-up](#latest-change--tidy-up-before-the-merge), which is the latest change.
+- **Next action.** The owner plays the [tidy-up](#latest-change--tidy-up-before-the-merge), then merges World-dev into `main`. After that, likely next steps are more kinds of thing in the cracks, or something for the pickaxe to do. Confirm it first. How bugs level up is still open in [Getting better at bugs](IDEAS.md#getting-better-at-bugs). The owner wants more to do in the world, so choose sensible defaults instead of asking about numbers.
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
@@ -23,7 +23,7 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 ## What is done
 
 - **World.** Lake, trails and camp in a stepped pixel-texture style, with a day and night cycle, four seasons, daily weather and morning mist.
-- **Movement.** Walk, sprint, jump, footsteps, and grabbing rocks and the hanging lantern by weight.
+- **Movement.** Walk, sprint, jump, footsteps, and grabbing loose stones and the hanging lantern by weight.
 - **Camp setup, roadmap step 1.** Boat start, the backpack, holding to unpack and build, objectives, compass, and the F1 skip, restart and start-ready options. [Details](#earlier-change--objectives-holding-and-compass)
 - **Performance tools.** F8 readout, `-showFps` logging, and a frame limit with F1 buttons.
 
@@ -31,15 +31,15 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Time, season and weather box.** Top left, always on. [Details](#earlier-change--time-season-and-weather-box)
 - **Days from 6am to 1am.** [Details](#earlier-change--days-from-6am-to-1am)
 - **Sleeping in the tent.** Fades to black and starts the next day. [Details](#earlier-change--sleep-in-the-tent)
-- **Bugs under stones, part of roadmap step 2.** 21 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#earlier-change--dirt-patches-and-clearer-bugs)
+- **Bugs under stones, part of roadmap step 2.** 18 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#earlier-change--dirt-patches-and-clearer-bugs)
 - **Bugs on trees, part of roadmap step 2.** 8 bugs that rest on trunks, on 8 of 30 trees each day. [Details](#earlier-change--bugs-on-trees)
-- **Collection books.** The bug book on Tab, with tabs, turning pages and cards. [Details](#earlier-change--collection-books)
-- **Specimen crate, letters and research credits.** [Details](#earlier-change--specimen-crate-and-research-credits)
-- **Opening days, inventory bar, supply crates, laptop and upgrades.** [Details](#earlier-change--opening-days-and-inventory-bar)
-- **Held tools, tool wheel, and bag and crate limits.** [Details](#earlier-change--limits-held-tools-and-the-tool-wheel)
+- **Collection books.** The books on R, with tabs, turning pages and cards. [Details](#earlier-change--collection-books)
+- **Bug bin, bone site, letters and research credits.** [Details](#latest-change--tidy-up-before-the-merge)
+- **Opening days, supply crates, laptop and upgrades.** [Details](#earlier-change--opening-days-and-inventory-bar)
+- **Automatic tools and the grid inventory.** [Details](#latest-change--tidy-up-before-the-merge)
 - **Glowing cracks in the forest, digging and 20 bones, with their own book.** [Details](#earlier-change--glowing-cracks-and-bones)
 
-Bugs and bones are the only finds, and there are no skills yet. The pickaxe can be held and swung, but has nothing to work on. The collection log, research, inventory, upgrades, opening progress, day number and start-ready option are remembered between runs.
+Bugs and bones are the only finds, and there are no skills yet. The pickaxe has nothing to work on, so it never comes out yet. The collection log, research, inventory, upgrades, opening progress, day number and start-ready option are remembered between runs.
 
 ## What is approved
 
@@ -69,7 +69,26 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Smaller cracks with fewer points
+## Latest change · Tidy-up before the merge
+
+- **Owner request.** "Can we remove the testing rocks at spawn please. Let's also remove the functionality needed to manually swap tools. Players should by default, have nothing in their hands. Tools are used automatically, rocks -> pickaxe, bugs -> net etc... Let's also change up your inventory. I think limiting it will become too annoying later on. I think tab should bring up a minecraft, grid style inventory, also similar to animal crossing. R will be the new button to bring up collection logs. I also think we should have different deposit sites for each collection. Bug bin, bone site, stuff like that."
+- **Test rocks.** The three granite rocks by the campfire are gone, with their dirt. The 18 loose stones that hide bugs are all still there, and 3 of those are around camp.
+- **Tools.** The wheel, the tool panel and choosing a tool are gone. Clicking a bug brings out the net, and clicking a crack brings out the shovel, which waits about a second between digs. A catch now lands about a fifth of a second after the click, as the net arrives. It never misses. The pickaxe is mapped to rocks, but there are none to break and mining isn't approved.
+- **Inventory.** Tab opens a grid of 9 by 4 cells that scrolls, with no limit. The bar at the bottom is gone.
+- **Books.** R opens and closes them. Q still changes tabs inside.
+- **Deposit sites.** The specimen crate is now the bug bin, in the same place. The bone site is new: a low tray with a blue cloth and a bone on a post, between the fire and the laptop. Each takes 6 a day of its own kind. One letter still covers everything, on the bug bin.
+- **Upgrades.** The two pocket upgrades are gone. Anyone who owned them gets their 80 and 160 credits back the next time the game starts.
+- **HUD.** The box under the clock shows only credits.
+- **Opening.** The quests about packing are now about the bug bin, and bones no longer count for them. Existing opening saves carry on.
+- **Agent's choices, not confirmed by the owner.** A full site no longer stops catching or digging, the 6 a day for each site, the bone site's look and place, one letter for both, the short delay on a catch, and the credits paid back.
+- **Checked.** Compiled in the open Editor with no errors or warnings. **Forest → Install Deposit Sites** upgraded the scene. No missing scripts, and the only empty links are ones meant to be empty: the bone site has no letter, and three supplies have no finished collider. Still one light. Only the objects above changed in the scene.
+- **Old saves.** Tested in memory, without writing any real save. A stacked inventory splits with nothing lost, a shared crate sorts into the two sites, and the pocket credits are paid back once.
+- **Pictures.** Camp from the side and above, both sites up close, and the grid when empty, with 20 items and scrolled with 60. These came from a project copy. The bone site is clear of the fire, tent door, laptop, trail and unpacking spots.
+- **Not run.** Play, a build, `-checkWalk` and **Forest → Assemble**. The tools coming out, the net's delay, the mouse wheel and dropping things off have not been tried in the game. WalkCheck no longer expects the rocks, but hasn't been run since.
+- **Playtest.** Catch a bug and dig up a crack. Do the net and shovel feel quick enough? Press Tab, point at things and scroll. Press R for the books. Drop off bugs and bones, sleep, and read the letter.
+- **Next.** Fix anything the playtest finds, then the owner merges. After that, confirm the next step.
+
+## Earlier change · Smaller cracks with fewer points
 
 - **Owner request.** "Those cracks are much better style wise, however lets tone down how actually big they are. It should be a couple points to the crack at most"
 - **Size.** About half as big: 1 to 1.15 m from tip to tip, about 30 to 35 cm wide in the middle and 32 cm deep. They were about 2 m, 60 cm and 48 cm.

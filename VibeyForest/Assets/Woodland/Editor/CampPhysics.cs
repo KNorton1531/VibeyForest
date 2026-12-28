@@ -74,9 +74,6 @@ static partial class Woodland
         {
             clock.movingLantern=CampLantern();
             clock.lantern=clock.movingLantern.position;
-            CampRock("Small granite (3 kg)",1.28f,-1.35f,.23f,3);
-            CampRock("Medium granite (9 kg)",2.63f,-.67f,.37f,9);
-            CampRock("Heavy granite (28 kg)",4.45f,2.35f,.59f,28);
             var grabber=clock.walker.gameObject.AddComponent<CampGrabber>();
             grabber.walker=clock.walker;
             grabber.props=group;

@@ -23,28 +23,35 @@ public sealed class StudyResult
     public int credits;
 }
 
+// Everything dropped off at one site today.
+[Serializable]
+public sealed class SiteSave
+{
+    public ItemKind kind;
+    public List<Specimen> finds = new();
+}
+
 [Serializable]
 public sealed class ResearchSave
 {
     public int credits;
-    // Only in saves from before the inventory bar. Anything left in here goes in the crate.
+    // Only in older saves, from when everything went in one crate. Loading moves these to their own sites.
     public List<Specimen> bag = new();
-    // Waiting for tonight.
     public List<Specimen> crate = new();
+    // Waiting for tonight.
+    public List<SiteSave> sites = new();
     // Every kind the contact has studied so far.
     public List<string> studied = new();
     // The letter that hasn't been read yet. Empty when there isn't one.
     public List<StudyResult> letter = new();
 }
 
-// Remembers the crate, the letter and the credits between runs.
+// Remembers what is waiting at every deposit site, the letter and the credits between runs.
 // The collection log is separate, so handing a bug in never changes its card.
 public sealed class ResearchLog : MonoBehaviour
 {
     public ForestTime clock;
     public Inventory inventory;
-    [Tooltip("How many finds the crate takes each day.")]
-    [Min(1)] public int spacesPerDay = 6;
 
     ResearchSave save = new();
     // 0 means the day hasn't been checked yet.
@@ -53,13 +60,6 @@ public sealed class ResearchLog : MonoBehaviour
     static string FilePath => Path.Combine(Application.persistentDataPath, "research.json");
 
     public int Credits => save.credits;
-    public int BagCount => inventory.Spaces.Count;
-    // The crate is emptied every night, so this is also how many were packed today.
-    public int CrateCount => save.crate.Count;
-    // Everything asks this for the limit, so an upgrade can add to it here later.
-    public int CrateSpaces => spacesPerDay;
-    // An older save can hold more than the limit, so this never goes below 0.
-    public int CrateRoom => Mathf.Max(0, CrateSpaces - CrateCount);
     public bool HasLetter => save.letter.Count > 0;
 
     void OnEnable()
@@ -75,41 +75,64 @@ public sealed class ResearchLog : MonoBehaviour
         {
             return;
         }
-        // Jumping back a day with F1 counts too, or a full crate would stay full.
+        // Jumping back a day with F1 counts too, or a full site would stay full.
         if (day != 0 && clock.Day != day)
         {
-            StudyCrate();
+            StudyFinds();
         }
         day = clock.Day;
     }
 
-    // Moves finds from the inventory into the crate until it's full. Returns how many went in.
-    public int PackCrate()
+    // Every site is emptied at night, so this is also how many were dropped off today.
+    public int WaitingCount(ItemKind kind)
     {
-        List<InventorySpace> packed = inventory.Take(CrateRoom);
-        foreach (InventorySpace space in packed)
-        {
-            Specimen find = new();
-            find.id = space.id;
-            find.size = space.size;
-            save.crate.Add(find);
-        }
-        Save();
-        return packed.Count;
+        return FindSite(save, kind).finds.Count;
     }
 
-    // What PackCrate would put in right now, such as "2 bugs".
-    public string NextPackText()
+    // Moves finds of one kind from the inventory to their site. DepositSite decides how many fit.
+    public void DropOff(ItemKind kind, int most)
     {
-        List<string> ids = new();
-        foreach (InventorySpace space in inventory.Spaces)
+        foreach (InventoryItem item in inventory.Take(kind, most))
         {
-            if (ids.Count < CrateRoom)
+            Specimen find = new();
+            find.id = item.id;
+            find.size = item.size;
+            FindSite(save, kind).finds.Add(find);
+        }
+        Save();
+    }
+
+    // Makes an empty one the first time a new kind is used.
+    static SiteSave FindSite(ResearchSave save, ItemKind kind)
+    {
+        foreach (SiteSave site in save.sites)
+        {
+            if (site.kind == kind)
             {
-                ids.Add(space.id);
+                return site;
             }
         }
-        return FindCountText(ids);
+        SiteSave made = new();
+        made.kind = kind;
+        save.sites.Add(made);
+        return made;
+    }
+
+    // Older saves kept bugs and bones together in one crate.
+    public static void SortOldCrate(ResearchSave save)
+    {
+        save.crate.AddRange(save.bag);
+        foreach (Specimen find in save.crate)
+        {
+            ItemKind kind = ItemKind.Bug;
+            if (BoneBook.Find(find.id) != null)
+            {
+                kind = ItemKind.Bone;
+            }
+            FindSite(save, kind).finds.Add(find);
+        }
+        save.bag.Clear();
+        save.crate.Clear();
     }
 
     // Returns false when there aren't enough credits.
@@ -124,24 +147,29 @@ public sealed class ResearchLog : MonoBehaviour
         return true;
     }
 
-    // For the F1 button.
-    public void AddTestCredits(int amount)
+    public void AddCredits(int amount)
     {
         save.credits += amount;
         Save();
     }
 
-    // Turns everything in the crate into lines of the next letter.
+    // Turns everything at every site into lines of the next letter.
     // CampSetup also calls this for the first night, because the day number doesn't change then.
-    public void StudyCrate()
+    public void StudyFinds()
     {
-        if (save.crate.Count == 0)
+        List<Specimen> finds = new();
+        foreach (SiteSave site in save.sites)
+        {
+            finds.AddRange(site.finds);
+            site.finds.Clear();
+        }
+        if (finds.Count == 0)
         {
             return;
         }
         // Biggest first, so the first-time bonus goes to the best one.
-        save.crate.Sort((a, b) => b.size.CompareTo(a.size));
-        foreach (Specimen find in save.crate)
+        finds.Sort((a, b) => b.size.CompareTo(a.size));
+        foreach (Specimen find in finds)
         {
             if (!ResearchPay.IsKnown(find.id))
             {
@@ -159,7 +187,6 @@ public sealed class ResearchLog : MonoBehaviour
             // An unread letter just gets longer, so no credits are lost.
             save.letter.Add(result);
         }
-        save.crate.Clear();
         Save();
     }
 
@@ -175,6 +202,17 @@ public sealed class ResearchLog : MonoBehaviour
         save.letter = new List<StudyResult>();
         Save();
         return lines;
+    }
+
+    // "2 bugs" or "1 bone".
+    public static string CountText(ItemKind kind, int count)
+    {
+        string text = count + " " + kind.ToString().ToLowerInvariant();
+        if (count != 1)
+        {
+            text += "s";
+        }
+        return text;
     }
 
     // "2 bugs", "1 bone", or "3 finds" when they are mixed.
@@ -229,8 +267,7 @@ public sealed class ResearchLog : MonoBehaviour
             if (loaded != null)
             {
                 save = loaded;
-                save.crate.AddRange(save.bag);
-                save.bag.Clear();
+                SortOldCrate(save);
             }
         }
         catch (Exception problem)

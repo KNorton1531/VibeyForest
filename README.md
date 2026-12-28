@@ -29,52 +29,55 @@ Your progress is saved once camp is built. The next run starts at camp, at 06:00
 
 ## The first days
 
-1. On the first morning a crate falls from the sky onto the trail. Follow the compass and hold **left click** to open it. It holds a pickaxe, a bug net and a shovel, and puts the net in your hand.
-2. For three days, the box in the top right gives you small quests to explore, catch bugs, dig up a glowing crack and pack your finds for your contact.
+1. On the first morning a crate falls from the sky onto the trail. Follow the compass and hold **left click** to open it. It holds a pickaxe, a bug net and a shovel.
+2. For three days, the box in the top right gives you small quests to explore, catch bugs, drop them off for your contact and dig up a glowing crack.
 3. On the morning of day 4, once those are done, a second crate brings a laptop. Hold **left click** at its outline in camp to set it up. Click it to spend credits on upgrades.
 
-## Choose a tool
+## Your tools
 
-Hold **Q** to open the tool wheel, move the mouse towards a tool and let go of **Q** to hold it. The choices are the bug net, pickaxe, shovel and empty hands. You can keep walking while it's open. Letting go without moving the mouse keeps what you have, and **Escape** cancels.
-
-**Left click** uses the tool. You need the net in your hand to catch a bug. The shovel digs up glowing cracks. The pickaxe only plays its movement so far. Everything else, such as lifting stones or packing the crate, works whatever you're holding. You start each run with empty hands.
+Your hands are empty as you walk. **Left click** something and the right tool comes out, does its job and goes away again. Bugs bring out the net, and glowing cracks bring out the shovel. The pickaxe is for breaking rocks, but there are none to break yet. You lift loose stones by hand. Until you have opened the first supply crate, a short line tells you when you need a tool.
 
 ## Your inventory
 
-The bar at the bottom shows what you're carrying. It starts with 3 spaces, and each holds one bug or bone. Your tools are shown beside it, with the one you're holding lit up, and don't take up space. When the bar is full you can't catch or dig up any more. Pack your finds in the crate at camp to make room.
+Press **Tab** to see everything you're carrying in a grid. There is no limit. Each cell holds one bug or bone, because every find has its own size. Point at one to see its name, size and rarity, or which animal a bone is from. Scroll the **mouse wheel** when there are more than fit. Your tools are in the row underneath. **Tab**, **Escape** or the X closes it. Time carries on while it's open.
 
 ## Move camp objects
 
-Once camp is set up, aim the centre dot at the hanging lantern or one of the three loose granite rocks near the fire ring. A hand and the item's weight appear beneath the dot when it's in reach. Hold **left click** while walking or looking to move it, then release to let go. The lantern swings from its chain, and the post stays planted. Small rocks lift easily, and heavier rocks tend to drag and tip. After Escape, click once to recapture the cursor before grabbing.
+Once camp is set up, aim the centre dot at the hanging lantern. A hand and the item's weight appear beneath the dot when it's in reach. Hold **left click** while walking or looking to move it, then release to let go. The lantern swings from its chain, and the post stays planted. The [loose stones](#look-under-stones) that hide bugs move the same way. After Escape, click once to recapture the cursor before grabbing.
 
 ## Catch bugs
 
-Bugs turn up near you as you explore, depending on the season, time of day and weather. Hold your net, aim the centre dot at one within reach and **left click** to catch it. Some fly off if you get too close. If your bag or the crate at camp is full, a line under the dot tells you and the bug stays where it is.
+Bugs turn up near you as you explore, depending on the season, time of day and weather. Aim the centre dot at one within reach and **left click**. Your net comes out and catches it. Some fly off if you get too close.
 
 ## Read your collection books
 
-Press **Tab** to open your collection log. Each group of collectables has its own book. Click **Bugs** or **Bones** underneath to change book. Every bug has a card, which stays face down until you catch one. Then it shows a picture, the rarity, your biggest and how many you've caught.
+Press **R** to open your collection log. Each group of collectables has its own book. Click **Bugs** or **Bones** underneath to change book. Every bug has a card, which stays face down until you catch one. Then it shows a picture, the rarity, your biggest and how many you've caught.
 
 - **A** and **D**, the arrow keys, or the arrows in the page corners turn the page.
 - **Q**, or a click on a coloured tab, moves between tabs: Flying, Rocks and Trees for bugs, and one for each animal for bones.
-- **Tab**, **Escape** or the X closes the book.
+- **R**, **Escape** or the X closes the book.
 
 You stand still while reading, but time carries on. Finds are saved between runs. The full lists are in the [bug guide](Docs/Collectables/Bugs.md) and the [bone guide](Docs/Collectables/Bones.md).
 
 ## Send bugs to your research contact
 
-Every bug you catch and bone you dig up also goes in your inventory. The box under the clock shows how full the crate is today and your research credits.
+Every bug you catch and bone you dig up also goes in your inventory. Each kind of find has its own place to drop it off, and both appear once camp is ready. The box under the clock shows your research credits.
 
-1. Once camp is ready, a wooden crate stands to the left of the tent door. Aim at it and hold **left click** for a second to pack your finds.
-2. The crate takes 6 finds a day. Any that don't fit stay in your inventory. Once it's full, you can't catch or dig up more until the next day.
-3. Sleep in the tent. Your contact studies the crate overnight, which empties it.
-4. In the morning a letter lies on the crate. **Left click** it to read it and collect your credits.
+| Place | Takes | Where |
+| --- | --- | --- |
+| **Bug bin** | Bugs | The wooden crate to the left of the tent door |
+| **Bone site** | Bones | The low tray with a blue cloth and a bone on a post, across camp from the bug bin |
 
-The first of each kind you send, rarer bugs and bigger bugs pay more. Bones all pay the same. Your cards and biggest sizes never change when you send something. The crate, letter and credits are saved between runs.
+1. Aim at one and hold **left click** for a second to drop off what you have for it.
+2. Each takes 6 a day, and shows how many it has. Any that don't fit wait in your inventory for another day. You can always keep catching and digging.
+3. Sleep in the tent. Your contact studies everything overnight, which empties both.
+4. In the morning one letter lies on the bug bin. **Left click** it to read it and collect your credits.
+
+The first of each kind you send, rarer bugs and bigger bugs pay more. Bones all pay the same. Your cards and biggest sizes never change when you send something. What you dropped off, the letter and your credits are saved between runs.
 
 ## Look under stones
 
-Loose stones sit on patches of dark dirt, just off the trails and around camp. The three rocks by the campfire count too. Grey rocks without dirt are fixed scenery. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls out of the dirt slowly, and a message tells you when one does. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
+Loose stones sit on patches of dark dirt, just off the trails and around camp. Grey rocks without dirt are fixed scenery. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls out of the dirt slowly, and a message tells you when one does. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
 
 Each stone is checked once a day, and a short note tells you when it was empty or already checked. A new day, a new season or **Restart opening** puts every stone back, ready to look under again. For testing, **F1 → Refill all spots** does it straight away, for stones, trees and glowing cracks.
 
@@ -86,7 +89,7 @@ For testing, press **F9** to bring out each bug in turn, right in front of you. 
 
 ## Digging for bones
 
-Once you have your tools, small cracks open in the forest floor, among the trees and away from the path. They glow from deep inside, and small sparks drift up from them. Hold **Q** and choose the shovel, aim at one and **left click** three times to dig up what's inside. New cracks appear each day.
+Once you have your tools, small cracks open in the forest floor, among the trees and away from the path. They glow from deep inside, and small sparks drift up from them. Aim at one and **left click** three times to dig up what's inside. New cracks appear each day.
 
 Every bone belongs to an animal. The bone book draws the ones you've found in their places on its skeleton. You won't know which animal it is until you find the skull.
 

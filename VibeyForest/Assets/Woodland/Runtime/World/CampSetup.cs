@@ -54,7 +54,7 @@ public sealed class CampSetup : MonoBehaviour
         }
     }
 
-    // The inventory bar only makes sense once there is a bag to put things in.
+    // The inventory only opens once there is a bag to put things in.
     public bool HasBackpack => backpackPlace != BackpackPlace.ByBoat;
 
     public bool Ready
@@ -226,7 +226,7 @@ public sealed class CampSetup : MonoBehaviour
         {
             // The afternoon you arrive doesn't count, so the first morning is day 1.
             clock.StartDay(1);
-            upgrades.research.StudyCrate();
+            upgrades.research.StudyFinds();
             objectives.Complete(CampTask.Rest);
             RefillSpots();
         }
