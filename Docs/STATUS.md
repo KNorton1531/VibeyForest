@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-27 December 2026 · Paused at the owner's request. The camp setup prototype is done and nothing is half finished.
+28 December 2026 · 20 flying bugs added on World-dev. Waiting for the owner to play them.
 
 ## Start here
 
-- **Where things stand.** The owner called camp setup a "perfect prototyping start", is merging it to `main`, and asked to pause. No work is in progress.
-- **Next action.** Roadmap step 2, first finds: a few bugs in the open and under stones, one collection log page, and saving. This is a suggestion. Agree the details with the owner before building anything. The questions to ask are under [Before first finds](IDEAS.md#before-first-finds).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [the latest change](#latest-change--flying-bugs).
+- **Next action.** The owner plays the bugs and says what to change. Open questions are under [Before first finds](IDEAS.md#before-first-finds). Bugs under stones are only a suggestion.
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
@@ -24,10 +24,12 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 
 - **World.** Lake, trails and camp in a stepped pixel-texture style, with a day and night cycle, four seasons, daily weather and morning mist.
 - **Movement.** Walk, sprint, jump, footsteps, and grabbing rocks and the hanging lantern by weight.
-- **Camp setup, roadmap step 1.** Boat start, dragging the backpack, holding to unpack and build, objectives, compass, and the F1 skip, restart and start-ready options. [Details](#latest-change--objectives-holding-and-compass)
+- **Camp setup, roadmap step 1.** Boat start, dragging the backpack, holding to unpack and build, objectives, compass, and the F1 skip, restart and start-ready options. [Details](#earlier-change--objectives-holding-and-compass)
 - **Performance tools.** F8 readout, `-showFps` logging, and a frame limit with F1 buttons.
 
-There are no finds, collection logs, skills or saving yet. Only the start-ready option is remembered between runs.
+- **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch, a log page on Tab and saved records. [Details](#latest-change--flying-bugs)
+
+There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
 ## What is approved
 
@@ -57,7 +59,16 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Objectives, holding and compass
+## Latest change · Flying bugs
+
+- **Owner request.** About 20 flying bugs, five per season, with weighted spawns, common to mythic rarities, conditions, and different speeds and sizes. It should be easy to add more, with a log of the biggest finds and a neat reference for every group of collectables.
+- **What it does.** Each season has one bug of each rarity. A roll every six seconds picks a bug by rarity, season, time, weather and distance from the lake. Bugs of one rarity share its chance, so adding more commons doesn't make mythics harder to find. Every bug gets its own size. [Bug guide](Collectables/Bugs.md) · [Collectables](Collectables/README.md)
+- **Agent's choices, not confirmed by the owner.** Click to catch, the plain log page on Tab, saving to a file, bugs drawn at three times life size, the F9 test key, and all names and numbers.
+- **Checked.** The spawn rules were run outside Unity for 20,000 forecast days per season. Every bug could appear, hours and seasons were respected, and a mythic alone at its hour came up 0.4% of the time as intended. The bug shapes were drawn flat to check colours and wing direction. In the open Unity Editor the scripts compiled with no C# errors or warnings, and **Forest → Install Bugs** added only the Bugs object to the scene, with every reference set. **Forest → Update Bug Guide** wrote the same guide as the draft.
+- **Not run.** No Play session, build or `-checkWalk`. How bugs look in the forest, how they fly, how catching feels, and whether saving works in the game are all untested.
+- **Playtest request.** Press F9 a few times to see each bug. Then catch some without F9, hold Tab, restart Play and check the log is still there. Try each season and a night in F1.
+
+## Earlier change · Objectives, holding and compass
 
 - **Owner feedback.** The backpack version is great progress. The owner asked for a little more depth: an objective box, flavour text, holding to unpack and build, and a mini compass for certain objectives.
 - **Objective box.** Top right, one page at a time: find a spot for camp, unpack, then the tent, fire and lantern together. Finished objectives are struck out, the page holds for 1.6 seconds, then the next one appears. It replaces the hint text and moves below the F8 readout. "Camp is ready" still appears at the end.

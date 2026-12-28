@@ -1,0 +1,174 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Rolls for a new bug every few seconds and places it near the player.
+// BugOdds decides which bug turns up.
+public sealed class BugSpawner : MonoBehaviour
+{
+    public ForestTime clock;
+    public ForestWalker walker;
+    public Collider ground;
+    public Material material;
+
+    [Header("How many")]
+    [Min(0)] public int mostAtOnce = 7;
+    [Min(.5f)] public float secondsBetweenRolls = 6;
+    [Tooltip("A bug leaves after this long.")]
+    [Min(5)] public float staySeconds = 90;
+
+    [Header("Where")]
+    [Min(1)] public float nearest = 8;
+    [Min(2)] public float furthest = 18;
+    [Tooltip("Bugs further away than this leave.")]
+    [Min(5)] public float forgetDistance = 35;
+    [Tooltip("How far a bug roams from where it appeared.")]
+    [Min(1)] public float wanderRadius = 4;
+    [Tooltip("Ground lower than this counts as near the lake. The water is at 0 and camp is at 5.7.")]
+    public float lakeHeight = 2.5f;
+
+    [Header("Looks")]
+    [Tooltip("How much bigger than life bugs are drawn. The size in the log stays real.")]
+    [Min(1)] public float drawScale = 3;
+
+    readonly List<Bug> bugs = new();
+    float nextRoll;
+    int nextTest;
+
+    public List<Bug> Bugs => bugs;
+
+    void Update()
+    {
+        // The automated walk check needs an empty forest.
+        if (walker.testing)
+        {
+            return;
+        }
+        RemoveOldBugs();
+        Keyboard keys = Keyboard.current;
+        if (keys != null && keys.f9Key.wasPressedThisFrame)
+        {
+            SpawnTest();
+        }
+        if (Time.time < nextRoll)
+        {
+            return;
+        }
+        nextRoll = Time.time + secondsBetweenRolls;
+        if (bugs.Count < mostAtOnce)
+        {
+            BugType type = BugOdds.Roll(ReadConditions(), Random.value);
+            if (type != null && FindSpot(type, out Vector3 spot))
+            {
+                Spawn(type, spot, false);
+            }
+        }
+    }
+
+    public BugConditions ReadConditions()
+    {
+        ForestWeather weather = clock.Weather;
+        BugConditions now = new();
+        now.season = clock.Current;
+        now.hour = clock.Hour;
+        now.falling = weather.Amounts.x;
+        now.cloud = weather.Amounts.y;
+        now.wind = weather.Amounts.z;
+        now.mist = weather.Visibility.x;
+        now.nearLake = FindGround(walker.transform.position, out float height) && height < lakeHeight;
+        return now;
+    }
+
+    // Height of the ground, or the water surface over the lake. False when off the map.
+    public bool FindGround(Vector3 spot, out float height)
+    {
+        Ray down = new(new Vector3(spot.x, 60, spot.z), Vector3.down);
+        if (ground.Raycast(down, out RaycastHit hit, 120))
+        {
+            height = Mathf.Max(0, hit.point.y);
+            return true;
+        }
+        else
+        {
+            height = 0;
+            return false;
+        }
+    }
+
+    bool FindSpot(BugType type, out Vector3 spot)
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            float angle = Random.value * Mathf.PI * 2;
+            float distance = Random.Range(nearest, furthest);
+            spot = walker.transform.position + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * distance;
+            if (!FindGround(spot, out float height))
+            {
+                continue;
+            }
+            // An invisible wall runs along the waterline, so a bug over the lake could never be reached.
+            if (height <= 0)
+            {
+                continue;
+            }
+            if (type.nearLake && height > lakeHeight)
+            {
+                continue;
+            }
+            spot.y = height + Random.Range(type.lowest, type.highest);
+            if (!Physics.CheckSphere(spot, .3f))
+            {
+                return true;
+            }
+        }
+        spot = Vector3.zero;
+        return false;
+    }
+
+    void Spawn(BugType type, Vector3 spot, bool isTest)
+    {
+        GameObject thing = new(type.name);
+        thing.transform.SetParent(transform);
+        thing.transform.position = spot;
+        Bug bug = thing.AddComponent<Bug>();
+        bug.Begin(this, type, BugOdds.Size(type, Random.value, Random.value), isTest);
+        bugs.Add(bug);
+    }
+
+    // F9 shows each bug in turn, right in front of the player, whatever the season or weather.
+    void SpawnTest()
+    {
+        BugType type = BugBook.All[nextTest];
+        nextTest = (nextTest + 1) % BugBook.All.Count;
+        Vector3 forward = walker.transform.forward;
+        Vector3 spot = walker.eyes.transform.position + forward * 3;
+        Spawn(type, spot, true);
+    }
+
+    void RemoveOldBugs()
+    {
+        for (int i = bugs.Count - 1; i >= 0; i--)
+        {
+            Bug bug = bugs[i];
+            if (bug == null)
+            {
+                bugs.RemoveAt(i);
+                continue;
+            }
+            float distance = Vector3.Distance(bug.transform.position, walker.transform.position);
+            bool tooOld = Time.time > bug.LeaveTime;
+            bool tooFar = distance > forgetDistance;
+            bool wrongTime = !bug.IsTest && !BugOdds.IsActive(bug.Type, clock.Current, clock.Hour);
+            if (tooOld || tooFar || wrongTime)
+            {
+                bug.Leave();
+            }
+        }
+    }
+
+    public void Remove(Bug bug)
+    {
+        bugs.Remove(bug);
+        Destroy(bug.gameObject);
+    }
+}

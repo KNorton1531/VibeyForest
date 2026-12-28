@@ -10762,6 +10762,7 @@ Transform:
   - {fileID: 912445534}
   - {fileID: 781295396}
   - {fileID: 749332635}
+  - {fileID: 1284335924}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &406409453
@@ -35035,6 +35036,111 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.726205
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1284335923
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1284335924}
+  - component: {fileID: 1284335928}
+  - component: {fileID: 1284335927}
+  - component: {fileID: 1284335926}
+  - component: {fileID: 1284335925}
+  m_Layer: 0
+  m_Name: Bugs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1284335924
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1284335923}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 395237865}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1284335925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1284335923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cda7643d96ff914382c340ec842e52b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BugCatcher
+  walker: {fileID: 912445533}
+  grabber: {fileID: 912445537}
+  spawner: {fileID: 1284335926}
+  log: {fileID: 1284335928}
+  reach: 3.4
+  aimRadius: 0.45
+  messageSeconds: 4
+--- !u!114 &1284335926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1284335923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3abd8d6db98782c45823a93d5b71f533, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BugSpawner
+  clock: {fileID: 395237864}
+  walker: {fileID: 912445533}
+  ground: {fileID: 1113664134}
+  material: {fileID: 2100000, guid: 538fc11679b5dcc45a6b87b53d37772f, type: 2}
+  mostAtOnce: 7
+  secondsBetweenRolls: 6
+  staySeconds: 90
+  nearest: 8
+  furthest: 18
+  forgetDistance: 35
+  wanderRadius: 4
+  lakeHeight: 2.5
+  drawScale: 3
+--- !u!114 &1284335927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1284335923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fba24ddb2b2809943b1a40c7e77d364d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CollectionPage
+  walker: {fileID: 912445533}
+  log: {fileID: 1284335928}
+--- !u!114 &1284335928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1284335923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fee1ecc884a881d44a4868f36c1f1996, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CollectionLog
 --- !u!1 &1284597277
 GameObject:
   m_ObjectHideFlags: 0

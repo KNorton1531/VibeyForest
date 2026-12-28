@@ -163,6 +163,17 @@ The checked-in scene already contains the opening. **Forest → Install Camp Set
 
 If the upgrade also changes ProjectSettings.asset, check that `enableFrameTimingStats` is still 1 before committing. An open Editor can save older settings over the file.
 
+### Flying bugs
+
+**Forest → Install Bugs** adds a Bugs object to the saved Woodland scene. It holds BugSpawner, BugCatcher, CollectionLog and CollectionPage. It does nothing if Bugs is already there, and full assembly adds it too.
+
+- **Bug list.** Runtime/Bugs/BugBook.cs is the only place bugs are defined. After changing it, run **Forest → Update Bug Guide** to rewrite [the guide](Collectables/Bugs.md).
+- **Spawn rules.** BugOdds has the rarity chances, weather checks and the liked weather bonus. It doesn't touch the scene, so it can be tested on its own.
+- **Tuning.** BugSpawner has how many bugs, how often it rolls, how far away they appear and how much bigger than life they are drawn. BugCatcher has the reach and aim radius.
+- **Models.** BugModel builds each bug from code with the shared Forest material. Glowing parts use the Flame surface ID, so keep `GlowSurface` in step with `Woodland.Surface`.
+- **Saving.** CollectionLog writes `collection.json` to `Application.persistentDataPath`. The Editor and the Windows build share it. Delete the file to start the log again.
+- **Testing.** F9 shows each bug in turn. `-checkWalk` runs without any bugs.
+
 ### Movement and footsteps
 
 ForestWalker owns the 3 m/s walk, 4.8 m/s sprint and approximately 0.4 m jump. Space jumps from the ground and either Shift key sprints while held. The camera keeps its existing eye height relative to the body and field of view.

@@ -28,6 +28,14 @@ Launching the Windows player with `-skipCamp` also starts with camp ready.
 
 Once camp is set up, aim the centre dot at the hanging lantern or one of the three loose granite rocks near the fire ring. A hand and the item's weight appear beneath the dot when it's in reach. Hold **left click** while walking or looking to move it, then release to let go. The lantern swings from its chain, and the post stays planted. Small rocks lift easily, and heavier rocks tend to drag and tip. After Escape, click once to recapture the cursor before grabbing.
 
+## Catch bugs
+
+Bugs turn up near you as you explore, depending on the season, time of day and weather. Aim the centre dot at one within reach and **left click** to catch it. Some fly off if you get too close.
+
+Hold **Tab** to see your collection log, with how many of each bug you've caught and your biggest. It's saved between runs. The full list of bugs is in the [bug guide](Docs/Collectables/Bugs.md).
+
+For testing, press **F9** to bring out each bug in turn, right in front of you. Test bugs are never saved.
+
 ## Handheld picture
 
 Press **F6** to bypass the handheld filter and **F7** to cycle 360p, 270p and 192p. Open **F1** to adjust colour and shimmer, or toggle Camp art and Scenery motion. The default is 270p with 78% colour treatment and 56% shimmer.
@@ -55,6 +63,7 @@ The outer folder is the Git repository. Keep Assets, Packages and ProjectSetting
 Open the repository root in your agent and say: “Read AGENTS.md and Docs/STATUS.md, check the current branch, and continue from the current handoff.” If the client does not load repository instructions automatically, attach or point it to those files.
 
 - [Idea sheet and roadmap](Docs/IDEAS.md)
+- [Collectables](Docs/Collectables/README.md)
 - [World and visual direction](Woodland-Prototype.md)
 - [Development instructions](AGENTS.md)
 - [Generation and testing](Docs/PIPELINE.md)

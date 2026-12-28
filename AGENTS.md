@@ -2,7 +2,7 @@
 
 Use the repository as the handoff between chats and agents. Follow the owner's current brief. The [idea sheet and roadmap](Docs/IDEAS.md) holds the current game direction and supersedes earlier mushroom, cottage, collection and Blender milestones. Keep it flexible.
 
-**Current focus: paused after camp setup.** The owner opened gameplay on 27 December 2026. Roadmap step 1, camp setup, is done as a prototype, and the owner then asked to pause. First finds is the suggested next step and needs the owner's go-ahead. Follow the [idea sheet and roadmap](Docs/IDEAS.md), which is loose on purpose. Its suggestions and later roadmap steps are not approved work, so confirm each step with the owner before starting it. Update the sheet when the owner changes direction. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
+**Current focus: how the bugs work.** The owner opened gameplay on 27 December 2026. Roadmap step 1, camp setup, is done as a prototype. On 28 December the owner started step 2 with flying bugs and asked for every group of collectables to be kept neat in [Docs/Collectables](Docs/Collectables/README.md). Follow the [idea sheet and roadmap](Docs/IDEAS.md), which is loose on purpose. Its suggestions and later roadmap steps are not approved work, so confirm each step with the owner before starting it. Update the sheet when the owner changes direction. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
 
 ## Start or resume work
 
@@ -34,5 +34,6 @@ Use the repository as the handoff between chats and agents. Follow the owner's c
 
 - A session can end without warning. Commit finished steps to the work branch as you go, and record unfinished work in STATUS.md before starting anything long.
 - Update [Docs/STATUS.md](Docs/STATUS.md) for each meaningful change and before pausing incomplete work. Keep its top section current. Record what changed, what remains, checks actually run and their results, any blocker or owner feedback, and the next concrete action. For a playable change, include the scene or build, relevant controls and a focused playtest request.
+- When a collectable changes, update its data file in code and regenerate its guide in [Docs/Collectables](Docs/Collectables/README.md).
 - Update [README.md](README.md) for changed setup or controls, [Docs/PIPELINE.md](Docs/PIPELINE.md) for changed build or verification procedures, [Docs/IDEAS.md](Docs/IDEAS.md) for game direction and roadmap changes, and [Woodland-Prototype.md](Woodland-Prototype.md) for approved world and visual changes. Update this file for durable workflow rules. Keep client-specific agent files as pointers to this file.
 - Include the relevant docs with the corresponding change in Git so the handoff follows the branch. Label screenshots, logs and builds under `Artifacts/` as local and give a way to reproduce important checks from a fresh clone. Keep older review notes below the current handoff when they are still useful.

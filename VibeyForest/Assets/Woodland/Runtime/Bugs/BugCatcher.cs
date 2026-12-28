@@ -1,0 +1,132 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Aim the centre dot near a bug and click to catch it.
+[DefaultExecutionOrder(10)]
+public sealed class BugCatcher : MonoBehaviour
+{
+    public ForestWalker walker;
+    public CampGrabber grabber;
+    public BugSpawner spawner;
+    public CollectionLog log;
+    [Min(1)] public float reach = 3.4f;
+    [Tooltip("How far the centre dot can be from the bug, in metres.")]
+    [Min(.05f)] public float aimRadius = .45f;
+    [Min(1)] public float messageSeconds = 4;
+
+    Bug aimed;
+    string title = "";
+    string detail = "";
+    float messageEnds;
+
+    void Update()
+    {
+        aimed = null;
+        if (walker.testing || !walker.CanInteract || grabber.Held)
+        {
+            return;
+        }
+        aimed = FindBug();
+        Mouse mouse = Mouse.current;
+        if (aimed != null && mouse != null && mouse.leftButton.wasPressedThisFrame)
+        {
+            Catch(aimed);
+            aimed = null;
+        }
+    }
+
+    Bug FindBug()
+    {
+        Bug best = null;
+        float bestMiss = aimRadius;
+        Transform eyes = walker.eyes.transform;
+        foreach (Bug bug in spawner.Bugs)
+        {
+            if (bug == null)
+            {
+                continue;
+            }
+            Vector3 gap = bug.transform.position - eyes.position;
+            float forward = Vector3.Dot(gap, eyes.forward);
+            float miss = (gap - eyes.forward * forward).magnitude;
+            if (forward <= 0 || gap.magnitude > reach || miss > bestMiss)
+            {
+                continue;
+            }
+            // No catching through trees and rocks.
+            if (!Physics.Linecast(eyes.position, bug.transform.position))
+            {
+                best = bug;
+                bestMiss = miss;
+            }
+        }
+        return best;
+    }
+
+    void Catch(Bug bug)
+    {
+        title = bug.Type.name;
+        detail = CollectionLog.SizeText(bug.Size) + "   " + bug.Type.rarity;
+        if (bug.IsTest)
+        {
+            detail += "   Test bug, not saved";
+        }
+        else
+        {
+            FindResult result = log.Record(bug.Type.id, bug.Size);
+            if (result == FindResult.New)
+            {
+                detail += "   New discovery!";
+            }
+            else if (result == FindResult.Biggest)
+            {
+                detail += "   Your biggest yet!";
+            }
+        }
+        messageEnds = Time.time + messageSeconds;
+        spawner.Remove(bug);
+    }
+
+    void OnGUI()
+    {
+        if (Event.current.type != EventType.Repaint)
+        {
+            return;
+        }
+        float scale = GameHud.Scale();
+        Matrix4x4 oldMatrix = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
+        float middle = Screen.width / scale * .5f;
+        float screenHeight = Screen.height / scale;
+
+        if (aimed != null)
+        {
+            string label = "Catch it!";
+            if (log.Find(aimed.Type.id) != null)
+            {
+                label = "Catch " + aimed.Type.name;
+            }
+            ShadowText(new Rect(middle - 150, screenHeight * .5f + 14, 300, 20), label, 14, GameHud.Cream, 1);
+        }
+
+        float left = messageEnds - Time.time;
+        if (left > 0)
+        {
+            float alpha = Mathf.Clamp01(left);
+            Rect box = new(middle - 190, screenHeight * .6f, 380, 58);
+            GameHud.Panel(box, alpha);
+            GameHud.Text(new Rect(box.x, box.y + 9, box.width, 22), title, 17, GameHud.Accent, alpha,
+                TextAnchor.MiddleCenter);
+            GameHud.Text(new Rect(box.x, box.y + 32, box.width, 18), detail, 12, GameHud.Cream, alpha,
+                TextAnchor.MiddleCenter);
+        }
+        GUI.matrix = oldMatrix;
+    }
+
+    static void ShadowText(Rect area, string text, int size, Color colour, float alpha)
+    {
+        Rect shadow = new(area.x + 1, area.y + 1, area.width, area.height);
+        GameHud.Text(shadow, text, size, Color.black, alpha * .85f, TextAnchor.MiddleCenter);
+        GameHud.Text(area, text, size, colour, alpha, TextAnchor.MiddleCenter);
+    }
+}

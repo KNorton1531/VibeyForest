@@ -112,10 +112,10 @@ Keep this short and simple.
 
 ## Roadmap
 
-A rough order. Step 1 is done as a prototype. Work is paused, and step 2 is the suggested next step. Confirm each step with the owner before starting it.
+A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm each step with the owner before starting it.
 
 1. **Camp setup.** *Done as a prototype and liked by the owner.* Boat start, dragging the backpack, holding to unpack and build, objectives, compass and the debug skip.
-2. **First finds.** *Next to confirm. Suggestion:* a few bugs, in the open and under stones, with one collection log page and saving.
+2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click, the log page on Tab and saving are first versions for the owner to judge. *Suggestion:* bugs under stones come next.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.
@@ -126,10 +126,9 @@ A rough order. Step 1 is done as a prototype. Work is paused, and step 2 is the 
 
 ### Before first finds
 
-- Which few bugs come first, and where and when each one appears.
-- How you catch one, such as a click, a hold like camp setup, or a net.
-- What the collection log looks like and how it opens.
-- What gets saved, and whether camp setup should stay finished once it's done. Nothing in the world is saved yet.
+- How you catch a bug for good. A click works for now, and a hold or a net are still options.
+- What the collection log should finally look like. Holding Tab shows a plain page for now.
+- Whether camp setup should stay finished once it's done. Only the collection log is saved.
 - Whether objectives and the compass continue after camp setup, and for what.
 
 ### Later on
