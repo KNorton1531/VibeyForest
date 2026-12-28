@@ -286,7 +286,7 @@ Shader "Vibey/Canopy"
    rgb+=c*float3(1,.33,.06)*(1-day*.88)*max(0,4.2/(.7+dot(fireDelta,fireDelta))-.13)*_ForestFire.w;
    if(id==FLAME) rgb=float3(1.6,.76,.19)*flicker;
    // Cracks that glow by themselves and slowly breathe. Dimmer at night, when little else is lit.
-   if(id==EMBER) rgb=i.c.rgb*lerp(.8,1.9,day)*(1+.16*sin(CampBeat()*2+i.world.x));
+   if(id==EMBER) rgb=i.c.rgb*lerp(.8,1.3,day)*(1+.16*sin(CampBeat()*2+i.world.x));
    // Warm light scattered around the lantern, only when the view reaches it.
    float3 toLamp=_ForestLamp-_WorldSpaceCameraPos;
    float t=clamp(dot(v,toLamp),0,length(ray));

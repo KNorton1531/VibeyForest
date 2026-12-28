@@ -86,7 +86,7 @@ For testing, press **F9** to bring out each bug in turn, right in front of you. 
 
 ## Digging for bones
 
-Once you have your tools, a few patches of cracked earth glow near the trail and camp. Hold **Q** and choose the shovel, aim at one and **left click** three times to dig up what's inside. New cracks appear each day.
+Once you have your tools, small glowing cracks appear in the forest floor, among the trees and away from the path. They're easy to miss, and easier to spot at night. Hold **Q** and choose the shovel, aim at one and **left click** three times to dig up what's inside. New cracks appear each day.
 
 Every bone belongs to an animal. The bone book draws the ones you've found in their places on its skeleton. You won't know which animal it is until you find the skull.
 

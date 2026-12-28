@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Glowing cracks in the ground, and digging them up with the shovel.
-// Forest > Install Dig Spots finds the places and saves them in order around the trail.
+// Glowing cracks among the trees, and digging them up with the shovel.
+// Forest > Install Dig Spots finds the places and saves them in order around the island.
 // Runs after everything else that can use a click, and before HeldTools swings the shovel.
 [DefaultExecutionOrder(45)]
 public sealed class DigSpots : MonoBehaviour
@@ -18,8 +18,6 @@ public sealed class DigSpots : MonoBehaviour
     [Min(.05f)] public float aimRadius = .5f;
     [Min(1)] public float messageSeconds = 8;
 
-    // What a spot looks like after 0, 1, 2 and 3 digs.
-    public Mesh[] looks;
     // One lump of flying dirt.
     public Mesh clod;
 
@@ -64,7 +62,7 @@ public sealed class DigSpots : MonoBehaviour
             prompt = reason;
             return;
         }
-        if (aimed.digs == 0)
+        if (aimed.Digs == 0)
         {
             prompt = "Dig here";
         }
@@ -126,15 +124,14 @@ public sealed class DigSpots : MonoBehaviour
 
     void Dig(DigSpot spot)
     {
-        bool last = spot.digs == DigSpot.DigsNeeded - 1;
+        bool last = spot.Digs == DigSpot.DigsNeeded - 1;
         if (last && !TakeFind(spot))
         {
             // No room after all, so the find stays in the ground.
             return;
         }
-        spot.digs++;
-        spot.Show(looks[spot.digs]);
-        DirtPuff.Make(clod, spot.shape.GetComponent<MeshRenderer>().sharedMaterial, spot.Middle);
+        spot.Dig();
+        DirtPuff.Make(clod, spot.crack.sharedMaterial, spot.Middle);
     }
 
     // Returns false when there is nowhere to put it.
@@ -168,8 +165,8 @@ public sealed class DigSpots : MonoBehaviour
             Celebrate(bone, log);
         }
         catcher.ShowMessage(bone.name, detail);
-        FindPop.Make(new BoneModel().Make(bone), spot.shape.GetComponent<MeshRenderer>().sharedMaterial,
-            spot.Middle, camp.walker.eyes.transform);
+        FindPop.Make(new BoneModel().Make(bone), spot.crack.sharedMaterial, spot.Middle,
+            camp.walker.eyes.transform);
     }
 
     // Only for a bone that wasn't in the book before.
@@ -209,7 +206,8 @@ public sealed class DigSpots : MonoBehaviour
         }
     }
 
-    // Splits the trail into equal parts and uses one place in each, so the cracks are spread out.
+    // The places go around the island in order. This splits them into equal parts and uses one in each,
+    // so the cracks are spread out.
     void ChooseSpots()
     {
         // A swing that hasn't landed yet would hit yesterday's spot.
@@ -227,7 +225,7 @@ public sealed class DigSpots : MonoBehaviour
         {
             int first = i * spots.Length / count;
             int end = (i + 1) * spots.Length / count;
-            spots[Random.Range(first, end)].Show(looks[0]);
+            spots[Random.Range(first, end)].Refill();
         }
     }
 

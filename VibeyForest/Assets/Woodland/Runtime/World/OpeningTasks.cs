@@ -91,7 +91,7 @@ public static class OpeningTasks
                 new() { task = CampTask.CatchMore, title = "Catch more bugs", goal = 3,
                     detail = "Check the tree trunks too." },
                 new() { task = CampTask.DigUp, title = "Dig up a glowing crack",
-                    detail = "Hold Q to choose your shovel." }
+                    detail = "Look among the trees, away from the path." }
             } },
             new() { heading = "LOOK A LITTLE CLOSER", day = 3, objectives = new CampObjective[]
             {
