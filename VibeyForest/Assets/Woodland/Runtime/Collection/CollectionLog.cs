@@ -25,6 +25,9 @@ public sealed class CollectionSave
 // Remembers every find between runs. It only knows ids and sizes, so fish or fossils can use it later.
 public sealed class CollectionLog : MonoBehaviour
 {
+    // For testing. The books show everything while this is on, but nothing is saved.
+    [NonSerialized] public bool showEverything;
+
     CollectionSave save = new();
 
     static string FilePath => Path.Combine(Application.persistentDataPath, "collection.json");
@@ -45,6 +48,12 @@ public sealed class CollectionLog : MonoBehaviour
             }
         }
         return null;
+    }
+
+    // True when the books should show it.
+    public bool IsShown(string id)
+    {
+        return showEverything || Find(id) != null;
     }
 
     public FindResult Record(string id, float size)

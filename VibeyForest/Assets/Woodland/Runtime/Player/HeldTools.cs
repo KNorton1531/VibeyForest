@@ -42,6 +42,20 @@ public sealed class HeldTools : MonoBehaviour
 
     public ToolKind Selected => selected;
 
+    // How much of the shovel's swing has passed when the blade hits the ground.
+    const float ShovelHit = .35f;
+
+    // True when the shovel is up and its last swing is over. DigSpots uses these two.
+    internal bool ShovelIsReady => shown == ToolKind.Shovel && selected == shown && raised >= 1 && !swinging;
+
+    // Starts a swing, and returns how many seconds it takes to reach the ground.
+    internal float SwingShovel()
+    {
+        swinging = true;
+        swingTime = 0;
+        return shovelSeconds * ShovelHit;
+    }
+
     // The tools come in the first supply crate.
     public bool HasTools => objectives.IsDone(CampTask.OpenTools);
 
@@ -242,7 +256,7 @@ public sealed class HeldTools : MonoBehaviour
         else
         {
             // Push the blade down into the ground, then lift it out.
-            float push = Pulse(0, .35f, .7f);
+            float push = Pulse(0, ShovelHit, .7f);
             float lift = Pulse(.45f, .75f, 1);
             place += new Vector3(-.1f * push, .14f * push + .1f * lift, .1f * push);
             turn = Quaternion.Euler(100 * push + 25 * lift, 0, 0) * turn;

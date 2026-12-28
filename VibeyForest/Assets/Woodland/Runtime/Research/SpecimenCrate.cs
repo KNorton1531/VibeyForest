@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The crate at camp. Hold left click to pack your bugs, and click to read the letter in the morning.
+// The crate at camp. Hold left click to pack your finds, and click to read the letter in the morning.
 // Runs after BugCatcher, CampGrabber and CampWork, so their clicks always win.
 [DefaultExecutionOrder(35)]
 public sealed class SpecimenCrate : MonoBehaviour
@@ -127,8 +127,8 @@ public sealed class SpecimenCrate : MonoBehaviour
     void Pack()
     {
         // Only as many as fit. The rest stay in the bag.
+        string packed = research.NextPackText();
         int count = research.PackCrate();
-        string packed = ResearchLog.BugCountText(count);
         camp.objectives.Add(CampTask.PackCrate, count);
         camp.objectives.Add(CampTask.PackMore, count);
         StopHolding();
@@ -158,9 +158,8 @@ public sealed class SpecimenCrate : MonoBehaviour
         }
         else if (research.BagCount > 0)
         {
-            int count = Mathf.Min(research.BagCount, research.CrateRoom);
             GameHud.WorkRing(progress,
-                "Hold to pack " + ResearchLog.BugCountText(count) + " (" + CountText() + " today)");
+                "Hold to pack " + research.NextPackText() + " (" + CountText() + " today)");
         }
         else if (research.CrateCount > 0)
         {
@@ -168,7 +167,7 @@ public sealed class SpecimenCrate : MonoBehaviour
         }
         else
         {
-            GameHud.AimText("Catch some bugs to pack in here");
+            GameHud.AimText("Find some bugs or bones to pack in here");
         }
     }
 

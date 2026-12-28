@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Tools can now be held, chosen on a wheel and swung, and the bag and crate have firm limits, on World-dev. Waiting for the owner to play it.
+28 December 2026 · The shovel digs up glowing cracks, which hold bones that build a stag and a bear, on World-dev. Waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#earlier-change--collection-books) followed. The [specimen crate and research credits](#earlier-change--specimen-crate-and-research-credits) came next, and the owner said to leave them as they are. The [opening days and inventory bar](#earlier-change--opening-days-and-inventory-bar) followed. The owner played them and asked for [limits, held tools and a tool wheel](#latest-change--limits-held-tools-and-the-tool-wheel), which are the latest change.
-- **Next action.** The owner plays with the tools and limits and says what to change. After that, the likely next step is giving the shovel or pickaxe something to do, such as digging for treasure. Confirm it first. How bugs level up is still open in [Getting better at bugs](IDEAS.md#getting-better-at-bugs). The owner wants more to do in the world, so choose sensible defaults instead of asking about numbers.
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#earlier-change--collection-books) followed. The [specimen crate and research credits](#earlier-change--specimen-crate-and-research-credits) came next, and the owner said to leave them as they are. The [opening days and inventory bar](#earlier-change--opening-days-and-inventory-bar) followed. The owner played them and asked for [limits, held tools and a tool wheel](#earlier-change--limits-held-tools-and-the-tool-wheel). The owner said those are good enough for now and asked for [glowing cracks to dig up, and bones](#latest-change--glowing-cracks-and-bones), which are the latest change.
+- **Next action.** The owner digs up some bones and says what to change. After that, likely next steps are more kinds of thing in the cracks, or something for the pickaxe to do. Confirm it first. How bugs level up is still open in [Getting better at bugs](IDEAS.md#getting-better-at-bugs). The owner wants more to do in the world, so choose sensible defaults instead of asking about numbers.
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
@@ -36,9 +36,10 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Collection books.** The bug book on Tab, with tabs, turning pages and cards. [Details](#earlier-change--collection-books)
 - **Specimen crate, letters and research credits.** [Details](#earlier-change--specimen-crate-and-research-credits)
 - **Opening days, inventory bar, supply crates, laptop and upgrades.** [Details](#earlier-change--opening-days-and-inventory-bar)
-- **Held tools, tool wheel, and bag and crate limits.** [Details](#latest-change--limits-held-tools-and-the-tool-wheel)
+- **Held tools, tool wheel, and bag and crate limits.** [Details](#earlier-change--limits-held-tools-and-the-tool-wheel)
+- **Glowing cracks, digging and 20 bones, with their own book.** [Details](#latest-change--glowing-cracks-and-bones)
 
-There are no skills or other finds yet. The pickaxe and shovel can be held and swung, but have nothing to work on. The collection log, research, inventory, upgrades, opening progress, day number and start-ready option are remembered between runs.
+Bugs and bones are the only finds, and there are no skills yet. The pickaxe can be held and swung, but has nothing to work on. The collection log, research, inventory, upgrades, opening progress, day number and start-ready option are remembered between runs.
 
 ## What is approved
 
@@ -68,7 +69,25 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Limits, held tools and the tool wheel
+## Latest change · Glowing cracks and bones
+
+- **Owner request.** "Let's add functionality to other tools. Similarly to the rocks we move for bugs, let's add subtle cracks in the ground that have slightly glowing cracks. These are diggable spots that can have a range of items. For now, let's add a new group. Bones. There should be sets of bones that eventually build an entire animal. Let's just do 2 animals for now, two groups, consisting of about 10 bones each."
+- **Cracks.** 16 fixed places near the trail and camp, and 6 of them glow each day. They appear once the player has the tools. A new day, a new season, **Restart opening** or **F1 → Refill all spots** picks again.
+- **Digging.** Needs the shovel. Three clicks, one dig for each swing. The hole grows, dirt flies up, and the third dig throws the find into the air. The spot then stays dug over. A crack always holds something.
+- **Full bag or crate.** Blocks each dig with the reason under the dot. If the third dig finds no room, the find stays in the ground. A spot that refills halfway through a swing cancels the swing.
+- **Dig table.** `Runtime/Digging/DigTable.cs` picks what kind of thing comes up. Only bones for now. Bones not found yet are 3 times as likely.
+- **Bones.** 20, in [the bone guide](Collectables/Bones.md): 10 for a stag and 10 for a bear. Each takes one space, and they share the crate and its 6 a day with bugs. The contact pays 10 credits, or 30 for the first of each.
+- **Bone book.** The second book on Tab. Each animal has a tab, a page where found bones are drawn in place on the skeleton, and its cards. It's called "Unknown animal" until the skull is found. Finishing one shows a message.
+- **Opening.** Day 2 has a new objective, **Dig up a glowing crack**. An opening save that is already past day 2 counts it as done, so nobody is sent back. **Pack more bugs** is now **Pack more finds**, and bones count.
+- **Testing help.** **F1 → Opening → Show all cards** shows every card and both full skeletons, without saving anything.
+- **Agent's choices, not confirmed by the owner.** The two animals, all bone names and wording, 6 spots a day, three digs, the odds, the pay, and keeping the animal secret until its skull turns up.
+- **Not built.** Anything else in the cracks, mining, and displaying a skeleton in the world.
+- **Checked.** The open Editor (Unity 6000.7.1f1) compiled the scripts with no errors, and its Console showed no errors or warnings. **Forest → Install Dig Spots** was run. All 16 places were found, at least 3 m apart, and no link in the saved scene is empty. The odds, pay, mixed crate text, an older research save, the opening save rule, the book's pages and all 20 models were run on their own in the Editor, without touching the save files.
+- **Pictures viewed.** Both finished skeletons and all 20 cards. A dig spot at each stage, close up, at noon and at night, in autumn and summer. The cracks can be seen from 10 m, but in autumn at noon they are small at that distance. These were rendered without the handheld filter.
+- **Not run.** No Play session, build or `-checkWalk`. Digging, the flying dirt, the find box, the crate with bones and the bone book on screen haven't been tried in the game.
+- **Playtest request.** Look for glowing cracks near camp, or press **F1 → Refill all spots** for new ones. Try one with empty hands, then hold Q and choose the shovel. Dig one up, then press Tab and click **Bones** under the book. Fill your bag and try another. Pack a bug and a bone together, sleep, and read the letter. Then turn on **F1 → Opening → Show all cards** and look at both skeletons.
+
+## Earlier change · Limits, held tools and the tool wheel
 
 - **Owner request.** After playing the opening: bugs must not stack, and a full inventory means no picking up and no letting go. Models for each tool, held, used and animated, with the correct tool needed for the job, chosen from a wheel. A daily limit on the deposit box, upgradeable later, and no picking up bugs when it's full.
 - **Inventory.** One bug in each space. Stacks in an older save are split into separate spaces when it loads, so none are lost.

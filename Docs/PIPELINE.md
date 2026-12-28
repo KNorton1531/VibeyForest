@@ -201,6 +201,12 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 
 ### Specimen crate and research credits
 
+**Forest → Install Dig Spots** adds a Dig spots object to the saved Woodland scene, with 16 places that can be dug up. They are kept clear of the path, trees, grass, loose stones, landing spots and camp, on ground that is nearly flat. It needs Held Tools first, does nothing if it is already there, and full assembly adds it too. To place them again, delete Dig spots, save, and run it. The code is in Editor/DigSetup.cs and Runtime/Digging.
+
+- **Tuning.** DigSpots has **Spots Per Day**, the reach and the aim radius. Runtime/Digging/DigTable.cs has what comes up and how likely it is.
+- **Bone list.** Runtime/Bones/BoneBook.cs is the only place bones are defined, including the strokes that draw them. After changing it, run **Forest → Update Bone Guide** to rewrite [the guide](Collectables/Bones.md).
+- **Glow.** The cracks use the Ember surface, number 13, in Art/Canopy.shader.
+
 **Forest → Install Specimen Crate** adds a Specimen crate object to the saved Woodland scene and links BugCatcher to it. It needs Camp Setup and Bugs first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Specimen crate, save, and run it. The code is in Editor/CrateSetup.cs and Runtime/Research.
 
 - **Pay.** ResearchPay has the credits for each rarity and the first-time bonus. The smallest of a kind gets the base amount and the biggest gets double. It doesn't touch the scene.

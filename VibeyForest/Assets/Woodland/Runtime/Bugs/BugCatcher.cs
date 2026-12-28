@@ -89,13 +89,19 @@ public sealed class BugCatcher : MonoBehaviour
         {
             return "";
         }
+        return NoRoomReason();
+    }
+
+    // Why nothing else can be picked up, or nothing when it can. Digging uses this too.
+    internal string NoRoomReason()
+    {
         if (upgrades.research.CrateRoom == 0)
         {
             return "The crate is full for today. Get some sleep.";
         }
         if (inventory.IsFull)
         {
-            return "Your bag is full. Pack your bugs at camp.";
+            return "Your bag is full. Pack your finds at camp.";
         }
         return "";
     }

@@ -75,6 +75,7 @@ static partial class Woodland
         AddCrate(clock);
         AddOpening(clock);
         AddHeldTools(clock);
+        AddDigSpots();
         var test=player.AddComponent<WalkCheck>();
         test.route=route; test.shoreZ=Shore(20);
         PlayerSettings.productName="Vibey Forest";

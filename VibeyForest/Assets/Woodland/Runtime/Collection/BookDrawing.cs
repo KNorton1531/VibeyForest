@@ -65,6 +65,10 @@ static class BookDrawing
                 TextAnchor.MiddleCenter);
             GameHud.Fill(new Rect(area.x + 14, area.y + 37, PageWidth - 28, 2), page.tab.colour, 1);
         }
+        if (page.skeleton.Count > 0)
+        {
+            Skeleton(area, page, log);
+        }
         for (int i = 0; i < page.entries.Count; i++)
         {
             float x = area.x + 14 + i % 2 * (CardWidth + CardGap);
@@ -75,19 +79,65 @@ static class BookDrawing
             TextAnchor.MiddleCenter);
     }
 
+    // The found bones, each in its own place, twice the size of the picture.
+    static void Skeleton(Rect area, BookPage page, CollectionLog log)
+    {
+        float left = area.x + 14;
+        float width = PageWidth - 28;
+        GameHud.Text(new Rect(left, area.y + 10, width, 24), page.tab.Title(log), 18, ink, 1,
+            TextAnchor.MiddleLeft);
+        GameHud.Fill(new Rect(left, area.y + 37, width, 2), page.tab.colour, 1);
+
+        Rect frame = new(left, area.y + 60, BoneBook.PictureWidth * 2, BoneBook.PictureHeight * 2);
+        GameHud.Fill(new Rect(frame.x - 2, frame.y - 2, frame.width + 4, frame.height + 4), ink, 1);
+        GameHud.Fill(frame, Darker(page.tab.colour, .38f), 1);
+        // The ground it stands on.
+        GameHud.Fill(new Rect(frame.x, frame.yMax - 10, frame.width, 10), Darker(page.tab.colour, .25f), 1);
+        int found = 0;
+        foreach (BookEntry entry in page.skeleton)
+        {
+            if (log.Find(entry.id) != null)
+            {
+                found++;
+            }
+            if (log.IsShown(entry.id))
+            {
+                GUI.DrawTexture(frame, entry.placed);
+            }
+        }
+        GameHud.Text(new Rect(left, area.y + 10, width, 24), found + " / " + page.skeleton.Count, 18, ink, 1,
+            TextAnchor.MiddleRight);
+
+        string words = "Dig up glowing cracks to find the missing bones.";
+        if (found == page.skeleton.Count)
+        {
+            words = "Every bone is here. What a beauty!";
+        }
+        else if (!log.IsShown(page.tab.nameEntry))
+        {
+            words = "Who was this? The skull would give it away.";
+        }
+        GameHud.Text(new Rect(left, frame.yMax + 14, width, 20), words, 13, fadedInk, 1, TextAnchor.MiddleCenter);
+    }
+
     static void Card(Rect area, BookEntry entry, BookTab tab, CollectionLog log)
     {
-        CollectionRecord record = log.Find(entry.id);
         GameHud.Fill(new Rect(area.x + 2, area.y + 2, area.width, area.height), ink, .25f);
         GameHud.Fill(area, ink, 1);
         Rect inside = new(area.x + 1, area.y + 1, area.width - 2, area.height - 2);
-        if (record == null)
+        if (log.IsShown(entry.id))
         {
-            HiddenCard(inside, tab);
+            string kind = entry.kind;
+            if (kind == "")
+            {
+                kind = tab.Title(log);
+            }
+            // There is no record when only the F1 test switch is showing the card.
+            FoundCard(inside, entry, kind, log.Find(entry.id));
         }
         else
         {
-            FoundCard(inside, entry, record);
+            HiddenCard(inside, tab);
         }
     }
 
@@ -100,24 +150,28 @@ static class BookDrawing
         GameHud.Text(area, "?", 44, tab.colour, .8f, TextAnchor.MiddleCenter);
     }
 
-    static void FoundCard(Rect area, BookEntry entry, CollectionRecord record)
+    static void FoundCard(Rect area, BookEntry entry, string kind, CollectionRecord record)
     {
-        Color rarity = RarityColour(entry.rarity);
+        string size = "Not found yet";
+        string count = "";
+        if (record != null)
+        {
+            size = entry.sizeWord + " " + CollectionLog.SizeText(record.biggest);
+            count = entry.countWord + " " + record.count;
+        }
         GameHud.Fill(area, card, 1);
-        GameHud.Fill(new Rect(area.x, area.y, area.width, 22), rarity, 1);
+        GameHud.Fill(new Rect(area.x, area.y, area.width, 22), entry.colour, 1);
         GameHud.Text(new Rect(area.x + 6, area.y, area.width - 12, 22), entry.name, 13, ink, 1,
             TextAnchor.MiddleLeft);
 
         Rect frame = new(area.x + 6, area.y + 27, 58, 58);
-        GameHud.Fill(frame, rarity, .35f);
+        GameHud.Fill(frame, entry.colour, .35f);
         GUI.DrawTexture(new Rect(frame.x + 3, frame.y + 3, 52, 52), entry.picture);
 
         float x = area.x + 72;
-        GameHud.Text(new Rect(x, area.y + 28, 92, 16), entry.rarity.ToString(), 12, ink, 1, TextAnchor.MiddleLeft);
-        GameHud.Text(new Rect(x, area.y + 47, 92, 16), "Biggest " + CollectionLog.SizeText(record.biggest), 11,
-            fadedInk, 1, TextAnchor.MiddleLeft);
-        GameHud.Text(new Rect(x, area.y + 64, 92, 16), "Caught " + record.count, 11, fadedInk, 1,
-            TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(x, area.y + 28, 96, 16), kind, 12, ink, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(x, area.y + 47, 96, 16), size, 11, fadedInk, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(x, area.y + 64, 96, 16), count, 11, fadedInk, 1, TextAnchor.MiddleLeft);
         GameHud.Paragraph(new Rect(area.x + 6, area.y + 90, area.width - 12, 40), entry.about, 10, ink);
     }
 

@@ -131,7 +131,7 @@ public sealed class CampSetup : MonoBehaviour
         compass.Hide();
         messageEnds = 0;
         upgrades.Clear();
-        RefillBugs();
+        RefillSpots();
         foreach (CampSupply supply in supplies)
         {
             supply.PutAway();
@@ -147,8 +147,9 @@ public sealed class CampSetup : MonoBehaviour
         objectives.Begin();
     }
 
-    // The day may stay the same, so the stones and trees wouldn't refill by themselves.
-    void RefillBugs()
+    // The day may stay the same, so the stones, trees and glowing cracks wouldn't refill by themselves.
+    // The F1 button uses this too.
+    public void RefillSpots()
     {
         StoneField stones = FindAnyObjectByType<StoneField>();
         if (stones != null)
@@ -159,6 +160,11 @@ public sealed class CampSetup : MonoBehaviour
         if (trees != null)
         {
             trees.Refill();
+        }
+        DigSpots digs = FindAnyObjectByType<DigSpots>();
+        if (digs != null)
+        {
+            digs.Refill();
         }
     }
 
@@ -205,7 +211,7 @@ public sealed class CampSetup : MonoBehaviour
         {
             clock.SetHour(clock.startHour);
         }
-        RefillBugs();
+        RefillSpots();
         objectives.Save();
     }
 
@@ -222,7 +228,7 @@ public sealed class CampSetup : MonoBehaviour
             clock.StartDay(1);
             upgrades.research.StudyCrate();
             objectives.Complete(CampTask.Rest);
-            RefillBugs();
+            RefillSpots();
         }
     }
 

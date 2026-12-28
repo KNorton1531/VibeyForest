@@ -8,7 +8,8 @@ public enum CampTask
     CatchBug, PackCrate,
     ReadLetter, CatchMore,
     LookUnderStones, PackMore,
-    OpenLaptop, PlaceLaptop, UseLaptop
+    OpenLaptop, PlaceLaptop, UseLaptop,
+    DigUp
 }
 
 // What the compass points at while an objective is showing.
@@ -88,13 +89,15 @@ public static class OpeningTasks
                 new() { task = CampTask.ReadLetter, title = "Read your contact's letter",
                     detail = "It comes the morning after you pack." },
                 new() { task = CampTask.CatchMore, title = "Catch more bugs", goal = 3,
-                    detail = "Check the tree trunks too." }
+                    detail = "Check the tree trunks too." },
+                new() { task = CampTask.DigUp, title = "Dig up a glowing crack",
+                    detail = "Hold Q to choose your shovel." }
             } },
             new() { heading = "LOOK A LITTLE CLOSER", day = 3, objectives = new CampObjective[]
             {
                 new() { task = CampTask.LookUnderStones, title = "Look under stones", goal = 5,
                     detail = "Try the ones on patches of dirt." },
-                new() { task = CampTask.PackMore, title = "Pack more bugs", goal = 3,
+                new() { task = CampTask.PackMore, title = "Pack more finds", goal = 3,
                     detail = "Your contact can't get enough." }
             } },
             new() { heading = "SPECIAL DELIVERY", day = 4, objectives = new CampObjective[]

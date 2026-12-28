@@ -197,12 +197,34 @@ public sealed class CampObjectives : MonoBehaviour
                 objective.count = saved.count;
             }
         }
+        FinishEarlierPages();
         page = 0;
         while (page < pages.Length && Array.TrueForAll(pages[page].objectives, o => o.Done))
         {
             page++;
         }
         ShowPage();
+    }
+
+    // An objective added since the last run would send the player back to its page.
+    // So once any page has been started, everything before it counts as done.
+    void FinishEarlierPages()
+    {
+        bool reached = false;
+        for (int i = pages.Length - 1; i >= 0; i--)
+        {
+            foreach (CampObjective objective in pages[i].objectives)
+            {
+                if (reached)
+                {
+                    objective.count = objective.goal;
+                }
+            }
+            if (Array.Exists(pages[i].objectives, o => o.count > 0))
+            {
+                reached = true;
+            }
+        }
     }
 
     public void Save()

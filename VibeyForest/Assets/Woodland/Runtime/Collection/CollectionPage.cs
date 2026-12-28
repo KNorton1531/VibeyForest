@@ -30,6 +30,7 @@ public sealed class CollectionPage : MonoBehaviour
     {
         books = new List<CollectionBook>();
         books.Add(BugPages.Make());
+        books.Add(BonePages.Make());
         book = books[0];
         spread = 0;
         turning = false;
@@ -178,12 +179,17 @@ public sealed class CollectionPage : MonoBehaviour
 
     void TabRow(Rect cover)
     {
-        const float width = 120;
+        const float smallestWidth = 120;
         BookTab current = CurrentTab();
+        float x = cover.x + 20;
         for (int i = 0; i < book.tabs.Count; i++)
         {
             BookTab tab = book.tabs[i];
-            Rect area = new(cover.x + 20 + i * (width + 6), cover.y - TabHeight + BookDrawing.TabTuck, width, TabHeight);
+            string text = tab.Title(log) + "   " + CountText(tab);
+            // Long names get a wider tab.
+            float width = Mathf.Max(smallestWidth, GameHud.TextWidth(text, 13) + 24);
+            Rect area = new(x, cover.y - TabHeight + BookDrawing.TabTuck, width, TabHeight);
+            x += width + 6;
             if (tab == current)
             {
                 // The open tab stands taller.
@@ -192,7 +198,7 @@ public sealed class CollectionPage : MonoBehaviour
             }
             if (Event.current.type == EventType.Repaint)
             {
-                BookDrawing.Tab(area, tab.name + "   " + CountText(tab), tab.colour, tab == current);
+                BookDrawing.Tab(area, text, tab.colour, tab == current);
             }
             if (GUI.Button(area, GUIContent.none, GUIStyle.none))
             {
@@ -398,6 +404,11 @@ public sealed class CollectionPage : MonoBehaviour
                 foreach (BookEntry entry in page.entries)
                 {
                     Destroy(entry.picture);
+                    // Only bones have one of these.
+                    if (entry.placed != null)
+                    {
+                        Destroy(entry.placed);
+                    }
                 }
             }
         }

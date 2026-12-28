@@ -38,6 +38,7 @@ Shader "Vibey/Canopy"
  #define FLAME 10
  #define SHORE 11
  #define MOSS 12
+ #define EMBER 13
  struct V {
    float4 pos:SV_POSITION;
    float3 world:TEXCOORD0;
@@ -284,6 +285,8 @@ Shader "Vibey/Canopy"
    float3 fireDelta=i.world-_ForestFire.xyz;
    rgb+=c*float3(1,.33,.06)*(1-day*.88)*max(0,4.2/(.7+dot(fireDelta,fireDelta))-.13)*_ForestFire.w;
    if(id==FLAME) rgb=float3(1.6,.76,.19)*flicker;
+   // Cracks that glow by themselves and slowly breathe. Dimmer at night, when little else is lit.
+   if(id==EMBER) rgb=i.c.rgb*lerp(.8,1.9,day)*(1+.16*sin(CampBeat()*2+i.world.x));
    // Warm light scattered around the lantern, only when the view reaches it.
    float3 toLamp=_ForestLamp-_WorldSpaceCameraPos;
    float t=clamp(dot(v,toLamp),0,length(ray));

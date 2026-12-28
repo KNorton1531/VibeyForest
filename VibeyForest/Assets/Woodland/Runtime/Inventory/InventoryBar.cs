@@ -19,17 +19,33 @@ public sealed class InventoryBar : MonoBehaviour
         // Draw each picture once, the first time it's needed.
         foreach (InventorySpace space in inventory.Spaces)
         {
-            if (space.kind == ItemKind.Bug && !pictures.ContainsKey(space.id))
+            if (!pictures.ContainsKey(space.id))
             {
-                BugType bug = ResearchPay.FindBug(space.id);
-                Texture2D picture = null;
-                if (bug != null)
-                {
-                    picture = BugPicture.Draw(bug);
-                }
-                pictures.Add(space.id, picture);
+                pictures.Add(space.id, MakePicture(space));
             }
         }
+    }
+
+    // Null if it's no longer in the game.
+    static Texture2D MakePicture(InventorySpace space)
+    {
+        if (space.kind == ItemKind.Bone)
+        {
+            BoneType bone = BoneBook.Find(space.id);
+            if (bone != null)
+            {
+                return BonePicture.DrawCard(bone);
+            }
+        }
+        else
+        {
+            BugType bug = ResearchPay.FindBug(space.id);
+            if (bug != null)
+            {
+                return BugPicture.Draw(bug);
+            }
+        }
+        return null;
     }
 
     void OnGUI()

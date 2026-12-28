@@ -8,8 +8,15 @@ public sealed class BookEntry
     public string id;
     public string name;
     public string about;
-    public Rarity rarity;
+    // A word on the card, such as a rarity. When it's empty the card shows the tab's name.
+    public string kind;
+    public Color colour;
+    // The words in front of the size and the count, such as "Biggest" and "Caught".
+    public string sizeWord;
+    public string countWord;
     public Texture2D picture;
+    // Only for sets that build something, such as a skeleton. The same size as the whole skeleton.
+    public Texture2D placed;
 }
 
 public sealed class BookPage
@@ -17,6 +24,8 @@ public sealed class BookPage
     public BookTab tab;
     public string heading = "";
     public readonly List<BookEntry> entries = new();
+    // Only on a skeleton page. These have their own cards on other pages, so they aren't counted here.
+    public readonly List<BookEntry> skeleton = new();
 }
 
 // A coloured tab at the top of a book, such as Flying or Trees.
@@ -25,6 +34,21 @@ public sealed class BookTab
     public string name;
     public Color colour;
     public int firstPage;
+    // Some tabs keep their name a secret until one special thing is found.
+    public string unknownName = "";
+    public string nameEntry = "";
+
+    public string Title(CollectionLog log)
+    {
+        if (nameEntry != "" && !log.IsShown(nameEntry))
+        {
+            return unknownName;
+        }
+        else
+        {
+            return name;
+        }
+    }
 }
 
 // A book for one group of collectables. It knows nothing about bugs, so any group can use it.
@@ -62,6 +86,15 @@ public sealed class CollectionBook
         tab.firstPage = pages.Count;
         tabs.Add(tab);
         return tab;
+    }
+
+    // Adds a page where everything found so far is drawn in its place.
+    public void AddSkeleton(BookTab tab, List<BookEntry> entries)
+    {
+        BookPage page = new();
+        page.tab = tab;
+        page.skeleton.AddRange(entries);
+        pages.Add(page);
     }
 
     // Adds cards under one heading. It starts another page each time one fills up.

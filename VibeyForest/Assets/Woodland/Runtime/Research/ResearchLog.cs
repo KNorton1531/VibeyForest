@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// One caught bug, on its way to the research contact.
+// One bug or bone, on its way to the research contact. Ids start with the group, such as "bone.",
+// so nothing else is needed to tell them apart.
 [Serializable]
 public sealed class Specimen
 {
@@ -42,7 +43,7 @@ public sealed class ResearchLog : MonoBehaviour
 {
     public ForestTime clock;
     public Inventory inventory;
-    [Tooltip("How many bugs the crate takes each day.")]
+    [Tooltip("How many finds the crate takes each day.")]
     [Min(1)] public int spacesPerDay = 6;
 
     ResearchSave save = new();
@@ -52,7 +53,7 @@ public sealed class ResearchLog : MonoBehaviour
     static string FilePath => Path.Combine(Application.persistentDataPath, "research.json");
 
     public int Credits => save.credits;
-    public int BagCount => inventory.Count(ItemKind.Bug);
+    public int BagCount => inventory.Spaces.Count;
     // The crate is emptied every night, so this is also how many were packed today.
     public int CrateCount => save.crate.Count;
     // Everything asks this for the limit, so an upgrade can add to it here later.
@@ -82,19 +83,33 @@ public sealed class ResearchLog : MonoBehaviour
         day = clock.Day;
     }
 
-    // Moves bugs from the inventory into the crate until it's full. Returns how many went in.
+    // Moves finds from the inventory into the crate until it's full. Returns how many went in.
     public int PackCrate()
     {
-        List<InventorySpace> packed = inventory.Take(ItemKind.Bug, CrateRoom);
+        List<InventorySpace> packed = inventory.Take(CrateRoom);
         foreach (InventorySpace space in packed)
         {
-            Specimen bug = new();
-            bug.id = space.id;
-            bug.size = space.size;
-            save.crate.Add(bug);
+            Specimen find = new();
+            find.id = space.id;
+            find.size = space.size;
+            save.crate.Add(find);
         }
         Save();
         return packed.Count;
+    }
+
+    // What PackCrate would put in right now, such as "2 bugs".
+    public string NextPackText()
+    {
+        List<string> ids = new();
+        foreach (InventorySpace space in inventory.Spaces)
+        {
+            if (ids.Count < CrateRoom)
+            {
+                ids.Add(space.id);
+            }
+        }
+        return FindCountText(ids);
     }
 
     // Returns false when there aren't enough credits.
@@ -126,21 +141,20 @@ public sealed class ResearchLog : MonoBehaviour
         }
         // Biggest first, so the first-time bonus goes to the best one.
         save.crate.Sort((a, b) => b.size.CompareTo(a.size));
-        foreach (Specimen bug in save.crate)
+        foreach (Specimen find in save.crate)
         {
-            BugType type = ResearchPay.FindBug(bug.id);
-            if (type == null)
+            if (!ResearchPay.IsKnown(find.id))
             {
                 continue;
             }
             StudyResult result = new();
-            result.id = bug.id;
-            result.size = bug.size;
-            result.isNew = !save.studied.Contains(bug.id);
-            result.credits = ResearchPay.Credits(type, bug.size, result.isNew);
+            result.id = find.id;
+            result.size = find.size;
+            result.isNew = !save.studied.Contains(find.id);
+            result.credits = ResearchPay.Credits(find.id, find.size, result.isNew);
             if (result.isNew)
             {
-                save.studied.Add(bug.id);
+                save.studied.Add(find.id);
             }
             // An unread letter just gets longer, so no credits are lost.
             save.letter.Add(result);
@@ -163,16 +177,31 @@ public sealed class ResearchLog : MonoBehaviour
         return lines;
     }
 
-    public static string BugCountText(int count)
+    // "2 bugs", "1 bone", or "3 finds" when they are mixed.
+    public static string FindCountText(List<string> ids)
     {
-        if (count == 1)
+        int bones = 0;
+        foreach (string id in ids)
         {
-            return "1 bug";
+            if (BoneBook.Find(id) != null)
+            {
+                bones++;
+            }
         }
-        else
+        string word = "find";
+        if (bones == ids.Count)
         {
-            return count + " bugs";
+            word = "bone";
         }
+        else if (bones == 0)
+        {
+            word = "bug";
+        }
+        if (ids.Count != 1)
+        {
+            word += "s";
+        }
+        return ids.Count + " " + word;
     }
 
     void Save()

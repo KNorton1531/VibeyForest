@@ -13,11 +13,10 @@ public sealed class ForestPreview : MonoBehaviour
     readonly Color muted = new(.62f,.77f,.75f);
     readonly Color accent = new(.99f,.77f,.42f);
     GUIStyle label;
-    StoneField stones;
-    TreeBugs trees;
     bool weatherPage;
     bool openingPage;
     ResearchLog research;
+    CollectionLog log;
     readonly FrameLimiter limiter = new();
     public FrameRateReadout Readout { get; private set; }
 
@@ -50,8 +49,7 @@ public sealed class ForestPreview : MonoBehaviour
         tentSleep.clock = clock;
         tentSleep.camp = camp;
         tentSleep.catcher = FindAnyObjectByType<BugCatcher>();
-        stones = FindAnyObjectByType<StoneField>();
-        trees = FindAnyObjectByType<TreeBugs>();
+        log = FindAnyObjectByType<CollectionLog>();
 
         string[] arguments = System.Environment.GetCommandLineArgs();
         bool unlimited = System.Array.Exists(arguments, a => a == "-unlimitedFps");
@@ -110,14 +108,10 @@ public sealed class ForestPreview : MonoBehaviour
         {
             CampSetup.StartReady = !CampSetup.StartReady;
         }
-        if (stones != null && Button(186, 576, 158, "Refill bug spots"))
+        if (Button(186, 576, 158, "Refill all spots"))
         {
-            stones.Refill();
-            if (trees != null)
-            {
-                trees.Refill();
-            }
-            camp.ShowMessage("Stones and trees refilled", 3);
+            camp.RefillSpots();
+            camp.ShowMessage("Stones, trees and glowing cracks refilled", 3);
         }
     }
 
@@ -144,6 +138,11 @@ public sealed class ForestPreview : MonoBehaviour
         if (research != null && Button(18, 490, 157, "+100 credits"))
         {
             research.AddTestCredits(100);
+        }
+        // Only changes what the books show. Nothing is saved.
+        if (log != null && Button(186, 490, 158, "Show all cards", log.showEverything))
+        {
+            log.showEverything = !log.showEverything;
         }
         Text(new Rect(18, 538, 326, 26), "Esc   Back to walk", 13, muted);
     }

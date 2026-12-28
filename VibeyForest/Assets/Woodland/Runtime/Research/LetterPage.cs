@@ -144,7 +144,12 @@ public sealed class LetterPage : MonoBehaviour
         }
         if (hasMore)
         {
-            string more = "And " + ResearchLog.BugCountText(lines.Count - rows) + " more";
+            List<string> others = new();
+            for (int i = rows; i < lines.Count; i++)
+            {
+                others.Add(lines[i].id);
+            }
+            string more = "And " + ResearchLog.FindCountText(others) + " more";
             GameHud.Text(new Rect(x, y, 200, RowHeight), more, 13, fadedInk, 1, TextAnchor.MiddleLeft);
             Credits(total - shown, x, y, width, 13);
             y += RowHeight;
@@ -161,16 +166,29 @@ public sealed class LetterPage : MonoBehaviour
 
     void DrawRow(StudyResult line, float x, float y, float width)
     {
+        string name;
+        string kind;
         BugType bug = ResearchPay.FindBug(line.id);
-        if (bug == null)
+        BoneType bone = BoneBook.Find(line.id);
+        if (bug != null)
+        {
+            name = bug.name;
+            kind = bug.rarity.ToString();
+        }
+        else if (bone != null)
+        {
+            name = bone.name;
+            kind = "Bone";
+        }
+        else
         {
             // It was taken out of the game while the letter was waiting. The credits still count.
             return;
         }
-        GameHud.Text(new Rect(x, y, 170, RowHeight), bug.name, 13, ink, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(x, y, 170, RowHeight), name, 13, ink, 1, TextAnchor.MiddleLeft);
         GameHud.Text(new Rect(x + 172, y, 60, RowHeight), CollectionLog.SizeText(line.size), 12, fadedInk, 1,
             TextAnchor.MiddleLeft);
-        GameHud.Text(new Rect(x + 234, y, 70, RowHeight), bug.rarity.ToString(), 12, fadedInk, 1,
+        GameHud.Text(new Rect(x + 234, y, 70, RowHeight), kind, 12, fadedInk, 1,
             TextAnchor.MiddleLeft);
         if (line.isNew)
         {

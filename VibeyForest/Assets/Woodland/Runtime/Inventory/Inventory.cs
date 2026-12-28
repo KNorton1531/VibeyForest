@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Add new kinds of item to the end, because these are saved as numbers.
-public enum ItemKind { Bug }
+public enum ItemKind { Bug, Bone }
 
 // One space in the bar. It always holds a single item.
 [Serializable]
@@ -11,7 +11,7 @@ public sealed class InventorySpace
 {
     public ItemKind kind;
     public string id;
-    // In centimetres for bugs.
+    // In centimetres.
     public float size;
     // Only in saves from when a space could hold a stack. Loading splits these up.
     public List<float> sizes = new();
@@ -100,36 +100,12 @@ public sealed class Inventory : MonoBehaviour
         return true;
     }
 
-    public int Count(ItemKind kind)
+    // Takes items out, oldest first, and hands them over. Anything past the limit stays.
+    public List<InventorySpace> Take(int most)
     {
-        int count = 0;
-        foreach (InventorySpace space in save.spaces)
-        {
-            if (space.kind == kind)
-            {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    // Takes out this kind of item, oldest first, and hands them over. Anything past the limit stays.
-    public List<InventorySpace> Take(ItemKind kind, int most)
-    {
-        List<InventorySpace> taken = new();
-        List<InventorySpace> left = new();
-        foreach (InventorySpace space in save.spaces)
-        {
-            if (space.kind == kind && taken.Count < most)
-            {
-                taken.Add(space);
-            }
-            else
-            {
-                left.Add(space);
-            }
-        }
-        save.spaces = left;
+        int count = Mathf.Min(most, save.spaces.Count);
+        List<InventorySpace> taken = save.spaces.GetRange(0, count);
+        save.spaces.RemoveRange(0, count);
         SaveFile.Write(FileName, save);
         return taken;
     }

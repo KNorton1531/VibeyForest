@@ -132,7 +132,9 @@ The owner set this order on 28 December 2026. A rough version of all of it is in
 5. **Days 1 to 3.** These are about exploring. Quests encourage you to catch bugs and pack them for your contact. More skills follow, such as digging for treasure.
 6. **The laptop.** After that introduction, a second crate brings a laptop. Set it up at camp to request upgrades.
 
-**Tools are held and used.** The owner asked for a model of each that you can hold, with animation. You choose one from a **wheel**, and need the correct tool for the job. The first version is in. Only the net has a job so far.
+**Tools are held and used.** The owner asked for a model of each that you can hold, with animation. You choose one from a **wheel**, and need the correct tool for the job. The first version is in. The net catches bugs and the shovel digs up glowing cracks. The pickaxe has no job yet.
+
+**Glowing cracks.** The owner asked for subtle cracks in the ground with a slight glow, to dig up with the shovel. They can hold a range of items. **Bones** are the first group: sets that build a whole animal, starting with two animals of about 10 bones each. The first version is in, with a stag and a bear. More kinds of item in the cracks come later.
 
 *Agent's choices, not confirmed:* tools don't take up inventory spaces, the crate takes 6 bugs a day, Q opens the wheel, the laptop falls on the morning of day 4 once the quests are done, and the quest list itself.
 
@@ -149,7 +151,7 @@ A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm 
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.
-6. **Progress.** *Started early at the owner's request.* The specimen crate, morning letter, research credits, inventory bar, supply crates, laptop and four small upgrades are in as a first version. Still to come are digging, mining, more upgrades and the first home upgrade.
+6. **Progress.** *Started early at the owner's request.* The specimen crate, morning letter, research credits, inventory bar, supply crates, laptop and four small upgrades are in as a first version. Digging up glowing cracks for bones is in too. Still to come are mining, other things to dig up, more upgrades and the first home upgrade.
 7. **Grow it.** More groups, gadgets, events, skills and home upgrades, up to the log cabin.
 
 ## Decide later
