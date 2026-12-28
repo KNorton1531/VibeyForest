@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Builds a simple low-poly bug from code: a body and two wings that flap.
-// The bug faces +Z. Its wingspan is 1, or its body length is 1 for a beetle.
+// Builds a simple low-poly bug from code: a body, and two wings that flap or two rows of legs.
+// The bug faces +Z. Its wingspan is 1, or its body length is 1 for beetles and crawling bugs.
 public sealed class BugModel
 {
     // The scenery shader makes surfaces with this alpha glow. It matches Woodland.Surface.Flame.
@@ -14,8 +14,12 @@ public sealed class BugModel
     readonly List<Mesh> meshes = new();
     readonly Transform parent;
     readonly Material material;
+    // On crawling bugs these are the left and right legs.
     Transform leftWing;
     Transform rightWing;
+
+    // How far the middle of a crawling bug sits above the ground, at full size 1.
+    public float StandHeight { get; private set; }
 
     public BugModel(BugType type, Transform parent, Material material)
     {
@@ -52,6 +56,43 @@ public sealed class BugModel
                 AddWings(wing, wing,
                     new Vector2[] { new(.1f, .2f), new(.75f, .16f), new(.82f, 0), new(.6f, -.14f), new(.1f, .02f) });
                 break;
+            case BugShape.Woodlouse:
+                // Overlapping plates.
+                StandHeight = .14f;
+                AddBody(.5f, .02f, .15f, edge, body);
+                AddBody(.36f, -.2f, .21f, body, wing);
+                AddBody(.12f, -.38f, .2f, wing, body);
+                AddBody(-.1f, -.5f, .15f, body, edge);
+                AddLegs(6, .3f, -.36f, .32f, edge);
+                break;
+            case BugShape.GroundBeetle:
+                StandHeight = .16f;
+                AddBody(.18f, -.5f, .2f, wing, edge);
+                AddBody(.36f, .02f, .14f, body, body);
+                AddBody(.5f, .26f, .09f, body, body);
+                AddLegs(3, .26f, -.16f, .42f, body);
+                break;
+            case BugShape.LongBeetle:
+                StandHeight = .1f;
+                AddBody(.5f, .3f, .085f, body, body);
+                AddBody(.36f, .1f, .09f, wing, wing);
+                AddBody(.16f, -.5f, .1f, body, edge);
+                AddLegs(3, .3f, .02f, .28f, wing);
+                break;
+            case BugShape.Centipede:
+                StandHeight = .07f;
+                for (int i = 0; i < 7; i++)
+                {
+                    float front = .5f - i * .135f;
+                    Color32 colour = body;
+                    if (i % 2 == 1)
+                    {
+                        colour = wing;
+                    }
+                    AddBody(front, front - .19f, .06f, colour, colour);
+                }
+                AddLegs(8, .4f, -.42f, .15f, edge);
+                break;
             default:
                 AddBody(.18f, -.3f, .06f, body, body);
                 AddWings(wing, edge,
@@ -65,6 +106,13 @@ public sealed class BugModel
     {
         rightWing.localRotation = Quaternion.Euler(0, 0, angle);
         leftWing.localRotation = Quaternion.Euler(0, 0, -angle);
+    }
+
+    // Swings the two rows of legs back and forth, one forwards while the other goes back.
+    public void Walk(float angle)
+    {
+        rightWing.localRotation = Quaternion.Euler(0, angle, 0);
+        leftWing.localRotation = Quaternion.Euler(0, angle, 0);
     }
 
     // Meshes made from code stay in memory until they are destroyed.
@@ -147,6 +195,29 @@ public sealed class BugModel
             WingTriangle(joint, innerA, innerB, side, wing);
             WingTriangle(innerA, outerA, outerB, side, edge);
             WingTriangle(innerA, outerB, innerB, side, edge);
+        }
+    }
+
+    // Thin triangles that reach from the body down to the ground on each side.
+    void AddLegs(int pairs, float front, float back, float reach, Color32 colour)
+    {
+        AddLegRow(pairs, front, back, reach, 1, colour);
+        rightWing = MakePart("Right legs");
+        AddLegRow(pairs, front, back, reach, -1, colour);
+        leftWing = MakePart("Left legs");
+    }
+
+    void AddLegRow(int pairs, float front, float back, float reach, int side, Color32 colour)
+    {
+        const float halfWidth = .025f;
+        for (int i = 0; i < pairs; i++)
+        {
+            float z = Mathf.Lerp(front, back, i / (pairs - 1f));
+            Vector3 top = new(0, 0, z + halfWidth);
+            Vector3 bottom = new(0, 0, z - halfWidth);
+            // Front legs lean forwards and back legs lean backwards.
+            Vector3 foot = new(reach * side, -StandHeight, z * 1.15f);
+            WingTriangle(top, foot, bottom, side, colour);
         }
     }
 

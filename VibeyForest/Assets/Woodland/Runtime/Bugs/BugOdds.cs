@@ -61,10 +61,10 @@ public static class BugOdds
         }
     }
 
-    // Season and time only. Bugs already flying leave when this stops being true.
+    // Season and time only. Bugs that are already out leave when this stops being true.
     public static bool IsActive(BugType bug, Season season, float hour)
     {
-        if (bug.season != season)
+        if (bug.home == BugHome.Air && bug.season != season)
         {
             return false;
         }
@@ -92,7 +92,7 @@ public static class BugOdds
         return IsWeather(bug.needs, now);
     }
 
-    // Percent chance of this bug per roll. Bugs of the same rarity share that rarity's chance,
+    // Percent chance of this bug per roll. Bugs of the same home and rarity share that rarity's chance,
     // so adding more common bugs later never makes the mythic ones harder to find.
     public static float Chance(BugType bug, BugConditions now)
     {
@@ -103,7 +103,7 @@ public static class BugOdds
         int sharing = 0;
         foreach (BugType other in BugBook.All)
         {
-            if (other.rarity == bug.rarity && CanAppear(other, now))
+            if (other.home == bug.home && other.rarity == bug.rarity && CanAppear(other, now))
             {
                 sharing++;
             }
@@ -116,26 +116,56 @@ public static class BugOdds
         return chance;
     }
 
-    // Pass in a random number from 0 to 1. Returns null when nothing turns up this time.
-    public static BugType Roll(BugConditions now, float random)
+    static float TotalChance(BugHome home, BugConditions now)
     {
         float total = 0;
         foreach (BugType bug in BugBook.All)
         {
-            total += Chance(bug, now);
+            if (bug.home == home)
+            {
+                total += Chance(bug, now);
+            }
         }
-        // When few bugs are about, the gap up to 100 means "nothing this time".
-        // Without it, a mythic would always win at an hour when nothing else is awake.
-        float roll = random * Mathf.Max(100, total);
+        return total;
+    }
+
+    static BugType Pick(BugHome home, BugConditions now, float roll)
+    {
         foreach (BugType bug in BugBook.All)
         {
-            roll -= Chance(bug, now);
-            if (roll < 0)
+            if (bug.home == home)
             {
-                return bug;
+                roll -= Chance(bug, now);
+                if (roll < 0)
+                {
+                    return bug;
+                }
             }
         }
         return null;
+    }
+
+    // Flying bugs. Pass in a random number from 0 to 1. Returns null when nothing turns up this time.
+    public static BugType Roll(BugConditions now, float random)
+    {
+        float total = TotalChance(BugHome.Air, now);
+        // When few bugs are about, the gap up to 100 means "nothing this time".
+        // Without it, a mythic would always win at an hour when nothing else is awake.
+        float roll = random * Mathf.Max(100, total);
+        return Pick(BugHome.Air, now, roll);
+    }
+
+    // For a stone that does hide a bug, so this always finds one. StoneField decides how many stones do.
+    public static BugType RollUnderStone(BugConditions now, float random)
+    {
+        float total = TotalChance(BugHome.UnderStones, now);
+        BugType found = Pick(BugHome.UnderStones, now, random * total);
+        if (found == null)
+        {
+            // A roll of exactly 1 can land just past the end, so use the most common kind.
+            found = Pick(BugHome.UnderStones, now, 0);
+        }
+        return found;
     }
 
     // Two random numbers from 0 to 1. Averaging them makes middle sizes normal and

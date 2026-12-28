@@ -34,6 +34,12 @@ Bugs turn up near you as you explore, depending on the season, time of day and w
 
 Hold **Tab** to see your collection log, with how many of each bug you've caught and your biggest. It's saved between runs. The full list of bugs is in the [bug guide](Docs/Collectables/Bugs.md).
 
+## Look under stones
+
+Loose stones sit just off the trails and around camp. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls off slowly. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
+
+Each stone is checked once a day. A new day puts every stone back, ready to look under again. While holding **Tab**, press **Q** to switch the log between flying bugs and bugs under stones.
+
 For testing, press **F9** to bring out each bug in turn, right in front of you. Test bugs are never saved.
 
 ## Time, season and weather

@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Time now stops at 1am and sleeping in the tent starts a new day, on World-dev. Waiting for the owner to play it.
+28 December 2026 · Loose stones can now hide crawling bugs, on World-dev. Waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for sleeping in the tent to end them. See [the latest change](#latest-change--sleep-in-the-tent).
-- **Next action.** The owner plays the bugs and says what to change. Open questions are under [Before first finds](IDEAS.md#before-first-finds). Bugs under stones are only a suggestion.
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in and have not been played yet. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. Bugs under stones came next. See [the latest change](#latest-change--bugs-under-stones).
+- **Next action.** The owner plays the bugs, stones and sleeping, and says what to change. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
@@ -30,7 +30,8 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch, a log page on Tab and saved records. [Details](#earlier-change--flying-bugs)
 - **Time, season and weather box.** Top left, always on. [Details](#earlier-change--time-season-and-weather-box)
 - **Days from 6am to 1am.** [Details](#earlier-change--days-from-6am-to-1am)
-- **Sleeping in the tent.** Fades to black and starts the next day. [Details](#latest-change--sleep-in-the-tent)
+- **Sleeping in the tent.** Fades to black and starts the next day. [Details](#earlier-change--sleep-in-the-tent)
+- **Bugs under stones, part of roadmap step 2.** 18 stones to lift and 8 crawling bugs. [Details](#latest-change--bugs-under-stones)
 
 There are no skills or other finds yet. Only the collection log and the start-ready option are remembered between runs.
 
@@ -62,7 +63,21 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Sleep in the tent
+## Latest change · Bugs under stones
+
+- **Owner request.** "Yes please, let's start on the stones. These should still be bugs, but these don't fly, and pretty slow. Don't make every rock produce a bug, only a small percentage to start, like 30%"
+- **Stones.** 18 loose stones of 2.5 to 6 kg: 15 around the trail loop and 3 around camp. They stay fixed in the ground until grabbed, so nothing else knocks them loose. The three campfire rocks are unchanged and never hide bugs.
+- **Finding.** The first time a stone is lifted half a metre from its spot, there's a 30% chance of a bug. Each stone is checked once a day. A new day puts every stone back. One in the player's hand waits until it's released.
+- **Bugs.** Common Woodlouse, Pill Woodlouse and Snake Millipede are common. Stone Centipede and Devil's Coach Horse are uncommon. Violet Ground Beetle is rare, Blue Ground Beetle is legendary and Moonstone Woodlouse is mythic and only out from 19:00. They turn up in every season. [Bug guide](Collectables/Bugs.md)
+- **Movement.** They crawl at 0.15 to 0.5 m/s, starting away from the stone, with short rests. They turn back at trees, big rocks and the lake, and burrow after 40 seconds.
+- **Log.** Hold Tab and press Q to switch pages. Each page has its own count. Saved finds are kept.
+- **Code.** `StoneField.cs` and `LooseStone.cs` handle the stones, and `StoneSetup.cs` places them through **Forest → Install Stones**. The crawling bugs use the same BugBook, BugSpawner and BugCatcher as the flying ones. Their `home` keeps the two sets of odds apart.
+- **Agent's choices, not confirmed by the owner.** The number and places of stones, the species and all numbers except 30%. Crawling bugs are drawn at six times life size, twice as large as flying ones, so they can be seen in the grass. Nothing is shown when a stone is empty.
+- **Checked.** The open Unity 6000.7.1f1 Editor recompiled with no C# errors or warnings. Installing the stones only added lines to the scene, with every reference set. All 18 stones are at least 1.6 m from the middle of the path, 3 m apart and above the water. Run outside Unity on the compiled code: 200,000 flying rolls gave the same bug before and after this change, and 600,000 stone rolls always found a bug. The 28 ids are unique and the old 20 are unchanged.
+- **Not run.** No Play session, build or `-checkWalk`. How the stones and bugs look, how lifting feels, crawling on slopes, catching at ground level and the new log page are all untested.
+- **Playtest request.** Press F9 past the 20 flying bugs to see the crawling ones. Then lift stones around camp and along the trail, let go, and catch what comes out. Hold Tab and press Q. Sleep and check that the stones are back. To find bugs faster while testing, raise **Bug Chance** on Loose stones, and don't save the scene.
+
+## Earlier change · Sleep in the tent
 
 - **Owner request.** "Instead of swapping to morning at 1am, pause time and mention you should get some sleep. Interacting with the tent should fade to black, then a new day"
 - **At 1am.** Time stops, the box says **Bedtime**, and "It's late. You should get some sleep." shows for eight seconds. This is separate from pausing with F2. The reminder shows once each night.

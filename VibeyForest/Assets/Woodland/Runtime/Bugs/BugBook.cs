@@ -234,5 +234,97 @@ public static class BugBook
             speed = 1.9f, flight = BugFlight.Drift, lowest = .9f, highest = 2.6f, shyDistance = 1.8f,
             shape = BugShape.Moth, bodyColour = 0xE4E8EE, wingColour = 0xF2F6FA, edgeColour = 0xFFE0A0, glows = true,
         },
+
+        // ---------- UNDER STONES, ALL YEAR ----------
+        // These have legs instead of wings, and wingColour is the second body colour.
+        // Keep at least one common bug here with no needs, so there is always something to find.
+        new BugType
+        {
+            id = "bug.common-woodlouse", name = "Common Woodlouse",
+            about = "A small grey tank with fourteen legs. It would rather be somewhere damp.",
+            home = BugHome.UnderStones, rarity = Rarity.Common,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Raining,
+            smallest = 1, biggest = 1.8f,
+            speed = .18f,
+            shape = BugShape.Woodlouse, bodyColour = 0x8E929A, wingColour = 0x6E727A, edgeColour = 0xB4B8BE,
+        },
+        new BugType
+        {
+            id = "bug.pill-woodlouse", name = "Pill Woodlouse",
+            about = "Smooth, shiny and round. It rolls into a ball when it has had enough.",
+            home = BugHome.UnderStones, rarity = Rarity.Common,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Clear,
+            smallest = 1, biggest = 1.8f,
+            speed = .15f,
+            shape = BugShape.Woodlouse, bodyColour = 0x4C5468, wingColour = 0x5E6880, edgeColour = 0x8A94AC,
+        },
+        new BugType
+        {
+            id = "bug.snake-millipede", name = "Snake Millipede",
+            about = "Far too many legs, and still in no hurry at all.",
+            home = BugHome.UnderStones, rarity = Rarity.Common,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Any,
+            smallest = 1.5f, biggest = 3,
+            speed = .16f,
+            shape = BugShape.Centipede, bodyColour = 0x5A3A3E, wingColour = 0x7A5054, edgeColour = 0xA87C74,
+        },
+        new BugType
+        {
+            id = "bug.stone-centipede", name = "Stone Centipede",
+            about = "A chestnut hunter that hates the light. Quick, for something this low down.",
+            home = BugHome.UnderStones, rarity = Rarity.Uncommon,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Any,
+            smallest = 1.8f, biggest = 3.2f,
+            speed = .5f,
+            shape = BugShape.Centipede, bodyColour = 0xB0592A, wingColour = 0xC8743A, edgeColour = 0xE8A050,
+        },
+        new BugType
+        {
+            id = "bug.devils-coach-horse", name = "Devil's Coach Horse",
+            about = "A long black beetle that curls up its tail to look fierce. It is mostly bluffing.",
+            home = BugHome.UnderStones, rarity = Rarity.Uncommon,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Cloudy,
+            smallest = 2, biggest = 3.2f,
+            speed = .36f,
+            shape = BugShape.LongBeetle, bodyColour = 0x2A2A30, wingColour = 0x3A3A44, edgeColour = 0x5A5A66,
+        },
+        new BugType
+        {
+            id = "bug.violet-ground-beetle", name = "Violet Ground Beetle",
+            about = "A dark beetle with a purple shine around its edges, resting between night hunts.",
+            home = BugHome.UnderStones, rarity = Rarity.Rare,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Raining,
+            smallest = 2, biggest = 3.4f,
+            speed = .42f,
+            shape = BugShape.GroundBeetle, bodyColour = 0x2E2440, wingColour = 0x5A3C8E, edgeColour = 0x8A5CC8,
+        },
+        new BugType
+        {
+            id = "bug.blue-ground-beetle", name = "Blue Ground Beetle",
+            about = "A brilliant metallic blue beetle from old, damp woods. Hardly anyone has seen one.",
+            home = BugHome.UnderStones, rarity = Rarity.Legendary,
+            fromHour = 0, toHour = 24,
+            needs = BugWeather.Any, likes = BugWeather.Misty,
+            smallest = 2.4f, biggest = 3.8f,
+            speed = .4f,
+            shape = BugShape.GroundBeetle, bodyColour = 0x1E3A8A, wingColour = 0x2E6CE0, edgeColour = 0x58A8F4,
+        },
+        new BugType
+        {
+            id = "bug.moonstone-woodlouse", name = "Moonstone Woodlouse",
+            about = "Its shell glows like a tiny moon. It only wakes once the sun is down.",
+            home = BugHome.UnderStones, rarity = Rarity.Mythic,
+            fromHour = 19, toHour = 6,
+            needs = BugWeather.Any, likes = BugWeather.Clear,
+            smallest = 2.5f, biggest = 5,
+            speed = .2f,
+            shape = BugShape.Woodlouse, bodyColour = 0xC8D4E8, wingColour = 0xE4ECF8, edgeColour = 0xFFE8B0, glows = true,
+        },
     };
 }

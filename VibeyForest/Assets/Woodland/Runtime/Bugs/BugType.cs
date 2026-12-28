@@ -3,9 +3,13 @@ public enum Rarity { Common, Uncommon, Rare, Legendary, Mythic }
 public enum BugWeather { Any, Clear, Cloudy, Raining, Snowing, Misty, Windy, Calm }
 
 // How the bug's body and wings are built. See BugModel.
-public enum BugShape { Butterfly, Moth, Dragonfly, Beetle, Fly }
+// The last four crawl, so they have legs instead of wings.
+public enum BugShape { Butterfly, Moth, Dragonfly, Beetle, Fly, Woodlouse, GroundBeetle, LongBeetle, Centipede }
 
-// How the bug moves. See Bug.
+// Where the bug is found. Each home has its own roll, so they never change each other's odds.
+public enum BugHome { Air, UnderStones }
+
+// How a flying bug moves. See Bug.
 public enum BugFlight { Flutter, Dart, Drift, Buzz }
 
 // Everything that makes one kind of bug different from another. The full list is in BugBook.
@@ -15,6 +19,8 @@ public sealed class BugType
     public string id;
     public string name;
     public string about;
+    public BugHome home = BugHome.Air;
+    // Only for flying bugs. Bugs under stones turn up in every season.
     public Season season;
     public Rarity rarity;
 
@@ -27,14 +33,14 @@ public sealed class BugType
     // It appears more often in this weather.
     public BugWeather likes = BugWeather.Any;
 
-    // Wingspan in centimetres. Beetles use body length instead.
+    // Wingspan in centimetres. Beetles and crawling bugs use body length instead.
     public float smallest;
     public float biggest;
 
     // Metres per second. The player walks at 3 and sprints at 4.8.
     public float speed;
     public BugFlight flight;
-    // Metres above the ground.
+    // Metres above the ground. Crawling bugs ignore these.
     public float lowest = .6f;
     public float highest = 2;
     // It flies off when the player gets closer than this, in metres.

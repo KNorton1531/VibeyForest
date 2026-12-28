@@ -15,6 +15,7 @@ public sealed class CampGrabber : MonoBehaviour
     Rigidbody hovered;
     CharacterJoint suspension;
     CampSupply heldSupply;
+    int ignoredFrame = -1;
     Texture2D hand;
     GUIStyle weightStyle;
 
@@ -59,7 +60,7 @@ public sealed class CampGrabber : MonoBehaviour
         }
 
         hovered = !held && TryTarget(out var target) ? target.rigidbody : null;
-        if (mouse.leftButton.wasPressedThisFrame && !held) TryGrab();
+        if (mouse.leftButton.wasPressedThisFrame && !held && ignoredFrame != Time.frameCount) TryGrab();
         if (held && !mouse.leftButton.isPressed) Release();
     }
 
@@ -68,7 +69,8 @@ public sealed class CampGrabber : MonoBehaviour
         var eyes=walker.eyes.transform;
         hit=default;
         bool found=props && Physics.Raycast(eyes.position,eyes.forward,out hit,reach,Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore) && hit.rigidbody && hit.rigidbody.transform.IsChildOf(props);
+            QueryTriggerInteraction.Ignore) && hit.rigidbody &&
+            (hit.rigidbody.transform.IsChildOf(props) || hit.rigidbody.GetComponent<LooseStone>());
         if (found && hit.rigidbody.TryGetComponent<CampSupply>(out var supply) && supply.settled)
         {
             // It has reached its outline. CampWork takes over from here.
@@ -96,6 +98,12 @@ public sealed class CampGrabber : MonoBehaviour
         heldSupply=null;
     }
     internal Rigidbody Held => held;
+
+    // BugCatcher runs first and calls this when it has used the click.
+    internal void IgnoreClick()
+    {
+        ignoredFrame = Time.frameCount;
+    }
 
     void FixedUpdate()
     {

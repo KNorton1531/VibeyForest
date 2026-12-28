@@ -2,7 +2,7 @@
 
 Use the repository as the handoff between chats and agents. Follow the owner's current brief. The [idea sheet and roadmap](Docs/IDEAS.md) holds the current game direction and supersedes earlier mushroom, cottage, collection and Blender milestones. Keep it flexible.
 
-**Current focus: how the bugs work.** The owner opened gameplay on 27 December 2026. Roadmap step 1, camp setup, is done as a prototype. On 28 December the owner started step 2 with flying bugs and asked for every group of collectables to be kept neat in [Docs/Collectables](Docs/Collectables/README.md). Follow the [idea sheet and roadmap](Docs/IDEAS.md), which is loose on purpose. Its suggestions and later roadmap steps are not approved work, so confirm each step with the owner before starting it. Update the sheet when the owner changes direction. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
+**Current focus: how the bugs work.** The owner opened gameplay on 27 December 2026. Roadmap step 1, camp setup, is done as a prototype. On 28 December the owner started step 2 with flying bugs, then approved bugs under stones. The owner also asked for every group of collectables to be kept neat in [Docs/Collectables](Docs/Collectables/README.md). Follow the [idea sheet and roadmap](Docs/IDEAS.md), which is loose on purpose. Its suggestions and later roadmap steps are not approved work, so confirm each step with the owner before starting it. Update the sheet when the owner changes direction. The owner switches between agents, sometimes mid-task, so the repository must always explain itself.
 
 ## Start or resume work
 

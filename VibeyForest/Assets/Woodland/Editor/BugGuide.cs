@@ -23,7 +23,8 @@ static class BugGuide
         Line(text, "");
         Line(text, "<!-- Made by Forest > Update Bug Guide in Unity. Edit BugBook.cs instead of this file. -->");
         Line(text, "");
-        Line(text, "All " + BugBook.All.Count + " flying bugs in the game. This page is made from `Runtime/Bugs/BugBook.cs`,"
+        Line(text, "All " + BugBook.All.Count + " bugs in the game: " + Count(BugHome.Air) + " that fly and "
+            + Count(BugHome.UnderStones) + " that hide under stones. This page is made from `Runtime/Bugs/BugBook.cs`,"
             + " so change a bug there and then run **Forest → Update Bug Guide** in Unity.");
         Line(text, "");
         AddRarities(text);
@@ -31,8 +32,66 @@ static class BugGuide
         {
             AddSeason(text, season);
         }
+        AddUnderStones(text);
         AddNotes(text);
         return text.ToString();
+    }
+
+    static int Count(BugHome home)
+    {
+        int count = 0;
+        foreach (BugType bug in BugBook.All)
+        {
+            if (bug.home == home)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    static void AddUnderStones(StringBuilder text)
+    {
+        // The chance is set on the Loose stones object in the scene.
+        float chance = 30;
+        StoneField field = Object.FindAnyObjectByType<StoneField>();
+        if (field != null)
+        {
+            chance = field.bugChance;
+        }
+        Line(text, "## Under stones");
+        Line(text, "");
+        Line(text, "Lift a loose stone clear of its spot and there's a " + Number(chance) + "% chance of a bug underneath."
+            + " Each stone is checked once a day, then settles back for the next morning. These bugs crawl instead of"
+            + " flying, turn up in every season and burrow away after 40 seconds.");
+        Line(text, "");
+        Line(text, "When a stone does hide something, there is always a bug. The rarities above decide which one, shared"
+            + " only between bugs under stones, so they never change the odds for flying bugs.");
+        Line(text, "");
+        Line(text, "| Bug | Rarity | Time | Likes | Size | Speed |");
+        Line(text, "| --- | --- | --- | --- | --- | --- |");
+        foreach (BugType bug in BugBook.All)
+        {
+            if (bug.home == BugHome.UnderStones)
+            {
+                string time = "Any time";
+                if (bug.fromHour != 0 || bug.toHour != 24)
+                {
+                    time = Hour(bug.fromHour) + " to " + Hour(bug.toHour);
+                }
+                Line(text, "| **" + bug.name + "** | " + bug.rarity + " | " + time + " | " + bug.likes + " | "
+                    + Number(bug.smallest) + " to " + Number(bug.biggest) + " cm | " + Number(bug.speed) + " m/s |");
+            }
+        }
+        Line(text, "");
+        foreach (BugType bug in BugBook.All)
+        {
+            if (bug.home == BugHome.UnderStones)
+            {
+                Line(text, "- **" + bug.name + ".** " + bug.about);
+            }
+        }
+        Line(text, "");
     }
 
     static void AddRarities(StringBuilder text)
@@ -48,7 +107,7 @@ static class BugGuide
                 + Number(chance * BugOdds.LikedWeatherBonus) + " |");
         }
         Line(text, "");
-        Line(text, "The game rolls every few seconds while there is room for another bug. A bug can only be picked in its"
+        Line(text, "For flying bugs, the game rolls every few seconds while there is room for another. A bug can only be picked in its"
             + " season, at its time of day, in the weather it needs and near the lake if it lives there. Otherwise its"
             + " share is empty, and that roll may find nothing. Bugs of the same rarity split the chance between them.");
         Line(text, "");
@@ -65,7 +124,7 @@ static class BugGuide
         Line(text, "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         foreach (BugType bug in BugBook.All)
         {
-            if (bug.season != season)
+            if (bug.home != BugHome.Air || bug.season != season)
             {
                 continue;
             }
@@ -86,7 +145,7 @@ static class BugGuide
         Line(text, "");
         foreach (BugType bug in BugBook.All)
         {
-            if (bug.season == season)
+            if (bug.home == BugHome.Air && bug.season == season)
             {
                 Line(text, "- **" + bug.name + ".** " + bug.about);
             }
@@ -98,7 +157,7 @@ static class BugGuide
     {
         Line(text, "## What the columns mean");
         Line(text, "");
-        Line(text, "- **Size** is the wingspan, or the body length for beetles and fireflies. Every bug rolls its own size."
+        Line(text, "- **Size** is the wingspan, or the body length for beetles, fireflies and bugs under stones. Every bug rolls its own size."
             + " Middle sizes are normal, and the collection log keeps your biggest.");
         Line(text, "- **Speed** compares with the player, who walks at 3 m/s and sprints at 4.8 m/s.");
         Line(text, "- **Flight.** Flutter bobs along. Dart dashes, then hovers. Drift floats slowly. Buzz is heavy and"
@@ -113,7 +172,8 @@ static class BugGuide
         Line(text, "3. Run **Forest → Update Bug Guide**.");
         Line(text, "4. Press F9 in Play to look through every bug in turn.");
         Line(text, "");
-        Line(text, "The log page has room for five bugs per season, so it needs a new layout before a season gets a sixth.");
+        Line(text, "The log has room for five flying bugs per season and 20 under stones. It needs a new layout before a season gets"
+            + " a sixth.");
     }
 
     static string Hour(float hour)

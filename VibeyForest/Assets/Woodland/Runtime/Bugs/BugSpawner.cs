@@ -55,7 +55,7 @@ public sealed class BugSpawner : MonoBehaviour
             return;
         }
         nextRoll = Time.time + secondsBetweenRolls;
-        if (bugs.Count < mostAtOnce)
+        if (CountFlying() < mostAtOnce)
         {
             BugType type = BugOdds.Roll(ReadConditions(), Random.value);
             if (type != null && FindSpot(type, out Vector3 spot))
@@ -63,6 +63,28 @@ public sealed class BugSpawner : MonoBehaviour
                 Spawn(type, spot, false);
             }
         }
+    }
+
+    // Bugs from under stones don't take up room for flying ones.
+    int CountFlying()
+    {
+        int count = 0;
+        foreach (Bug bug in bugs)
+        {
+            if (bug != null && bug.Type != null && bug.Type.home == BugHome.Air)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // StoneField calls this when a stone was hiding something. The bug crawls off in the given direction.
+    public void SpawnUnderStone(Vector3 spot, Vector3 direction)
+    {
+        BugType type = BugOdds.RollUnderStone(ReadConditions(), Random.value);
+        Bug bug = Spawn(type, spot, false);
+        bug.CrawlAway(direction);
     }
 
     public BugConditions ReadConditions()
@@ -125,7 +147,7 @@ public sealed class BugSpawner : MonoBehaviour
         return false;
     }
 
-    void Spawn(BugType type, Vector3 spot, bool isTest)
+    Bug Spawn(BugType type, Vector3 spot, bool isTest)
     {
         GameObject thing = new(type.name);
         thing.transform.SetParent(transform);
@@ -133,6 +155,7 @@ public sealed class BugSpawner : MonoBehaviour
         Bug bug = thing.AddComponent<Bug>();
         bug.Begin(this, type, BugOdds.Size(type, Random.value, Random.value), isTest);
         bugs.Add(bug);
+        return bug;
     }
 
     // F9 shows each bug in turn, right in front of the player, whatever the season or weather.
@@ -142,6 +165,7 @@ public sealed class BugSpawner : MonoBehaviour
         nextTest = (nextTest + 1) % BugBook.All.Count;
         Vector3 forward = walker.transform.forward;
         Vector3 spot = walker.eyes.transform.position + forward * 3;
+        // Bugs from under stones move down to the ground by themselves.
         Spawn(type, spot, true);
     }
 

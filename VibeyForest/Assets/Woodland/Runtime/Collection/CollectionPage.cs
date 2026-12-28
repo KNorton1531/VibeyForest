@@ -1,18 +1,30 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Hold Tab to see the bug page of the collection log.
+// Hold Tab to see the bug pages of the collection log, and press Q to switch between them.
 public sealed class CollectionPage : MonoBehaviour
 {
     public ForestWalker walker;
     public CollectionLog log;
 
     bool showing;
+    BugHome page = BugHome.Air;
 
     void Update()
     {
         Keyboard keys = Keyboard.current;
         showing = keys != null && !walker.testing && walker.CanInteract && keys.tabKey.isPressed;
+        if (showing && keys.qKey.wasPressedThisFrame)
+        {
+            if (page == BugHome.Air)
+            {
+                page = BugHome.UnderStones;
+            }
+            else
+            {
+                page = BugHome.Air;
+            }
+        }
     }
 
     public static Color RarityColour(Rarity rarity)
@@ -47,23 +59,65 @@ public sealed class CollectionPage : MonoBehaviour
         Rect box = new((Screen.width / scale - width) * .5f, (Screen.height / scale - height) * .5f, width, height);
         GameHud.Panel(box, 1);
 
+        string title = "FLYING BUGS";
+        string hint = "Q   Under stones";
+        if (page == BugHome.UnderStones)
+        {
+            title = "UNDER STONES";
+            hint = "Q   Flying bugs";
+        }
         int found = 0;
+        int total = 0;
         foreach (BugType bug in BugBook.All)
         {
+            if (bug.home != page)
+            {
+                continue;
+            }
+            total++;
             if (log.Find(bug.id) != null)
             {
                 found++;
             }
         }
-        GameHud.Text(new Rect(box.x + 22, box.y + 14, 300, 24), "BUGS", 18, GameHud.Accent, 1, TextAnchor.MiddleLeft);
-        GameHud.Text(new Rect(box.xMax - 222, box.y + 14, 200, 24), found + " / " + BugBook.All.Count + " found", 14,
+        GameHud.Text(new Rect(box.x + 22, box.y + 14, 300, 24), title, 18, GameHud.Accent, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(box.xMax - 222, box.y + 14, 200, 24), found + " / " + total + " found", 14,
             GameHud.Cream, 1, TextAnchor.MiddleRight);
 
-        DrawSeason(Season.Spring, box.x + 22, box.y + 50);
-        DrawSeason(Season.Summer, box.x + 382, box.y + 50);
-        DrawSeason(Season.Autumn, box.x + 22, box.y + 282);
-        DrawSeason(Season.Winter, box.x + 382, box.y + 282);
+        GameHud.Text(new Rect(box.x + width * .5f - 100, box.y + 14, 200, 24), hint, 12, GameHud.Muted, 1,
+            TextAnchor.MiddleCenter);
+
+        if (page == BugHome.Air)
+        {
+            DrawSeason(Season.Spring, box.x + 22, box.y + 50);
+            DrawSeason(Season.Summer, box.x + 382, box.y + 50);
+            DrawSeason(Season.Autumn, box.x + 22, box.y + 282);
+            DrawSeason(Season.Winter, box.x + 382, box.y + 282);
+        }
+        else
+        {
+            DrawUnderStones(box.x + 22, box.y + 50);
+        }
         GUI.matrix = oldMatrix;
+    }
+
+    // Two columns, filled from the top left.
+    void DrawUnderStones(float x, float y)
+    {
+        GameHud.Text(new Rect(x, y, 330, 20), "ALL YEAR", 12, GameHud.Muted, 1, TextAnchor.MiddleLeft);
+        y += 26;
+        const int rows = 10;
+        int index = 0;
+        foreach (BugType bug in BugBook.All)
+        {
+            if (bug.home == BugHome.UnderStones)
+            {
+                int column = index / rows;
+                int row = index % rows;
+                DrawBug(bug, x + column * 360, y + row * 38);
+                index++;
+            }
+        }
     }
 
     void DrawSeason(Season season, float x, float y)
@@ -72,7 +126,7 @@ public sealed class CollectionPage : MonoBehaviour
         y += 26;
         foreach (BugType bug in BugBook.All)
         {
-            if (bug.season == season)
+            if (bug.home == BugHome.Air && bug.season == season)
             {
                 DrawBug(bug, x, y);
                 y += 38;

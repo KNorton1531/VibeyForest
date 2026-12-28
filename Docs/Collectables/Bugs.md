@@ -2,7 +2,7 @@
 
 <!-- Made by Forest > Update Bug Guide in Unity. Edit BugBook.cs instead of this file. -->
 
-All 20 flying bugs in the game. This page is made from `Runtime/Bugs/BugBook.cs`, so change a bug there and then run **Forest → Update Bug Guide** in Unity.
+All 28 bugs in the game: 20 that fly and 8 that hide under stones. This page is made from `Runtime/Bugs/BugBook.cs`, so change a bug there and then run **Forest → Update Bug Guide** in Unity.
 
 ## Rarity
 
@@ -14,7 +14,7 @@ All 20 flying bugs in the game. This page is made from `Runtime/Bugs/BugBook.cs`
 | Legendary | 1.6% | 4.8 |
 | Mythic | 0.4% | 1.2 |
 
-The game rolls every few seconds while there is room for another bug. A bug can only be picked in its season, at its time of day, in the weather it needs and near the lake if it lives there. Otherwise its share is empty, and that roll may find nothing. Bugs of the same rarity split the chance between them.
+For flying bugs, the game rolls every few seconds while there is room for another. A bug can only be picked in its season, at its time of day, in the weather it needs and near the lake if it lives there. Otherwise its share is empty, and that roll may find nothing. Bugs of the same rarity split the chance between them.
 
 The last column is a weight out of 100. If everything about adds up to more than 100, all the chances shrink to fit.
 
@@ -82,9 +82,35 @@ The last column is a weight out of 100. If everything about adds up to more than
 - **Winter Brimstone.** A yellow butterfly woken early by bright winter sun. It should still be asleep.
 - **Snowlight Moth.** A great white moth that glows softly through falling snow.
 
+## Under stones
+
+Lift a loose stone clear of its spot and there's a 30% chance of a bug underneath. Each stone is checked once a day, then settles back for the next morning. These bugs crawl instead of flying, turn up in every season and burrow away after 40 seconds.
+
+When a stone does hide something, there is always a bug. The rarities above decide which one, shared only between bugs under stones, so they never change the odds for flying bugs.
+
+| Bug | Rarity | Time | Likes | Size | Speed |
+| --- | --- | --- | --- | --- | --- |
+| **Common Woodlouse** | Common | Any time | Raining | 1 to 1.8 cm | 0.18 m/s |
+| **Pill Woodlouse** | Common | Any time | Clear | 1 to 1.8 cm | 0.15 m/s |
+| **Snake Millipede** | Common | Any time | Any | 1.5 to 3 cm | 0.16 m/s |
+| **Stone Centipede** | Uncommon | Any time | Any | 1.8 to 3.2 cm | 0.5 m/s |
+| **Devil's Coach Horse** | Uncommon | Any time | Cloudy | 2 to 3.2 cm | 0.36 m/s |
+| **Violet Ground Beetle** | Rare | Any time | Raining | 2 to 3.4 cm | 0.42 m/s |
+| **Blue Ground Beetle** | Legendary | Any time | Misty | 2.4 to 3.8 cm | 0.4 m/s |
+| **Moonstone Woodlouse** | Mythic | 19:00 to 06:00 | Clear | 2.5 to 5 cm | 0.2 m/s |
+
+- **Common Woodlouse.** A small grey tank with fourteen legs. It would rather be somewhere damp.
+- **Pill Woodlouse.** Smooth, shiny and round. It rolls into a ball when it has had enough.
+- **Snake Millipede.** Far too many legs, and still in no hurry at all.
+- **Stone Centipede.** A chestnut hunter that hates the light. Quick, for something this low down.
+- **Devil's Coach Horse.** A long black beetle that curls up its tail to look fierce. It is mostly bluffing.
+- **Violet Ground Beetle.** A dark beetle with a purple shine around its edges, resting between night hunts.
+- **Blue Ground Beetle.** A brilliant metallic blue beetle from old, damp woods. Hardly anyone has seen one.
+- **Moonstone Woodlouse.** Its shell glows like a tiny moon. It only wakes once the sun is down.
+
 ## What the columns mean
 
-- **Size** is the wingspan, or the body length for beetles and fireflies. Every bug rolls its own size. Middle sizes are normal, and the collection log keeps your biggest.
+- **Size** is the wingspan, or the body length for beetles, fireflies and bugs under stones. Every bug rolls its own size. Middle sizes are normal, and the collection log keeps your biggest.
 - **Speed** compares with the player, who walks at 3 m/s and sprints at 4.8 m/s.
 - **Flight.** Flutter bobs along. Dart dashes, then hovers. Drift floats slowly. Buzz is heavy and slow to turn.
 - **Shy within** is how close you can get before it flies off.
@@ -97,4 +123,4 @@ The last column is a weight out of 100. If everything about adds up to more than
 3. Run **Forest → Update Bug Guide**.
 4. Press F9 in Play to look through every bug in turn.
 
-The log page has room for five bugs per season, so it needs a new layout before a season gets a sixth.
+The log has room for five flying bugs per season and 20 under stones. It needs a new layout before a season gets a sixth.

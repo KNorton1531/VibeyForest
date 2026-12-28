@@ -1,18 +1,23 @@
 using UnityEngine;
 
-// One bug flying around in the world. BugSpawner creates it and BugCatcher catches it.
+// One bug flying or crawling around in the world. BugSpawner creates it and BugCatcher catches it.
 public sealed class Bug : MonoBehaviour
 {
     const float GrowSeconds = .6f;
     const float FleeSeconds = 1.5f;
     const float FleeSpeedBonus = 1.5f;
+    // Crawling bugs are small and low down, so they are drawn bigger again.
+    const float CrawlDrawBonus = 2;
+    const float CrawlStaySeconds = 40;
+    // Crawling bugs turn back before the ground gets this close to the lake surface.
+    const float LowestCrawl = .2f;
 
     public BugType Type { get; private set; }
     // In centimetres. Every bug gets its own size.
     public float Size { get; private set; }
     // Made with the F9 test key. These never go in the collection log.
     public bool IsTest { get; private set; }
-    // The time it gets bored and flies off.
+    // The time it gets bored and leaves.
     public float LeaveTime { get; private set; }
 
     BugSpawner spawner;
@@ -36,6 +41,10 @@ public sealed class Bug : MonoBehaviour
     float longestRest;
     float flapSpeed;
 
+    // Only for bugs from under stones. The way it is heading, flat along the ground.
+    bool crawls;
+    Vector3 heading;
+
     public void Begin(BugSpawner owner, BugType type, float size, bool isTest)
     {
         spawner = owner;
@@ -48,10 +57,36 @@ public sealed class Bug : MonoBehaviour
         // Real bugs are too small to see on a handheld-sized picture, so they are drawn larger.
         fullScale = size / 100 * spawner.drawScale;
         transform.localScale = Vector3.zero;
-        SetFlightStyle(type.flight);
         model = new BugModel(type, transform, spawner.material);
-        height = transform.position.y;
-        PickTarget();
+        crawls = type.home == BugHome.UnderStones;
+        if (crawls)
+        {
+            fullScale *= CrawlDrawBonus;
+            LeaveTime = Time.time + CrawlStaySeconds;
+            longestRest = 1.6f;
+            CrawlAway(transform.forward);
+        }
+        else
+        {
+            SetFlightStyle(type.flight);
+            height = transform.position.y;
+            PickTarget();
+        }
+    }
+
+    // Head off in this direction straight away, to get clear of the stone.
+    public void CrawlAway(Vector3 direction)
+    {
+        direction.y = 0;
+        if (direction.magnitude < .01f)
+        {
+            direction = Vector3.forward;
+        }
+        heading = direction.normalized;
+        restEnds = 0;
+        targetEnds = Time.time + 1.2f / Type.speed;
+        FollowGround(transform.position);
+        transform.rotation = Quaternion.LookRotation(heading);
     }
 
     void SetFlightStyle(BugFlight flight)
@@ -103,6 +138,11 @@ public sealed class Bug : MonoBehaviour
         }
         float seconds = Mathf.Min(Time.deltaTime, .05f);
         Grow(seconds);
+        if (crawls)
+        {
+            Crawl(seconds);
+            return;
+        }
         CheckForPlayer();
         Move(seconds);
         model.Flap(15 + Mathf.Sin((Time.time + bobOffset) * flapSpeed) * 45);
@@ -174,6 +214,63 @@ public sealed class Bug : MonoBehaviour
             Quaternion facing = Quaternion.LookRotation(forward);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, 540 * seconds);
         }
+    }
+
+    // Wander along the ground, with a rest now and then.
+    void Crawl(float seconds)
+    {
+        if (Time.time < restEnds)
+        {
+            model.Walk(0);
+            return;
+        }
+        if (Time.time > targetEnds)
+        {
+            // Rest, then carry on in roughly the same direction.
+            restEnds = Time.time + Random.Range(longestRest * .3f, longestRest);
+            targetEnds = restEnds + Random.Range(2f, 5f);
+            heading = Quaternion.Euler(0, Random.Range(-60f, 60f), 0) * heading;
+            return;
+        }
+        Vector3 before = transform.position;
+        Vector3 next = before + heading * Type.speed * seconds;
+        if (IsBlocked(before) || !FollowGround(next))
+        {
+            // A tree, a big rock or the lake. Turn around and try another way.
+            heading = Quaternion.Euler(0, Random.Range(120f, 240f), 0) * heading;
+            return;
+        }
+        // Lean with the slope.
+        Vector3 forward = transform.position - before;
+        if (forward.magnitude > .0001f)
+        {
+            Quaternion facing = Quaternion.LookRotation(forward);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, 240 * seconds);
+        }
+        model.Walk(Mathf.Sin((Time.time + bobOffset) * 22) * 14);
+    }
+
+    bool IsBlocked(Vector3 position)
+    {
+        Vector3 start = position + Vector3.up * .1f;
+        if (!Physics.Raycast(start, heading, out RaycastHit hit, .35f))
+        {
+            return false;
+        }
+        // It can climb the ground and squeeze past loose stones.
+        return hit.collider != spawner.ground && hit.rigidbody == null;
+    }
+
+    // Stand on the ground at this spot. False if it's off the map or too close to the water.
+    bool FollowGround(Vector3 position)
+    {
+        if (!spawner.FindGround(position, out float ground) || ground < LowestCrawl)
+        {
+            return false;
+        }
+        position.y = ground + model.StandHeight * fullScale;
+        transform.position = position;
+        return true;
     }
 
     // Somewhere near home, so a bug stays in its own patch.
