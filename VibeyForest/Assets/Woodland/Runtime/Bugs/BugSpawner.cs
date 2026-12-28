@@ -10,12 +10,16 @@ public sealed class BugSpawner : MonoBehaviour
     public ForestWalker walker;
     public Collider ground;
     public Material material;
+    public CampUpgrades upgrades;
 
     [Header("How many")]
     [Min(0)] public int mostAtOnce = 7;
     [Min(.5f)] public float secondsBetweenRolls = 6;
     [Tooltip("A bug leaves after this long.")]
     [Min(5)] public float staySeconds = 90;
+
+    [Tooltip("How many times more likely rare bugs are with the bigger campfire.")]
+    [Min(1)] public float bigFireBonus = 1.5f;
 
     [Header("Where")]
     [Min(1)] public float nearest = 8;
@@ -102,6 +106,10 @@ public sealed class BugSpawner : MonoBehaviour
         ForestWeather weather = clock.Weather;
         BugConditions now = new();
         now.season = clock.Current;
+        if (upgrades.Has(UpgradeBook.BigFire))
+        {
+            now.rareBonus = bigFireBonus;
+        }
         now.hour = clock.Hour;
         now.falling = weather.Amounts.x;
         now.cloud = weather.Amounts.y;

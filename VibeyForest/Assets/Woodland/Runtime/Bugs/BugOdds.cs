@@ -12,6 +12,8 @@ public sealed class BugConditions
     public float cloud;
     public float wind;
     public float mist;
+    // How many times more likely rare, legendary and mythic bugs are. The bigger campfire raises it.
+    public float rareBonus = 1;
 }
 
 // The spawn rules. Nothing here touches the scene, so the numbers are easy to check and change.
@@ -109,6 +111,10 @@ public static class BugOdds
             }
         }
         float chance = RarityChance(bug.rarity) / sharing;
+        if (bug.rarity >= Rarity.Rare)
+        {
+            chance *= now.rareBonus;
+        }
         if (bug.likes != BugWeather.Any && IsWeather(bug.likes, now))
         {
             chance *= LikedWeatherBonus;

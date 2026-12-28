@@ -14,8 +14,6 @@ public sealed class ForestWalker : MonoBehaviour
     CharacterController body;
     float pitch = 7, vertical;
     public bool testing { get; private set; }
-    // Off while dragging the heavy backpack.
-    internal bool canSprint = true;
     // On while TentSleep fades to the next day. The player can't move, look or use anything.
     internal bool asleep;
     internal ForestFootsteps Footsteps { get; private set; }
@@ -33,6 +31,19 @@ public sealed class ForestWalker : MonoBehaviour
     int menuFrame = -1;
     public bool CanInteract => isActiveAndEnabled && !asleep && !menuOpen && menuFrame!=Time.frameCount &&
         Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
+
+    // True when the centre dot is within radius metres of this spot and the spot is close enough to use.
+    public bool IsLookingAt(Vector3 spot, float reach, float radius)
+    {
+        if (!CanInteract)
+        {
+            return false;
+        }
+        Vector3 gap = spot - eyes.transform.position;
+        float forward = Vector3.Dot(gap, eyes.transform.forward);
+        float miss = (gap - eyes.transform.forward * forward).magnitude;
+        return forward > 0 && gap.magnitude < reach && miss < radius;
+    }
 
     public void SetMenu(bool open)
     {
@@ -114,10 +125,6 @@ public sealed class ForestWalker : MonoBehaviour
     public bool Step(Vector3 direction, float dt, bool jump=false, bool sprint=false)
     {
         const float gravity=18;
-        if (!canSprint)
-        {
-            sprint=false;
-        }
         bool wasGrounded=body.isGrounded && vertical<=0;
         if(wasGrounded)
             vertical=jump ? Mathf.Sqrt(2*gravity*jumpHeight) : -4;

@@ -25,7 +25,7 @@ public sealed class TreeBugs : MonoBehaviour
     Season season;
     bool needsRefill = true;
 
-    // Used by a new day, a new season, restarting camp setup and the F1 button.
+    // Used by a new day, a new season, restarting the opening and the F1 button.
     public void Refill()
     {
         needsRefill = true;

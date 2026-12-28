@@ -154,7 +154,6 @@ static partial class Woodland
             backpack.label = "Backpack";
             backpack.snapDistance = 1.2f;
             backpack.restHeight = restHeight;
-            backpack.catchUp = 1;
             backpack.home = start;
             backpack.GoHome();
 

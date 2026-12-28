@@ -111,7 +111,7 @@ public sealed class TentSleep : MonoBehaviour
         {
             // The screen is fully black now, so nobody sees the light change.
             newDayStarted = true;
-            clock.StartNextDay();
+            camp.StartNewDay();
             // Clear the bedtime reminder if it was still showing.
             camp.ShowMessage("", 0);
         }

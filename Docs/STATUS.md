@@ -1,11 +1,11 @@
 # Vibey Forest · Current handoff
 
-28 December 2026 · Bugs can be packed in a crate at camp for research credits, with a letter each morning, on World-dev. Waiting for the owner to play it.
+28 December 2026 · The opening now runs from the beach to the laptop, with an inventory bar, on World-dev. It's a rough foundation, waiting for the owner to play it.
 
 ## Start here
 
-- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#earlier-change--collection-books) followed. The [specimen crate and research credits](#latest-change--specimen-crate-and-research-credits) are the latest change.
-- **Next action.** The owner plays a day with the crate and says what to change, then picks how bugs level up. The choices are in [Getting better at bugs](IDEAS.md#getting-better-at-bugs). The owner also hasn't said what to change in the bug book. Then ask the owner which [roadmap](IDEAS.md#roadmap) step comes next, because bugs are done for now. The owner isn't worried about locking in small details yet and wants more to do in the world, so choose sensible defaults instead of asking about numbers. Open questions are under [Before first finds](IDEAS.md#before-first-finds).
+- **Where things stand.** Camp setup is done. Flying bugs, the first part of roadmap step 2, are in. See [flying bugs](#earlier-change--flying-bugs). A box with the time, season day and weather was added after them. See [the box](#earlier-change--time-season-and-weather-box). The owner then asked for [days from 6am to 1am](#earlier-change--days-from-6am-to-1am), and for [sleeping in the tent](#earlier-change--sleep-in-the-tent) to end them. [Bugs under stones](#earlier-change--bugs-under-stones) came next. The owner played them and saw none, so they were [made easier to see](#earlier-change--dirt-patches-and-clearer-bugs). Then the bugs appeared, but stopped later on. That was fixed by [refilling the stones](#earlier-change--stones-that-refill). [Bugs on trees](#earlier-change--bugs-on-trees) were merged into main. The [collection books](#earlier-change--collection-books) followed. The [specimen crate and research credits](#earlier-change--specimen-crate-and-research-credits) came next, and the owner said to leave them as they are. The [opening days and inventory bar](#latest-change--opening-days-and-inventory-bar) are the latest change.
+- **Next action.** The owner plays the opening and says what to change. After that, the likely next step is giving the shovel or pickaxe something to do, such as digging for treasure. Confirm it first. How bugs level up is still open in [Getting better at bugs](IDEAS.md#getting-better-at-bugs). The owner wants more to do in the world, so choose sensible defaults instead of asking about numbers.
 - **Branch.** Development happens on `World-dev`, and the owner merges and pushes through Fork. Don't rely on this file for what has been merged. Run `git status -sb` and `git log --oneline main..World-dev`. No output from the second command means `main` has everything.
 - **Open the game.** Open the nested `VibeyForest/` project in Unity 6000.7.1f1, then [Woodland.unity](../VibeyForest/Assets/Woodland/Scenes/Woodland.unity), and start a fresh Play session. Controls are in the [README](../README.md).
 - **Build and test.** Only when the owner asks. The owner playtests to save usage. When asked, follow the [Unity pipeline](PIPELINE.md). It covers building while the Editor is open.
@@ -18,13 +18,13 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **ProjectSettings.asset.** Saving the scene from the open Editor once rewrote this file with older settings. That sets `enableFrameTimingStats` to 0, which breaks the CPU and GPU times on F8. The committed value of 1 is correct. Don't commit Unity's version.
 - **Footsteps error after a recompile during Play.** Known and not fixed. ForestWalker creates its footsteps in Awake, so a recompile clears them and movement logs an error every frame. Restarting Play clears it.
 - **Test copy.** `Artifacts/CampSetup` is over 2 GB, ignored by Git and safe for the owner to delete. It holds the only copy of the scripts used to test camp setup, so later tests would need new ones. Agents shouldn't delete it.
-- **Skipping the opening.** F1 has **Start ready**, which is remembered between runs. If the opening doesn't appear, check whether it is on.
+- **Skipping the opening.** F1 has **Start ready**, which is remembered between runs. If the opening doesn't appear, check whether it is on. Finished steps are saved too, so use **F1 → Restart opening** to see it again.
 
 ## What is done
 
 - **World.** Lake, trails and camp in a stepped pixel-texture style, with a day and night cycle, four seasons, daily weather and morning mist.
 - **Movement.** Walk, sprint, jump, footsteps, and grabbing rocks and the hanging lantern by weight.
-- **Camp setup, roadmap step 1.** Boat start, dragging the backpack, holding to unpack and build, objectives, compass, and the F1 skip, restart and start-ready options. [Details](#earlier-change--objectives-holding-and-compass)
+- **Camp setup, roadmap step 1.** Boat start, the backpack, holding to unpack and build, objectives, compass, and the F1 skip, restart and start-ready options. [Details](#earlier-change--objectives-holding-and-compass)
 - **Performance tools.** F8 readout, `-showFps` logging, and a frame limit with F1 buttons.
 
 - **Flying bugs, part of roadmap step 2.** 20 bugs, spawn odds, click to catch and saved records. [Details](#earlier-change--flying-bugs)
@@ -34,9 +34,10 @@ The working rules are in [AGENTS.md](../AGENTS.md#working-beside-the-open-editor
 - **Bugs under stones, part of roadmap step 2.** 21 stones to lift, on dirt patches, and 8 crawling bugs. [Details](#earlier-change--dirt-patches-and-clearer-bugs)
 - **Bugs on trees, part of roadmap step 2.** 8 bugs that rest on trunks, on 8 of 30 trees each day. [Details](#earlier-change--bugs-on-trees)
 - **Collection books.** The bug book on Tab, with tabs, turning pages and cards. [Details](#earlier-change--collection-books)
-- **Specimen crate, letters and research credits.** [Details](#latest-change--specimen-crate-and-research-credits)
+- **Specimen crate, letters and research credits.** [Details](#earlier-change--specimen-crate-and-research-credits)
+- **Opening days, inventory bar, supply crates, laptop and upgrades.** [Details](#latest-change--opening-days-and-inventory-bar)
 
-There are no skills or other finds yet. The collection log, the research and the start-ready option are remembered between runs.
+There are no skills or other finds yet. The pickaxe and shovel don't do anything yet. The collection log, research, inventory, upgrades, opening progress, day number and start-ready option are remembered between runs.
 
 ## What is approved
 
@@ -66,7 +67,22 @@ These come from earlier reviews. None is approved work, so ask before starting o
 - The Camp, Trail30, Winter and HeavyRain captures were viewed and show the approved style. Two things for the owner to judge: the camp's movable rocks look perched on an edge, with the far one seeming to hover in some views, and heavy rain still shows blue sky and sunlit ground. Neither was investigated or changed.
 - Links to `Artifacts/` below are local to the owner's PC and missing from a fresh clone. Recreate them with the pipeline.
 
-## Latest change · Specimen crate and research credits
+## Latest change · Opening days and inventory bar
+
+- **Owner request.** Collecting is the goal and credits only assist. Wear the backpack instead of dragging it, build camp, rest, get basic tools from an airdrop, explore for three days with quests, then get a laptop for camp upgrades. Also a very simple inventory bar that starts with 3 spaces. The owner asked for the foundation only.
+- **Backpack.** Hold to put it on, walk to camp, hold to put it down, hold to unpack. Pitching, building and hanging are unchanged.
+- **First morning.** Sleeping on the arrival day starts day 1, so the arrival afternoon isn't counted.
+- **Supply crate.** Falls by parachute onto the trail, 13 to 25 metres from camp. The compass points to it. The first holds a pickaxe, bug net and shovel. The second comes on the morning of day 4, once the quests are done, with the laptop.
+- **Quests.** Day 1: catch a bug and pack it. Day 2: read the letter and catch 3. Day 3: look under 5 stones and pack 3. Unfinished quests carry over.
+- **Inventory.** 3 spaces, up to 5 of the same bug in each. With no room, a catch still counts in the book and the bug is let go. Bugs left in the old unlimited bag move into the crate.
+- **Laptop.** Four one-off upgrades: longer net (60), extra pocket (80), another pocket (160) and bigger campfire (150), which makes rare or better bugs 1.5 times as likely.
+- **Agent's choices, not confirmed by the owner.** The stack size, quests, upgrades, prices, laptop day and all positions. Tools don't use inventory spaces, catching needs the net, and progress is saved.
+- **Not built.** Digging, mining, tool levels, events from upgrades, and quests after the laptop.
+- **Checked.** The open Editor (Unity 6000.7.1f1) compiled the scripts with no errors, after one leftover line that set the old bag link was removed from `CrateSetup.cs`, and its Console showed no errors or warnings. **Forest → Install Opening Days** was then run, and the saved scene has the new objects, 12 landing spots and all of their links filled in.
+- **Not run.** No Play session, build or `-checkWalk`. The new objects haven't been seen in the game.
+- **Playtest request.** Press F1 and choose **Restart opening**, then play to the first supply crate. Use **F1 → Opening** to jump to the laptop, add credits and buy the bigger campfire.
+
+## Earlier change · Specimen crate and research credits
 
 - **Owner request.** "First let's implement the credit earning and deliveries each day." The owner agreed to a crate at camp, overnight study and a morning letter, and asked for levels to be thought about later.
 - **Loop.** Each caught bug goes in the bag. Hold left click on the crate to pack everything. When the day changes the contact studies it, and a letter lies on the crate. Clicking it pays the credits.

@@ -52,6 +52,7 @@ public sealed class SpecimenCrate : MonoBehaviour
             if (research.HasLetter)
             {
                 page.Open(research.TakeLetter(), research.Credits);
+                camp.objectives.Add(CampTask.ReadLetter, 1);
                 aimed = false;
                 return;
             }
@@ -121,8 +122,11 @@ public sealed class SpecimenCrate : MonoBehaviour
 
     void Pack()
     {
-        string packed = ResearchLog.BugCountText(research.BagCount);
+        int count = research.BagCount;
+        string packed = ResearchLog.BugCountText(count);
         research.PackCrate();
+        camp.objectives.Add(CampTask.PackCrate, count);
+        camp.objectives.Add(CampTask.PackMore, count);
         StopHolding();
         camp.ShowMessage(packed + " packed. Expect a letter in the morning.", messageSeconds);
     }
@@ -135,7 +139,7 @@ public sealed class SpecimenCrate : MonoBehaviour
         }
         if (research.HasLetter)
         {
-            Label("Read the letter");
+            GameHud.AimText("Read the letter");
         }
         else if (research.BagCount > 0)
         {
@@ -143,22 +147,12 @@ public sealed class SpecimenCrate : MonoBehaviour
         }
         else if (research.CrateCount > 0)
         {
-            Label(ResearchLog.BugCountText(research.CrateCount) + " packed for tonight");
+            GameHud.AimText(ResearchLog.BugCountText(research.CrateCount) + " packed for tonight");
         }
         else
         {
-            Label("Catch some bugs to pack in here");
+            GameHud.AimText("Catch some bugs to pack in here");
         }
-    }
-
-    void Label(string text)
-    {
-        float scale = GameHud.Scale();
-        Matrix4x4 oldMatrix = GUI.matrix;
-        GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
-        Rect area = new(Screen.width / scale * .5f - 150, Screen.height / scale * .5f + 14, 300, 20);
-        GameHud.ShadowText(area, text, 14, GameHud.Cream, 1);
-        GUI.matrix = oldMatrix;
     }
 
     void OnDisable()

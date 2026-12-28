@@ -26,7 +26,7 @@ public sealed class StudyResult
 public sealed class ResearchSave
 {
     public int credits;
-    // Caught, but not in the crate yet.
+    // Only in saves from before the inventory bar. Anything left in here goes in the crate.
     public List<Specimen> bag = new();
     // Waiting for tonight.
     public List<Specimen> crate = new();
@@ -36,11 +36,12 @@ public sealed class ResearchSave
     public List<StudyResult> letter = new();
 }
 
-// Remembers the bag, the crate, the letter and the credits between runs.
+// Remembers the crate, the letter and the credits between runs.
 // The collection log is separate, so handing a bug in never changes its card.
 public sealed class ResearchLog : MonoBehaviour
 {
     public ForestTime clock;
+    public Inventory inventory;
 
     ResearchSave save = new();
     // 0 means the day hasn't been checked yet.
@@ -49,7 +50,7 @@ public sealed class ResearchLog : MonoBehaviour
     static string FilePath => Path.Combine(Application.persistentDataPath, "research.json");
 
     public int Credits => save.credits;
-    public int BagCount => save.bag.Count;
+    public int BagCount => inventory.Count(ItemKind.Bug);
     public int CrateCount => save.crate.Count;
     public bool HasLetter => save.letter.Count > 0;
 
@@ -73,19 +74,38 @@ public sealed class ResearchLog : MonoBehaviour
         day = clock.Day;
     }
 
-    public void AddToBag(string id, float size)
+    // Moves every bug from the inventory into the crate.
+    public void PackCrate()
     {
-        Specimen bug = new();
-        bug.id = id;
-        bug.size = size;
-        save.bag.Add(bug);
+        foreach (InventorySpace space in inventory.TakeAll(ItemKind.Bug))
+        {
+            foreach (float size in space.sizes)
+            {
+                Specimen bug = new();
+                bug.id = space.id;
+                bug.size = size;
+                save.crate.Add(bug);
+            }
+        }
         Save();
     }
 
-    public void PackCrate()
+    // Returns false when there aren't enough credits.
+    public bool Spend(int amount)
     {
-        save.crate.AddRange(save.bag);
-        save.bag.Clear();
+        if (amount > save.credits)
+        {
+            return false;
+        }
+        save.credits -= amount;
+        Save();
+        return true;
+    }
+
+    // For the F1 button.
+    public void AddTestCredits(int amount)
+    {
+        save.credits += amount;
         Save();
     }
 
@@ -172,6 +192,8 @@ public sealed class ResearchLog : MonoBehaviour
             if (loaded != null)
             {
                 save = loaded;
+                save.crate.AddRange(save.bag);
+                save.bag.Clear();
             }
         }
         catch (Exception problem)

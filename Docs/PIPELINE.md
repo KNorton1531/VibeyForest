@@ -154,9 +154,9 @@ WalkCheck exercises the aim ray, motion, lift limits, release, lantern attachmen
 The checked-in scene already contains the opening. **Forest → Install Camp Setup** adds it to an earlier Woodland scene that has the camp physics. It also upgrades the first version, which had three loose supplies beside the boat. It also upgrades the one-backpack version, adding objectives, the compass and holding to work. It does nothing if those are already there. Full assembly creates the same setup. The code is in Editor/CampOpening.cs.
 
 - **Scene.** The Camp setup object holds the boat, stone ring, outlines, finished tent and fire, and the two start points. The backpack and supplies sit under Camp movable props so the grabber finds them. Only the backpack and its outline are saved switched on. The supplies, their outlines and the finished camp start switched off.
-- **Tuning.** Edit weight on each supply's Rigidbody and **Snap Distance** on its CampSupply. Snapping ignores height. **Catch Up** on the backpack's CampSupply sets how much harder it is pulled as it falls behind. Its friction is in Generated/Backpack fabric. CampSetup has the unpack spots, pop speed, return height for lost supplies and message time. **Work Seconds** on each CampSupply is how long to hold (backpack 2, tent 3, firewood 2.5, lantern 0 for instant). CampWork on the player has the reach and aim radius. CampFire has brightness and flicker.
-- **Objectives.** CampObjectives on the Camp setup object has a plain list with each title, flavour line, page and **Show Compass** switch. Objectives on the same page show together. CampCompass sits beside it, and north is +Z.
-- **Dragging.** The backpack weighs 18 kg and passes through the player so it can't wedge against them. CampSetup turns sprinting off while it is held, because sprinting outran it in testing. The loose rocks and hanging lantern keep their own grab settings.
+- **Tuning.** Edit weight on each supply's Rigidbody and **Snap Distance** on its CampSupply. Snapping ignores height. CampSetup has the unpack spots, pop speed, return height for lost supplies and message time. **Work Seconds** on each CampSupply is how long to hold (backpack 2, tent 3, firewood 2.5, lantern 0 for instant). CampWork on the player has the reach and aim radius. CampFire has brightness and flicker.
+- **Objectives.** The list is in Runtime/World/OpeningTasks.cs, with each title, flavour line, page, earliest day and compass target. CampObjectives draws it and saves progress. Only add new CampTask values at the end, because the scene and the save file store them as numbers. North is +Z.
+- **Backpack.** CampSetup moves it through three places: by the boat, worn, and at camp. CampWork handles each hold. It never moves by physics, and passes through the player so it can't wedge against them.
 - **Clock.** `ForestTime.held` stops the clock separately from `paused`. Hanging the lantern or pressing F2 ends it. F3, F5 and the time slider work during the hold.
 - **Firelight.** CampFire sends the fire's position and brightness to Canopy.shader as `_ForestFire`, so the scene still has one Light.
 - **Starting ready.** `-skipCamp`, the F1 toggle and `-checkWalk` all start with camp finished and the player at the old camp position. The toggle is stored in PlayerPrefs as `VibeyForest.StartWithCampReady`.
@@ -179,6 +179,15 @@ If the upgrade also changes ProjectSettings.asset, check that `enableFrameTiming
 - **Another book.** Write a class like BugPages for the new group and add its book in `CollectionPage.MakeBooks`. It then appears in the row under the open book.
 - **Saving.** CollectionLog writes `collection.json` to `Application.persistentDataPath`. The Editor and the Windows build share it. Delete the file to start the log again.
 - **Testing.** F9 shows each bug in turn. `-checkWalk` runs without any bugs.
+
+### Opening days
+
+**Forest → Install Opening Days** adds an Opening days object to the saved Woodland scene and links the inventory, upgrades, supply crate and laptop to what is already there. It needs Stones and the Specimen Crate first, does nothing if it is already there, and full assembly adds it too. To place it again, delete Opening days, save, and run it. The code is in Editor/OpeningSetup.cs, Runtime/Inventory and Runtime/Opening.
+
+- **Inventory.** Inventory.cs holds the spaces. For a new kind of item, add an ItemKind at the end and draw it in InventoryBar.
+- **Upgrades.** Add one to UpgradeBook.cs, then check `upgrades.Has(id)` in the thing it changes.
+- **Supply crate.** One object is used for both deliveries. It falls when its objective comes up. Landing spots are trail points, so they can always be reached.
+- **Saves.** opening.json, inventory.json and upgrades.json sit beside collection.json and research.json. `-checkWalk` never writes them.
 
 ### Specimen crate and research credits
 

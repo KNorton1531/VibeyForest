@@ -1,7 +1,10 @@
 using UnityEngine;
 
-// The opening: drag the backpack from the boat to camp, unpack it, then set up what was inside.
-// CampWork handles holding the mouse, and CampObjectives shows what to do next.
+// Where the backpack is on its way from the boat to being unpacked.
+public enum BackpackPlace { ByBoat, Worn, AtCamp }
+
+// The opening: wear the backpack from the boat to camp, unpack it, then set up what was inside.
+// CampWork handles holding the mouse, and CampObjectives shows what to do next and saves it.
 public sealed class CampSetup : MonoBehaviour
 {
     const string StartReadyKey = "VibeyForest.StartWithCampReady";
@@ -12,6 +15,7 @@ public sealed class CampSetup : MonoBehaviour
     public CampWork work;
     public CampObjectives objectives;
     public CampCompass compass;
+    public CampUpgrades upgrades;
     public CampSupply backpack;
     public CampSupply[] supplies;
     [Tooltip("Places around the backpack where unpacked items can land. Spare ones avoid the player.")]
@@ -26,6 +30,7 @@ public sealed class CampSetup : MonoBehaviour
     [Min(0)] public float popSpeed = 1.5f;
     [Min(1)] public float messageSeconds = 6;
 
+    BackpackPlace backpackPlace;
     string message = "";
     float messageEnds;
     GUIStyle messageStyle;
@@ -49,6 +54,9 @@ public sealed class CampSetup : MonoBehaviour
         }
     }
 
+    // The inventory bar only makes sense once there is a bag to put things in.
+    public bool HasBackpack => backpackPlace != BackpackPlace.ByBoat;
+
     public bool Ready
     {
         get
@@ -68,10 +76,20 @@ public sealed class CampSetup : MonoBehaviour
     {
         string[] arguments = System.Environment.GetCommandLineArgs();
         bool skip = System.Array.Exists(arguments, a => a == "-skipCamp");
+        objectives.Load();
         // The automated walk check always needs a finished camp.
-        if (walker.testing || skip || StartReady)
+        if (walker.testing)
         {
+            objectives.FinishAll();
             FinishCamp();
+        }
+        else if (skip || StartReady)
+        {
+            SkipOpening();
+        }
+        else if (CampIsSaved())
+        {
+            Continue();
         }
         else
         {
@@ -89,13 +107,49 @@ public sealed class CampSetup : MonoBehaviour
         }
     }
 
+    // Camp itself is only saved once all of it is built.
+    bool CampIsSaved()
+    {
+        return objectives.IsDone(CampTask.PitchTent) && objectives.IsDone(CampTask.BuildFire)
+            && objectives.IsDone(CampTask.HangLantern);
+    }
+
+    void Continue()
+    {
+        FinishCamp();
+        // Before the first night it's still the afternoon you arrived.
+        if (objectives.IsDone(CampTask.Rest))
+        {
+            clock.StartDay(objectives.SavedDay);
+        }
+    }
+
     public void Restart()
     {
         grabber.Release();
         work.Cancel();
         compass.Hide();
         messageEnds = 0;
-        // The day stays the same, so the stones and trees wouldn't refill by themselves.
+        upgrades.Clear();
+        RefillBugs();
+        foreach (CampSupply supply in supplies)
+        {
+            supply.PutAway();
+        }
+        backpack.PutOut();
+        backpack.Settle(backpack.home.position + backpack.home.up * backpack.restHeight, backpack.home.rotation);
+        SetBackpackWork(BackpackPlace.ByBoat, 1, "Hold to put on your backpack");
+        LetPlayerThroughBackpack();
+        walker.StartAt(shoreStart);
+        clock.StartDay(1);
+        clock.SetHour(clock.startHour);
+        clock.held = true;
+        objectives.Begin();
+    }
+
+    // The day may stay the same, so the stones and trees wouldn't refill by themselves.
+    void RefillBugs()
+    {
         StoneField stones = FindAnyObjectByType<StoneField>();
         if (stones != null)
         {
@@ -106,36 +160,78 @@ public sealed class CampSetup : MonoBehaviour
         {
             trees.Refill();
         }
-        foreach (CampSupply supply in supplies)
-        {
-            supply.PutAway();
-        }
-        backpack.PutOut();
-        // Let the player walk through the bag, so it can't get wedged against their legs.
+    }
+
+    void SetBackpackWork(BackpackPlace place, float seconds, string prompt)
+    {
+        backpackPlace = place;
+        backpack.workSeconds = seconds;
+        backpack.prompt = prompt;
+    }
+
+    // So it can't get wedged against their legs. Unity forgets this whenever the bag is switched off.
+    void LetPlayerThroughBackpack()
+    {
         foreach (Collider part in backpack.GetComponents<Collider>())
         {
             Physics.IgnoreCollision(part, walker.GetComponent<CharacterController>());
         }
-        walker.StartAt(shoreStart);
-        clock.SetHour(clock.startHour);
-        clock.held = true;
-        objectives.Begin();
     }
 
-    // Used by the debug button and by every way of starting with camp ready.
-    public void Skip()
+    // Used by the debug button and by every way of starting with the opening finished.
+    public void SkipOpening()
+    {
+        int day = clock.Day;
+        // The laptop is the last page, so this also works out the day it would arrive.
+        objectives.JumpTo(CampTask.UseLaptop);
+        day = Mathf.Max(day, objectives.PageDay);
+        objectives.FinishAll();
+        FinishCamp();
+        if (clock.Day != day)
+        {
+            clock.StartDay(day);
+        }
+        objectives.Save();
+        ShowMessage("Camp is ready");
+    }
+
+    // Debug buttons use this to start from any step after camp is built.
+    public void JumpTo(CampTask task)
     {
         FinishCamp();
-        ShowMessage("Camp is ready");
+        objectives.JumpTo(task);
+        clock.StartDay(objectives.PageDay);
+        if (task == CampTask.Rest)
+        {
+            clock.SetHour(clock.startHour);
+        }
+        RefillBugs();
+        objectives.Save();
+    }
+
+    // TentSleep calls this while the screen is black.
+    public void StartNewDay()
+    {
+        if (objectives.IsDone(CampTask.Rest))
+        {
+            clock.StartNextDay();
+        }
+        else
+        {
+            // The afternoon you arrive doesn't count, so the first morning is day 1.
+            clock.StartDay(1);
+            objectives.Complete(CampTask.Rest);
+            RefillBugs();
+        }
     }
 
     void FinishCamp()
     {
         grabber.Release();
         work.Cancel();
-        objectives.Clear();
         compass.Hide();
         backpack.Place();
+        backpackPlace = BackpackPlace.AtCamp;
         foreach (CampSupply supply in supplies)
         {
             if (!supply.placed)
@@ -149,18 +245,8 @@ public sealed class CampSetup : MonoBehaviour
 
     void FixedUpdate()
     {
-        // Sprinting would outrun the backpack and drop it.
-        walker.canSprint = !IsHeld(backpack);
         if (!backpack.placed)
         {
-            if (!backpack.settled)
-            {
-                ReturnIfLost(backpack);
-                if (backpack.IsNearGhost())
-                {
-                    SettleBackpack();
-                }
-            }
             return;
         }
         foreach (CampSupply supply in supplies)
@@ -194,11 +280,21 @@ public sealed class CampSetup : MonoBehaviour
         }
     }
 
-    void SettleBackpack()
+    void PutOnBackpack()
     {
-        ReleaseIfHeld(backpack);
+        backpack.Wear();
+        SetBackpackWork(BackpackPlace.Worn, .6f, "Hold to put down your backpack");
+        objectives.Complete(CampTask.WearBackpack);
+    }
+
+    void PutDownBackpack()
+    {
+        backpack.worn = false;
+        backpack.gameObject.SetActive(true);
         backpack.Settle(backpack.ghost.transform.position);
         backpack.ghost.SetActive(false);
+        SetBackpackWork(BackpackPlace.AtCamp, 2, "Hold to unpack");
+        LetPlayerThroughBackpack();
         objectives.Complete(CampTask.FindCamp);
     }
 
@@ -207,7 +303,18 @@ public sealed class CampSetup : MonoBehaviour
     {
         if (supply == backpack)
         {
-            Unpack();
+            if (backpackPlace == BackpackPlace.ByBoat)
+            {
+                PutOnBackpack();
+            }
+            else if (backpackPlace == BackpackPlace.Worn)
+            {
+                PutDownBackpack();
+            }
+            else
+            {
+                Unpack();
+            }
         }
         else
         {
@@ -259,7 +366,7 @@ public sealed class CampSetup : MonoBehaviour
         }
         if (Ready)
         {
-            ShowMessage("Camp is ready");
+            ShowMessage("Camp is ready. You've earned a rest.");
         }
     }
 

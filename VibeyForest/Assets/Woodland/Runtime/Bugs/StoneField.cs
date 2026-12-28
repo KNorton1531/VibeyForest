@@ -8,6 +8,7 @@ public sealed class StoneField : MonoBehaviour
     public ForestTime clock;
     public CampGrabber grabber;
     public BugSpawner spawner;
+    public CampObjectives objectives;
     public LooseStone[] stones;
     [Tooltip("Percent of stones that hide a bug.")]
     [Range(0, 100)] public float bugChance = 30;
@@ -24,7 +25,7 @@ public sealed class StoneField : MonoBehaviour
     }
 
     // Put every stone back and make it worth checking again.
-    // Used for a new day, a new season, restarting camp setup and the F1 button.
+    // Used for a new day, a new season, restarting the opening and the F1 button.
     public void Refill()
     {
         foreach (LooseStone stone in stones)
@@ -80,6 +81,7 @@ public sealed class StoneField : MonoBehaviour
     void LookUnder(LooseStone stone)
     {
         stone.looked = true;
+        objectives.Add(CampTask.LookUnderStones, 1);
         string found = "nothing";
         if (Random.value * 100 < bugChance)
         {

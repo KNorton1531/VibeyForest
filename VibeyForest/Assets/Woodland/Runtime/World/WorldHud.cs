@@ -6,6 +6,7 @@ public sealed class WorldHud : MonoBehaviour
 {
     public ForestTime clock;
     public ResearchLog research;
+    public CampSetup camp;
 
     // Small pixel pictures. Each # is one filled square.
     static readonly string[] sunIcon =
@@ -106,6 +107,15 @@ public sealed class WorldHud : MonoBehaviour
         return $"{minutes / 60:00}:{minutes % 60:00}";
     }
 
+    string DayText()
+    {
+        if (!camp.objectives.IsDone(CampTask.Rest))
+        {
+            return $"{clock.Current}, arrival day";
+        }
+        return $"{clock.Current}, day {clock.DayOfSeason}";
+    }
+
     string PartOfDay()
     {
         if (clock.paused)
@@ -204,7 +214,7 @@ public sealed class WorldHud : MonoBehaviour
         float x = box.x + 64;
         GameHud.Text(new Rect(x, box.y + 8, 60, 24), TimeText(), 20, GameHud.Cream, 1, TextAnchor.MiddleLeft);
         GameHud.Text(new Rect(x + 60, box.y + 10, 76, 22), PartOfDay(), 12, GameHud.Muted, 1, TextAnchor.MiddleRight);
-        GameHud.Text(new Rect(x, box.y + 31, 136, 18), $"{clock.Current}, day {clock.DayOfSeason}", 13,
+        GameHud.Text(new Rect(x, box.y + 31, 136, 18), DayText(), 13,
             GameHud.Accent, 1, TextAnchor.MiddleLeft);
         GameHud.Text(new Rect(x, box.y + 48, 136, 18), WeatherText(), 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
         if (research != null)
@@ -214,13 +224,13 @@ public sealed class WorldHud : MonoBehaviour
         GUI.matrix = oldMatrix;
     }
 
-    // The bugs being carried and the credits earned so far.
+    // The credits earned so far. What you're carrying is in the bar at the bottom.
     void DrawResearch(Rect box)
     {
         GameHud.Panel(box, 1);
         Rect inside = new(box.x + 14, box.y, box.width - 28, box.height);
-        GameHud.Text(inside, "Bag  " + research.BagCount, 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
-        GameHud.Text(inside, "Credits  " + research.Credits, 12, GameHud.Accent, 1, TextAnchor.MiddleRight);
+        GameHud.Text(inside, "Research credits", 12, GameHud.Cream, 1, TextAnchor.MiddleLeft);
+        GameHud.Text(inside, research.Credits.ToString(), 12, GameHud.Accent, 1, TextAnchor.MiddleRight);
     }
 
     void DrawWeatherIcon(float x, float y)
@@ -257,16 +267,6 @@ public sealed class WorldHud : MonoBehaviour
 
     static void DrawIcon(string[] rows, float x, float y, Color colour)
     {
-        const float size = 3;
-        for (int row = 0; row < rows.Length; row++)
-        {
-            for (int column = 0; column < rows[row].Length; column++)
-            {
-                if (rows[row][column] == '#')
-                {
-                    GameHud.Fill(new Rect(x + column * size, y + row * size, size, size), colour, 1);
-                }
-            }
-        }
+        GameHud.Icon(rows, x, y, 3, colour);
     }
 }

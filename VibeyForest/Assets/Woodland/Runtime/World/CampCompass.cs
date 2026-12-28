@@ -1,32 +1,74 @@
 using UnityEngine;
 
-// A strip at the top of the screen with the way to camp and how far it is.
+// A strip at the top of the screen with the way to the current objective and how far it is.
 public sealed class CampCompass : MonoBehaviour
 {
     public CampObjectives objectives;
     public ForestWalker walker;
     public ForestTime clock;
     public Transform camp;
+    public Transform supplyDrop;
+    public Transform laptop;
     [Tooltip("Degrees shown to each side of straight ahead.")]
     [Range(30, 120)] public float viewAngle = 70;
 
     float alpha;
+    // The last place it pointed at, so it stays put while the strip fades out.
+    CompassTarget shown = CompassTarget.Camp;
 
-    // North is +Z, towards the lake.
-    public float CampBearing
+    Transform Target
     {
         get
         {
-            Vector3 gap = camp.position - walker.transform.position;
+            if (shown == CompassTarget.SupplyDrop)
+            {
+                return supplyDrop;
+            }
+            else if (shown == CompassTarget.Laptop)
+            {
+                return laptop;
+            }
+            else
+            {
+                return camp;
+            }
+        }
+    }
+
+    string TargetName
+    {
+        get
+        {
+            if (shown == CompassTarget.SupplyDrop)
+            {
+                return "Crate";
+            }
+            else if (shown == CompassTarget.Laptop)
+            {
+                return "Laptop spot";
+            }
+            else
+            {
+                return "Camp";
+            }
+        }
+    }
+
+    // North is +Z, towards the lake.
+    public float TargetBearing
+    {
+        get
+        {
+            Vector3 gap = Target.position - walker.transform.position;
             return Mathf.Atan2(gap.x, gap.z) * Mathf.Rad2Deg;
         }
     }
 
-    public int CampDistance
+    public int TargetDistance
     {
         get
         {
-            Vector3 gap = camp.position - walker.transform.position;
+            Vector3 gap = Target.position - walker.transform.position;
             gap.y = 0;
             return Mathf.RoundToInt(gap.magnitude);
         }
@@ -40,8 +82,9 @@ public sealed class CampCompass : MonoBehaviour
     void Update()
     {
         float target = 0;
-        if (objectives.CompassWanted)
+        if (objectives.Compass != CompassTarget.None)
         {
+            shown = objectives.Compass;
             target = 1;
         }
         alpha = Mathf.MoveTowards(alpha, target, Time.deltaTime * 1.8f);
@@ -67,13 +110,13 @@ public sealed class CampCompass : MonoBehaviour
         {
             DrawBearing(strip, bearing);
         }
-        DrawCamp(strip);
+        DrawTarget(strip);
         // Notch for straight ahead.
         GameHud.Fill(new Rect(strip.center.x - 1, strip.yMax - 6, 2, 6), GameHud.Cream, alpha);
 
         Rect distance = new(strip.center.x - 60, strip.yMax + 3, 120, 20);
         Rect shadow = new(distance.x + 1, distance.y + 1, distance.width, distance.height);
-        string text = $"Camp  {CampDistance} m";
+        string text = $"{TargetName}  {TargetDistance} m";
         GameHud.Text(shadow, text, 13, Color.black, .8f * alpha, TextAnchor.MiddleCenter);
         GameHud.Text(distance, text, 13, GameHud.Cream, alpha, TextAnchor.MiddleCenter);
         GUI.matrix = oldMatrix;
@@ -111,13 +154,19 @@ public sealed class CampCompass : MonoBehaviour
         }
     }
 
-    // A small tent. It stops at the nearer end when camp is out of view.
-    void DrawCamp(Rect strip)
+    // A small tent, or a box for deliveries. It stops at the nearer end when the target is out of view.
+    void DrawTarget(Rect strip)
     {
-        float offset = Mathf.Clamp(OffsetFromAhead(CampBearing), -1, 1);
+        float offset = Mathf.Clamp(OffsetFromAhead(TargetBearing), -1, 1);
         float x = Mathf.Round(strip.center.x + offset * (strip.width * .5f - 14));
         float y = strip.y + 7;
         GameHud.Fill(new Rect(x - 11, y - 2, 22, 19), GameHud.Ink, alpha);
+        if (shown != CompassTarget.Camp)
+        {
+            GameHud.Fill(new Rect(x - 7, y + 1, 14, 13), GameHud.Accent, alpha);
+            GameHud.Fill(new Rect(x - 7, y + 5, 14, 2), GameHud.Ink, alpha);
+            return;
+        }
         for (int row = 0; row < 7; row++)
         {
             float half = 1 + row * 1.3f;

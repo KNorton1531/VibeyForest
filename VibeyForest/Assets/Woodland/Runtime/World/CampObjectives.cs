@@ -1,129 +1,259 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-public enum CampTask { FindCamp, Unpack, PitchTent, BuildFire, HangLantern }
-
 [Serializable]
-public sealed class CampObjective
+public sealed class TaskSave
 {
     public CampTask task;
-    [Tooltip("Objectives with the same page number are shown together.")]
-    public int page;
-    public string title;
-    public string detail;
-    public bool showCompass;
-    [HideInInspector] public bool done;
-    [HideInInspector] public float doneAt;
+    public int count;
 }
 
-// The box in the top right. It shows one page of objectives at a time and strikes them out.
+[Serializable]
+public sealed class OpeningSave
+{
+    public int day = 1;
+    public List<TaskSave> tasks = new();
+}
+
+// The box in the top right, and how far the player has got. It shows one page of objectives at a time
+// and strikes them out. The objectives themselves are in OpeningTasks.
 public sealed class CampObjectives : MonoBehaviour
 {
+    const string FileName = "opening";
+
     public ForestPreview preview;
     [Tooltip("How long a finished page stays up before the next one.")]
     [Min(0)] public float holdSeconds = 1.6f;
-    public string[] pageHeadings = { "OBJECTIVE", "OBJECTIVE", "SET UP CAMP" };
-    public CampObjective[] objectives =
-    {
-        new() { task = CampTask.FindCamp, page = 0, title = "Find a spot for camp",
-            detail = "Drag your backpack. It's far too heavy to put on.", showCompass = true },
-        new() { task = CampTask.Unpack, page = 1, title = "Unpack your backpack",
-            detail = "Hold left click. Everything's wedged in tight." },
-        new() { task = CampTask.PitchTent, page = 2, title = "Pitch the tent",
-            detail = "Mind the bent pole." },
-        new() { task = CampTask.BuildFire, page = 2, title = "Build a fire",
-            detail = "The wood's only slightly damp." },
-        new() { task = CampTask.HangLantern, page = 2, title = "Hang the lantern",
-            detail = "It'll be dark soon." }
-    };
 
-    bool showing;
+    OpeningPage[] pages = OpeningTasks.Make();
+    bool started;
     int page;
+    // The page on screen. It stays behind while the box fades, so the words don't change on the way out.
+    int shownPage;
     float pageStarted;
     float alpha;
+    int savedDay = 1;
 
-    public bool CompassWanted
+    // The day the player had reached when it was last saved.
+    public int SavedDay => savedDay;
+
+    // The first day this page can show.
+    public int PageDay
     {
         get
         {
-            if (!showing)
+            // Pages without their own day follow on from the ones before.
+            int day = 1;
+            for (int i = 0; i <= page && i < pages.Length; i++)
             {
-                return false;
+                day = Mathf.Max(day, pages[i].day);
             }
-            foreach (CampObjective objective in objectives)
+            return day;
+        }
+    }
+
+    bool PageIsOpen
+    {
+        get
+        {
+            return started && page < pages.Length && preview.clock.Day >= pages[page].day;
+        }
+    }
+
+    public CompassTarget Compass
+    {
+        get
+        {
+            if (PageIsOpen)
             {
-                if (objective.page == page && objective.showCompass && !objective.done)
+                foreach (CampObjective objective in pages[page].objectives)
                 {
-                    return true;
+                    if (!objective.Done && objective.compass != CompassTarget.None)
+                    {
+                        return objective.compass;
+                    }
                 }
             }
-            return false;
+            return CompassTarget.None;
         }
     }
 
-    public void Begin()
+    CampObjective Find(CampTask task)
     {
-        foreach (CampObjective objective in objectives)
+        foreach (OpeningPage each in pages)
         {
-            objective.done = false;
-        }
-        page = 0;
-        pageStarted = Time.time;
-        showing = true;
-        alpha = 0;
-    }
-
-    public void Clear()
-    {
-        showing = false;
-        alpha = 0;
-    }
-
-    public void Complete(CampTask task)
-    {
-        foreach (CampObjective objective in objectives)
-        {
-            if (objective.task == task && !objective.done)
+            foreach (CampObjective objective in each.objectives)
             {
-                objective.done = true;
-                objective.doneAt = Time.time;
+                if (objective.task == task)
+                {
+                    return objective;
+                }
             }
         }
+        return null;
+    }
+
+    public bool IsDone(CampTask task)
+    {
+        return Find(task).Done;
+    }
+
+    // True while it's on screen and still needs doing.
+    public bool IsCurrent(CampTask task)
+    {
+        return PageIsOpen && !IsDone(task) && Array.Exists(pages[page].objectives, o => o.task == task);
+    }
+
+    // Start from the boat.
+    public void Begin()
+    {
+        JumpTo(CampTask.WearBackpack);
+        Save();
+    }
+
+    // Finish everything before this objective, and nothing after it.
+    public void JumpTo(CampTask task)
+    {
+        bool before = true;
+        for (int i = 0; i < pages.Length; i++)
+        {
+            if (Array.Exists(pages[i].objectives, o => o.task == task))
+            {
+                before = false;
+                page = i;
+            }
+            foreach (CampObjective objective in pages[i].objectives)
+            {
+                objective.doneAt = 0;
+                objective.count = 0;
+                if (before)
+                {
+                    objective.count = objective.goal;
+                }
+            }
+        }
+        ShowPage();
+    }
+
+    public void FinishAll()
+    {
+        foreach (OpeningPage each in pages)
+        {
+            foreach (CampObjective objective in each.objectives)
+            {
+                objective.count = objective.goal;
+            }
+        }
+        page = pages.Length;
+        ShowPage();
+    }
+
+    void ShowPage()
+    {
+        started = true;
+        pageStarted = Time.time;
+        alpha = 0;
+    }
+
+    // Finish an objective, even if its page is only just about to show.
+    public void Complete(CampTask task)
+    {
+        CampObjective objective = Find(task);
+        if (!objective.Done)
+        {
+            objective.count = objective.goal;
+            objective.doneAt = Time.time;
+            Save();
+        }
+    }
+
+    // Count towards an objective. This does nothing unless it's on screen, so it's safe to call every time.
+    public void Add(CampTask task, int amount)
+    {
+        if (!IsCurrent(task))
+        {
+            return;
+        }
+        CampObjective objective = Find(task);
+        objective.count = Mathf.Min(objective.count + amount, objective.goal);
+        if (objective.Done)
+        {
+            objective.doneAt = Time.time;
+        }
+        Save();
+    }
+
+    // Carry on from the last run. CampSetup decides whether to use it.
+    public void Load()
+    {
+        OpeningSave save = SaveFile.Read<OpeningSave>(FileName);
+        savedDay = Mathf.Max(1, save.day);
+        foreach (TaskSave saved in save.tasks)
+        {
+            CampObjective objective = Find(saved.task);
+            if (objective != null)
+            {
+                objective.count = saved.count;
+            }
+        }
+        page = 0;
+        while (page < pages.Length && Array.TrueForAll(pages[page].objectives, o => o.Done))
+        {
+            page++;
+        }
+        ShowPage();
+    }
+
+    public void Save()
+    {
+        // The automated walk check must not touch the player's save.
+        if (preview.clock.walker.testing)
+        {
+            return;
+        }
+        OpeningSave save = new();
+        savedDay = preview.clock.Day;
+        save.day = savedDay;
+        foreach (OpeningPage each in pages)
+        {
+            foreach (CampObjective objective in each.objectives)
+            {
+                TaskSave task = new();
+                task.task = objective.task;
+                task.count = objective.count;
+                save.tasks.Add(task);
+            }
+        }
+        SaveFile.Write(FileName, save);
     }
 
     void Update()
     {
         float target = 0;
-        if (showing)
+        if (PageIsOpen)
         {
+            shownPage = page;
             target = 1;
         }
         alpha = Mathf.MoveTowards(alpha, target, Time.deltaTime * 2.5f);
-        if (showing && PageIsFinished())
+        if (PageIsOpen && PageIsFinished())
         {
-            if (page < pageHeadings.Length - 1)
-            {
-                page++;
-                pageStarted = Time.time;
-            }
-            else
-            {
-                // Everything is done, so let the box fade away.
-                showing = false;
-            }
+            page++;
+            pageStarted = Time.time;
+        }
+        if (started && preview.clock.Day != savedDay)
+        {
+            Save();
         }
     }
 
     bool PageIsFinished()
     {
         float lastStrike = pageStarted;
-        foreach (CampObjective objective in objectives)
+        foreach (CampObjective objective in pages[page].objectives)
         {
-            if (objective.page != page)
-            {
-                continue;
-            }
-            if (!objective.done)
+            if (!objective.Done)
             {
                 return false;
             }
@@ -148,29 +278,20 @@ public sealed class CampObjectives : MonoBehaviour
             // Sit underneath the F8 readout, which uses the same corner.
             top = (FrameRateReadout.Bottom + 8) / scale;
         }
-        int rows = 0;
-        foreach (CampObjective objective in objectives)
-        {
-            if (objective.page == page)
-            {
-                rows++;
-            }
-        }
+        OpeningPage shown = pages[shownPage];
+        int rows = shown.objectives.Length;
 
         Matrix4x4 oldMatrix = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
         Rect box = new(Screen.width / scale - width - margin, top, width, 36 + rows * rowHeight);
         GameHud.Panel(box, alpha);
-        GameHud.Text(new Rect(box.x + 14, box.y + 9, width - 28, 16), pageHeadings[page], 11,
+        GameHud.Text(new Rect(box.x + 14, box.y + 9, width - 28, 16), shown.heading, 11,
             GameHud.Accent, alpha, TextAnchor.MiddleLeft);
         float y = box.y + 30;
-        foreach (CampObjective objective in objectives)
+        foreach (CampObjective objective in shown.objectives)
         {
-            if (objective.page == page)
-            {
-                DrawObjective(objective, box.x + 14, y);
-                y += rowHeight;
-            }
+            DrawObjective(objective, box.x + 14, y);
+            y += rowHeight;
         }
         GUI.matrix = oldMatrix;
     }
@@ -179,22 +300,27 @@ public sealed class CampObjectives : MonoBehaviour
     {
         const int titleSize = 15;
         Color titleColour = GameHud.Cream;
+        string title = objective.title;
+        if (objective.goal > 1)
+        {
+            title += "  " + objective.count + "/" + objective.goal;
+        }
         GameHud.Fill(new Rect(x, y + 4, 11, 11), GameHud.Muted, alpha);
         GameHud.Fill(new Rect(x + 1, y + 5, 9, 9), GameHud.Ink, alpha);
-        if (objective.done)
+        if (objective.Done)
         {
             titleColour = GameHud.Muted;
             GameHud.Fill(new Rect(x + 3, y + 7, 5, 5), GameHud.Accent, alpha);
         }
         x += 19;
-        GameHud.Text(new Rect(x, y, 250, 19), objective.title, titleSize, titleColour, alpha, TextAnchor.MiddleLeft);
+        GameHud.Text(new Rect(x, y, 250, 19), title, titleSize, titleColour, alpha, TextAnchor.MiddleLeft);
         GameHud.Text(new Rect(x, y + 19, 250, 16), objective.detail, 11, GameHud.Muted, alpha, TextAnchor.MiddleLeft);
-        if (objective.done)
+        if (objective.Done)
         {
             // Draw the line across from left to right.
             float started = Mathf.Max(objective.doneAt, pageStarted);
             float drawn = Mathf.Clamp01((Time.time - started) / .35f);
-            float length = GameHud.TextWidth(objective.title, titleSize) + 6;
+            float length = GameHud.TextWidth(title, titleSize) + 6;
             GameHud.Fill(new Rect(x - 3, y + 9, length * drawn, 2), GameHud.Accent, alpha);
         }
     }

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Hold left click on something that has settled at its outline to unpack, pitch or build it.
+// Hold left click to put on the backpack, put it down, unpack it, and then pitch or build what was inside.
 // Runs after CampGrabber, so picking up a loose item always wins.
 [DefaultExecutionOrder(30)]
 public sealed class CampWork : MonoBehaviour
@@ -93,11 +93,11 @@ public sealed class CampWork : MonoBehaviour
         Transform eyes = walker.eyes.transform;
         foreach (CampSupply supply in setup.Everything())
         {
-            if (!supply.settled)
+            if (!supply.settled && !supply.worn)
             {
                 continue;
             }
-            Vector3 gap = supply.transform.position - eyes.position;
+            Vector3 gap = supply.WorkPosition - eyes.position;
             float forward = Vector3.Dot(gap, eyes.forward);
             float miss = (gap - eyes.forward * forward).magnitude;
             if (forward > 0 && gap.magnitude < reach && miss < bestMiss)

@@ -97,6 +97,16 @@ public sealed class ForestTime : MonoBehaviour
         Hours = Day * 24.0 + DayStart;
     }
 
+    // Wake up on a certain day. The opening and its debug buttons use this, so it can go backwards.
+    public void StartDay(int day)
+    {
+        Hours = (day - 1) * 24.0 + DayStart;
+        if (day < seasonFirstDay)
+        {
+            seasonFirstDay = 1;
+        }
+    }
+
     // Used by the F1 button, to preview the next season as well.
     public void SleepOvernight()
     {

@@ -8,6 +8,8 @@
 
 A cozy, first-person collecting game on a smallish island, with the nostalgic feel of a 2000s handheld. You are a researcher sent to study the island. Each day you wander out to see what is new, find things, fill your collection logs and slowly turn a tent into a log cabin.
 
+**Collecting is the goal.** The owner confirmed this on 28 December 2026. Credits, tools and upgrades only help you collect. They should never become a grind of their own.
+
 Fun and charm beat realism. The game doesn't always have to make logical sense. Mining a fallen star might give you a toy or a new skin for your tent. Animal Crossing is the reference for that mix of logic and silliness, and Old School RuneScape for skills, loot rolls and collection logs. Nintendogs is the reference for finding odd items you can play with in different ways. Use them all as inspiration and copy nothing.
 
 Slight fantasy is welcome when it adds fun, such as a gadget that pauses time at night. No spells or magic system.
@@ -63,7 +65,7 @@ Collection logs are a big part of the game. Every group should be fun to find an
 | Gadgets | Rare surprise finds from anywhere, weighted by how useful they are | Do something odd or handy, such as pausing time |
 | Skins | Surprise drops, such as a new look for your tent | Change how home looks |
 | Trophies | *Suggestion:* earned from milestones | Trophy cases |
-| Tools | *Suggestion:* upgrades from the catalogue | Reach better finds |
+| Tools | A pickaxe, bug net and shovel from the first supply crate | Simple upgrades, about as deep as Animal Crossing |
 | Decor and furniture | Catalogue and surprise finds | Make home yours |
 | Materials | Undecided. No resource grind such as chopping wood | Could be rare parts for displays |
 
@@ -81,11 +83,11 @@ The more useful a gadget is, the rarer it should be. *Suggestion:* give the stro
 
 You are in touch with someone off the island who is interested in what you find. Report a discovery and they reward you. There is no selling, and you never give up your collection.
 
-**The daily loop, agreed by the owner on 28 December 2026.** Pack the bugs you caught into a crate at camp. Your contact studies them overnight, and a letter arrives in the morning with **research credits**. The first of each kind, rarer bugs and bigger bugs pay more. You keep every card and biggest size in your book. The first version is in. Nothing uses the credits yet.
+**The daily loop, agreed by the owner on 28 December 2026.** Pack the bugs you caught into a crate at camp. Your contact studies them overnight, and a letter arrives in the morning with **research credits**. The first of each kind, rarer bugs and bigger bugs pay more. You keep every card and biggest size in your book. The first version is in. Credits buy upgrades on the camp laptop. How the credits work is on hold, because the owner doesn't want to go deep into them yet.
 
 - Rewards help with upgrades, decor and tools.
 - *Suggestion:* rewards could arrive by the same boat that dropped you off.
-- *Suggestion:* a shop or catalogue where credits buy camp upgrades, tools and decor.
+- Credits assist. They upgrade tools and buy camp upgrades, and are never the goal.
 - *Suggestion:* they sometimes ask about something specific, such as a moth seen on misty mornings. A request like that gives a gentle goal for the day and a bonus reward.
 - *Suggestion:* a finished tab or season earns a trophy or a fun gadget.
 
@@ -95,11 +97,13 @@ Levelling should feel like OSRS, but cozy. *Suggestion:* start with Mining, Bug 
 
 ### Getting better at bugs
 
-The owner wants a reason to keep catching the same bugs, and something to upgrade. None of this is built. The owner is choosing between these:
+The owner wants a reason to keep catching the same bugs, and something to upgrade. These were the options:
 
 - **A level for each bug.** Every catch levels up that kind of bug, with simple numbered levels up to a max cap. Levels can unlock things.
-- **A bag with a limit you can upgrade.** It should be limiting without being unfun. For now the bag holds any number of bugs.
+- **A bag with a limit you can upgrade.** It should be limiting without being unfun. *Built as the inventory bar.*
 - **One overall bug research skill.** It groups every bug into a single level, which might make unlocks more streamlined.
+
+**Chosen on 28 December 2026:** a very simple inventory bar at the bottom of the screen, for bugs and whatever comes next. It starts with 3 spaces and grows later. Bug levels and skills are still undecided.
 
 The owner described the bag limit and the overall skill as either one or the other. Per-bug levels were the owner's first idea. *Suggestion:* a skill could unlock better nets, more bug spots, a faster catch and then rarer bugs.
 
@@ -108,33 +112,38 @@ The owner described the bag limit and the overall skill as either one or the oth
 - Start with a **tent and a fire**. Work up to a **log cabin**.
 - You can go inside your home. The tent is a tiny room, and each upgrade gives more space.
 - Free building in the world is not a focus. At most, a **catalogue** lets you add things such as trophy cases and displays.
+- Camp upgrades add **handy improvements**, and some bring **rarer bugs and events**. The owner's example is a bigger campfire that attracts rarer bugs to the island.
+- Upgrades are requested on a **laptop at camp**, which arrives by airdrop.
 - Upgrades come from **research rewards**, not from selling finds or gathering wood.
 - *Suggestion:* reaching a research milestone unlocks the next home upgrade.
 
-## Opening · Setting up camp
+## Opening · The first days
 
-Keep this short and simple.
+The owner set this order on 28 December 2026. A rough version of all of it is in.
 
-1. The player starts near a boat on the shore, with one packed backpack beside it.
-2. Drag the backpack up to the clearing using the grab physics. It's too heavy to put on. A small compass shows the way to camp and the distance.
-3. At its outline, hold left click to unpack a tent, lantern and firewood.
-4. Move each one a few steps to its outline. Hold left click to pitch the tent and build the fire. The lantern hangs instantly. The firewood is a prop here, not a resource.
-5. The clock holds at 16:00 until the lantern is hung, then the first evening begins.
+1. **The beach.** You land near the boat. Pick up the backpack and put it on. It is no longer dragged.
+2. **Camp.** Walk to the clearing, put the backpack down, unpack it and build a very basic camp. A compass shows the way.
+3. **Rest.** You're prompted to sleep. The first morning is day 1.
+4. **Tools.** A crate falls from the sky nearby with a pickaxe, a bug net and a shovel. These are the three starter activities. More can open up later.
+5. **Days 1 to 3.** These are about exploring. Quests encourage you to catch bugs and pack them for your contact. More skills follow, such as digging for treasure.
+6. **The laptop.** After that introduction, a second crate brings a laptop. Set it up at camp to request upgrades.
 
-**Owner feedback, 27 December 2026.** The first prototype plays well and is a great start. The owner chose one bag to drag and unpack at camp instead of three trips up the hill. After playing that, the owner asked for a little more depth: a contained objective box in the top right that strikes out finished tasks, light flavour text, holding to unpack and build, and a mini compass for certain objectives only. The owner called the result a "perfect prototyping start". Hold times, wording and layout can still change.
+*Agent's choices, not confirmed:* tools don't take up inventory spaces, five of the same bug share a space, the laptop falls on the morning of day 4 once the quests are done, and the quest list itself.
 
-**Built with it:** debug options in F1 to skip or restart camp setup, or always start with a finished camp, so it doesn't have to be repeated in every build.
+**Earlier feedback, 27 December 2026.** The owner called the first camp setup a "perfect prototyping start", and asked for the objective box, light flavour text, holding to work and the compass. Hold times, wording and layout can still change.
+
+**Built with it:** F1 can jump to any step, restart, or always start with the opening finished.
 
 ## Roadmap
 
 A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm each step with the owner before starting it.
 
-1. **Camp setup.** *Done as a prototype and liked by the owner.* Boat start, dragging the backpack, holding to unpack and build, objectives, compass and the debug skip.
+1. **Camp setup.** *Done as a prototype and liked by the owner.* Boat start, the backpack, holding to unpack and build, objectives, compass and the debug skip.
 2. **First finds.** *In progress.* 20 flying bugs, five per season, with rarities, random sizes and spawn conditions. See the [bug guide](Collectables/Bugs.md). Catching with a click and saving are first versions for the owner to judge. The owner asked for the log to become a set of books, one per group, with a tab for each type, turnable pages and cards that stay hidden until found. The bug book is in as a first version. The owner then approved bugs under stones: slow bugs that don't fly, under about 30% of stones to start. 18 loose stones, the three campfire rocks and 8 crawling bugs are in as a first version. The owner asked for dirt under each stone to show where bugs come out. The last group is 8 bugs that rest on tree trunks and never move. The owner said bugs are done for now after these, so confirm what comes next.
 3. **Fresh days.** Finds that depend on time and season, and refresh each day.
 4. **Mining and the shooting star.** The first skill, loot table and event, with a toy or tent skin as a surprise drop.
 5. **Go inside the tent.** A tiny room with a first display.
-6. **Progress.** *Started early at the owner's request.* The specimen crate, morning letter and research credits are in as a first version. Still to come are rewards, the catalogue and the first home upgrade.
+6. **Progress.** *Started early at the owner's request.* The specimen crate, morning letter, research credits, inventory bar, supply crates, laptop and four small upgrades are in as a first version. Still to come are digging, mining, more upgrades and the first home upgrade.
 7. **Grow it.** More groups, gadgets, events, skills and home upgrades, up to the log cabin.
 
 ## Decide later
@@ -143,15 +152,15 @@ A rough order. Step 1 is done as a prototype and step 2 is in progress. Confirm 
 
 - How you catch a bug for good. A click works for now, and a hold or a net are still options.
 - Whether the bug book is the right look for every group. Cards give nothing away until found, not even the rarity.
-- Whether camp setup should stay finished once it's done. Only the collection log and research are saved.
-- Whether objectives and the compass continue after camp setup, and for what.
+- Whether the season and time of day should be saved. The opening, the day, the inventory and upgrades are. Each run starts in autumn at 06:00.
+- What quests look like after the laptop arrives.
 
 ### Later on
 
 - Starting season, and how many days a season lasts. Sleeping in the tent never changes the season for now. Only the F1 buttons and F4 do.
 - Who the research contact is, how you talk to them, and what each home upgrade asks for.
 - How bugs level up: per bug, one overall skill, or a bag limit. See [Getting better at bugs](#getting-better-at-bugs).
-- What research credits buy, and how much each bug should pay. Duplicates now earn credits too.
+- What else research credits buy, and how much each bug should pay. Duplicates now earn credits too.
 - Which gadgets exist, how rare they are and whether they have limits.
 - What the materials group is for, if it stays.
 - Whether animals are caught, befriended or just spotted.

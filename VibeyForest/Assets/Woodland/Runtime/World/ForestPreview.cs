@@ -16,6 +16,8 @@ public sealed class ForestPreview : MonoBehaviour
     StoneField stones;
     TreeBugs trees;
     bool weatherPage;
+    bool openingPage;
+    ResearchLog research;
     readonly FrameLimiter limiter = new();
     public FrameRateReadout Readout { get; private set; }
 
@@ -36,7 +38,9 @@ public sealed class ForestPreview : MonoBehaviour
             worldHud = gameObject.AddComponent<WorldHud>();
         }
         worldHud.clock = clock;
-        worldHud.research = FindAnyObjectByType<ResearchLog>();
+        research = FindAnyObjectByType<ResearchLog>();
+        worldHud.research = research;
+        worldHud.camp = camp;
 
         TentSleep tentSleep = GetComponent<TentSleep>();
         if (tentSleep == null)
@@ -89,11 +93,11 @@ public sealed class ForestPreview : MonoBehaviour
         {
             return;
         }
-        if (Button(18, 538, 157, "Skip camp setup", camp.Ready))
+        if (Button(18, 538, 157, "Skip opening"))
         {
-            camp.Skip();
+            camp.SkipOpening();
         }
-        if (Button(186, 538, 158, "Restart camp setup"))
+        if (Button(186, 538, 158, "Restart opening"))
         {
             camp.Restart();
         }
@@ -114,6 +118,46 @@ public sealed class ForestPreview : MonoBehaviour
                 trees.Refill();
             }
             camp.ShowMessage("Stones and trees refilled", 3);
+        }
+    }
+
+    // Jump straight to any step of the opening, so nothing before it has to be played again.
+    void OpeningSteps()
+    {
+        Text(new Rect(18, 47, 322, 41), "Opening", 24, pale);
+        Text(new Rect(18, 91, 326, 28), "Jump to a step. Finds and credits are kept.", 13, muted);
+        if (Button(18, 134, 326, "At the boat (also removes upgrades)"))
+        {
+            camp.Restart();
+        }
+        JumpButton(172, "Camp built, time to rest", CampTask.Rest);
+        JumpButton(210, "Day 1    Tool crate falls", CampTask.OpenTools);
+        JumpButton(248, "Day 1    First bug, with tools", CampTask.CatchBug);
+        JumpButton(286, "Day 2    Letter and more bugs", CampTask.ReadLetter);
+        JumpButton(324, "Day 3    Stones", CampTask.LookUnderStones);
+        JumpButton(362, "Day 4    Laptop crate falls", CampTask.OpenLaptop);
+        JumpButton(400, "Day 4    Set up the laptop", CampTask.PlaceLaptop);
+        if (Button(18, 438, 326, "Everything done"))
+        {
+            camp.SkipOpening();
+        }
+        if (research != null && Button(18, 490, 157, "+100 credits"))
+        {
+            research.AddTestCredits(100);
+        }
+        Text(new Rect(18, 538, 326, 26), "Esc   Back to walk", 13, muted);
+    }
+
+    void JumpButton(float y, string text, CampTask task)
+    {
+        if (Button(18, y, 326, text, camp.objectives.IsCurrent(task)))
+        {
+            camp.JumpTo(task);
+            if (task == CampTask.ReadLetter && !research.HasLetter)
+            {
+                // Nothing was packed the day before, so there is no letter to wait for.
+                camp.objectives.Complete(CampTask.ReadLetter);
+            }
         }
     }
 
@@ -227,9 +271,29 @@ public sealed class ForestPreview : MonoBehaviour
         GUI.matrix=Matrix4x4.TRS(new Vector3(12*scale,12*scale,0),Quaternion.identity,Vector3.one*scale);
         Fill(new Rect(0,0,362,652),ink);
         Fill(new Rect(0,0,362,3),accent);
-        Text(new Rect(18,10,164,32),"VIBEY FOREST",12,muted);
-        if(Button(182,10,108,weatherPage?"Visual preview":"Weather",weatherPage)) weatherPage=!weatherPage;
+        Text(new Rect(18,10,90,32),"VIBEY FOREST",12,muted);
+        if (Button(112, 10, 72, "Opening", openingPage))
+        {
+            openingPage = !openingPage;
+            weatherPage = false;
+        }
+        string weatherLabel = "Weather";
+        if (weatherPage)
+        {
+            weatherLabel = "Visual preview";
+        }
+        if (Button(190, 10, 104, weatherLabel, weatherPage))
+        {
+            weatherPage = !weatherPage;
+            openingPage = false;
+        }
         if (Button(300,10,44,"F1")) clock.ToggleMenu();
+        if (openingPage)
+        {
+            OpeningSteps();
+            GUI.matrix=old;
+            return;
+        }
         if(weatherPage)
         {
             WeatherPage();

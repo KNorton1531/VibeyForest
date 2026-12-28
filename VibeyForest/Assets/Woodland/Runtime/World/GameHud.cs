@@ -102,6 +102,32 @@ static class GameHud
         GUI.matrix = oldMatrix;
     }
 
+    // A short line under the centre dot, for things that only need a click.
+    public static void AimText(string text)
+    {
+        float scale = Scale();
+        Matrix4x4 oldMatrix = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
+        Rect area = new(Screen.width / scale * .5f - 150, Screen.height / scale * .5f + 14, 300, 20);
+        ShadowText(area, text, 14, Cream, 1);
+        GUI.matrix = oldMatrix;
+    }
+
+    // A small pixel picture. Each # is one filled square.
+    public static void Icon(string[] rows, float x, float y, float size, Color colour)
+    {
+        for (int row = 0; row < rows.Length; row++)
+        {
+            for (int column = 0; column < rows[row].Length; column++)
+            {
+                if (rows[row][column] == '#')
+                {
+                    Fill(new Rect(x + column * size, y + row * size, size, size), colour, 1);
+                }
+            }
+        }
+    }
+
     public static float TextWidth(string text, int size)
     {
         return Style(size, TextAnchor.UpperLeft).CalcSize(new GUIContent(text)).x;

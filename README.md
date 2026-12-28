@@ -8,21 +8,34 @@ You start on the lake shore beside a rowing boat. The scene is already assembled
 
 ## Set up camp
 
-1. Hold **left click** on the backpack beside the boat and drag it up to the clearing. The clearing is south-southwest of the boat and uphill, straight across the open ground or round by the trail. You can't sprint while dragging it.
-2. Bring it to the glowing outline, where it settles. Let go, aim at it, then hold **left click** to unpack the tent, lantern and firewood.
+1. Hold **left click** on the backpack beside the boat to put it on, then walk up to the clearing. The clearing is south-southwest of the boat and uphill, straight across the open ground or round by the trail.
+2. Aim at the glowing outline and hold **left click** to put the backpack down. Hold **left click** on it again to unpack the tent, lantern and firewood.
 3. Move each one to its own outline a few steps away, in any order. Hold **left click** again to pitch the tent and build the fire. The lantern hangs straight away.
 
 Letting go or looking away keeps your progress. The box in the top right shows what to do and strikes out finished objectives. While you're looking for camp, a compass at the top shows its direction and distance.
 
-Time holds at 16:00 until the lantern is hung. If the backpack ends up in the lake it returns to the boat. Lost items return to where they were unpacked.
+Time holds at 16:00 until the lantern is hung. Then sleep in the tent to start day 1. Lost items return to where they were unpacked.
 
 To skip this while testing, press **F1** in Play mode or the Windows player:
 
-- **Skip camp setup** finishes camp and moves you there.
-- **Restart camp setup** takes you back to the boat and the packed backpack at 16:00.
-- **Start ready** starts Play with camp finished, and is remembered between runs. Turn it off to play the opening again.
+- **Opening**, at the top of the panel, jumps to any step and can add test credits.
+- **Skip opening** finishes everything up to the laptop and moves you to camp.
+- **Restart opening** takes you back to the boat at 16:00 and removes your upgrades. Your books, credits and inventory are kept.
+- **Start ready** starts Play with the whole opening finished, and is remembered between runs. Turn it off to play the opening again.
 
-Launching the Windows player with `-skipCamp` also starts with camp ready.
+Launching the Windows player with `-skipCamp` also skips the opening.
+
+Your progress is saved once camp is built. The next run starts at camp, at 06:00 on the day you had reached. If you hadn't slept yet, it starts at 16:00.
+
+## The first days
+
+1. On the first morning a crate falls from the sky onto the trail. Follow the compass and hold **left click** to open it. It holds a pickaxe, a bug net and a shovel. Only the net does something so far.
+2. For three days, the box in the top right gives you small quests to explore, catch bugs and pack them for your contact.
+3. On the morning of day 4, once those are done, a second crate brings a laptop. Hold **left click** at its outline in camp to set it up. Click it to spend credits on upgrades.
+
+## Your inventory
+
+The bar at the bottom shows what you're carrying. It starts with 3 spaces, and each holds up to five of the same bug. Your tools are shown beside it and don't take up space. If there's no room, a catch still counts in your book, but the bug is let go. Pack bugs in the crate at camp to make room.
 
 ## Move camp objects
 
@@ -30,7 +43,7 @@ Once camp is set up, aim the centre dot at the hanging lantern or one of the thr
 
 ## Catch bugs
 
-Bugs turn up near you as you explore, depending on the season, time of day and weather. Aim the centre dot at one within reach and **left click** to catch it. Some fly off if you get too close.
+Bugs turn up near you as you explore, depending on the season, time of day and weather. Aim the centre dot at one within reach and **left click** to catch it. You need the net from the first supply crate. Some fly off if you get too close.
 
 ## Read your collection books
 
@@ -44,23 +57,23 @@ You stand still while reading, but time carries on. Finds are saved between runs
 
 ## Send bugs to your research contact
 
-Every bug you catch also goes in your bag. The box under the clock shows how many you're carrying and your research credits.
+Every bug you catch also goes in your inventory, if there's room. The box under the clock shows your research credits.
 
 1. Once camp is ready, a wooden crate stands to the left of the tent door. Aim at it and hold **left click** for a second to pack your bugs.
 2. Sleep in the tent. Your contact studies the crate overnight.
 3. In the morning a letter lies on the crate. **Left click** it to read it and collect your credits.
 
-The first of each kind you send, rarer bugs and bigger bugs pay more. Your cards and biggest sizes never change when you send a bug. The bag, crate, letter and credits are saved between runs. There's nothing to spend credits on yet.
+The first of each kind you send, rarer bugs and bigger bugs pay more. Your cards and biggest sizes never change when you send a bug. The crate, letter and credits are saved between runs.
 
 ## Look under stones
 
 Loose stones sit on patches of dark dirt, just off the trails and around camp. The three rocks by the campfire count too. Grey rocks without dirt are fixed scenery. Aim at one until the hand appears, then hold **left click** and move it clear of its spot. About three in ten hide a bug that crawls out of the dirt slowly, and a message tells you when one does. Let go of the stone, then click the bug to catch it. It burrows away after 40 seconds.
 
-Each stone is checked once a day, and a short note tells you when it was empty or already checked. A new day, a new season or **Restart camp setup** puts every stone back, ready to look under again. For testing, **F1 → Refill bug spots** does it straight away, for stones and trees.
+Each stone is checked once a day, and a short note tells you when it was empty or already checked. A new day, a new season or **Restart opening** puts every stone back, ready to look under again. For testing, **F1 → Refill bug spots** does it straight away, for stones and trees.
 
 ## Check the trees
 
-Each day, eight trees near the trail have a bug resting on the trunk, at about chest to head height. They never move, so walk up and **left click** to catch one. New ones settle on other trees when the day or season changes, or after **Restart camp setup**.
+Each day, eight trees near the trail have a bug resting on the trunk, at about chest to head height. They never move, so walk up and **left click** to catch one. New ones settle on other trees when the day or season changes, or after **Restart opening**.
 
 For testing, press **F9** to bring out each bug in turn, right in front of you. Test bugs are never saved.
 

@@ -60,7 +60,6 @@ static partial class Woodland
         BugCatcher catcher = root.Find(BugsName).GetComponent<BugCatcher>();
         var research = group.AddComponent<ResearchLog>();
         research.clock = clock;
-        catcher.research = research;
 
         var page = group.AddComponent<LetterPage>();
         page.walker = clock.walker;
