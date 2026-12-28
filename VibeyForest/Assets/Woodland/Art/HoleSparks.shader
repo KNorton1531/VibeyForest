@@ -22,11 +22,11 @@ Shader "Vibey/Hole Sparks"
    {
        float climb=frac(p.y/HEIGHT+_Time.y*lerp(.09,.16,c.b));
        float3 place=float3(p.x,climb*HEIGHT-.1,p.z);
-       place.x+=sin(climb*7+c.b*40)*.07;
-       place.z+=cos(climb*6+c.b*70)*.07;
+       place.x+=sin(climb*7+c.b*40)*.05;
+       place.z+=cos(climb*6+c.b*70)*.05;
        float3 world=TransformObjectToWorld(place);
        // Never smaller than about two pixels of the handheld picture, so they don't blink from far away.
-       float size=max(.036,distance(world,_WorldSpaceCameraPos)*.0095);
+       float size=max(.032,distance(world,_WorldSpaceCameraPos)*.011);
        // Grows as it leaves the hole and shrinks away at the top.
        size*=saturate(climb*6)*saturate((1-climb)*3)*saturate(_Glow);
        float3 right=UNITY_MATRIX_V[0].xyz;

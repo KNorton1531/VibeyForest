@@ -19,14 +19,14 @@ static partial class Woodland
     const float FurthestDig = 14;
     // Metres from the middle of camp.
     const float DigCampSpace = 14;
-    // How far a crack can reach from its middle, in metres.
-    const float CrackReach = 1.2f;
+    // The clear, nearly flat ground around the middle, in metres. More than a crack needs.
+    const float DigRoom = 1.2f;
     // The opening sits just above the ground, higher than any bump under it.
     const float CrackHeight = .035f;
     const float CrackBump = .028f;
-    const float CrackDepth = .48f;
+    const float CrackDepth = .32f;
     // The strip of cut earth along the edge.
-    const float CrackLip = .03f;
+    const float CrackLip = .025f;
 
     // Upgrade the saved scene without rebuilding anything else. Replaces any dig spots that are already there.
     [MenuItem("Forest/Install Dig Spots")]
@@ -223,7 +223,7 @@ static partial class Woodland
         }
         foreach (Vector3 corner in scenery)
         {
-            if (FlatDistance(spot, corner) < CrackReach)
+            if (FlatDistance(spot, corner) < DigRoom)
             {
                 return false;
             }
@@ -253,7 +253,7 @@ static partial class Woodland
         {
             for (int ring = 0; ring <= 4; ring++)
             {
-                Vector3 edge = spot + Rad(i * Mathf.PI / 6) * CrackReach * ring * .25f;
+                Vector3 edge = spot + Rad(i * Mathf.PI / 6) * DigRoom * ring * .25f;
                 Ray down = new(edge + Vector3.up * 5, Vector3.down);
                 if (!ground.Raycast(down, out RaycastHit hit, 10) || Mathf.Abs(sheet.GetDistanceToPoint(hit.point)) > CrackBump)
                 {
@@ -328,53 +328,59 @@ static partial class Woodland
     // The flat opening of the crack being made. The walls go straight into the shared lists.
     static readonly List<Vector3> opening = new();
 
-    // A jagged middle with 8 to 10 bent arms. Makes the flat opening and the walls that hang below it.
+    // One jagged split, widest in the middle, with an arm on each side. One of the shapes has a third arm.
+    // Makes the flat opening and the walls that hang below it.
     static void MakeCrack(int number, List<Mesh> openings, List<Mesh> walls)
     {
         opening.Clear();
-        int arms = 8 + number % 3;
+        int arms = 2;
+        if (number == 3)
+        {
+            arms = 3;
+        }
         // The edge of the middle has a corner between every two arms.
         List<Vector3> corners = new();
         List<Vector3> floor = new();
         List<float> angles = new();
         for (int i = 0; i < arms; i++)
         {
-            float angle = (i + R(-.16f, .16f)) * Mathf.PI * 2 / arms;
+            float angle = (i + R(-.08f, .08f)) * Mathf.PI * 2 / arms;
             angles.Add(angle);
-            corners.Add(Rad(angle) * R(.28f, .38f) + Vector3.up * CrackHeight);
-            floor.Add(Rad(angle) * R(.19f, .25f) + Vector3.down * CrackDepth * R(.88f, 1));
+            corners.Add(Rad(angle) * R(.15f, .175f) + Vector3.up * CrackHeight);
+            floor.Add(Rad(angle) * R(.07f, .09f) + Vector3.down * CrackDepth * R(.9f, 1));
         }
         Vector3 top = Vector3.up * CrackHeight;
         Vector3 bottom = Vector3.down * CrackDepth;
-        int first = random.Next(arms);
         for (int i = 0; i < arms; i++)
         {
             int next = (i + 1) % arms;
-            Vector3 left = corners[i];
-            Vector3 right = corners[next];
-            Vector3 deep = (left + right) * .5f;
-            deep.y = -CrackDepth * R(.7f, .85f);
-            opening.AddRange(new[] { top, left, right });
-            // The middle, down to its floor.
-            WallFace(bottom, floor[i], floor[next]);
-            WallFace(floor[i], floor[next], deep);
-            WallFace(Lower(left), floor[i], deep);
-            WallFace(Lower(right), floor[next], deep);
-
             float end = angles[next];
             if (end < angles[i])
             {
                 end += Mathf.PI * 2;
             }
-            // Long arms with short ones between them. Every third one splits in two.
-            float length = R(.46f, .62f);
-            int bends = 1;
-            if ((i + first) % 2 == 0)
+            float heading = (angles[i] + end) * .5f;
+            Vector3 left = corners[i];
+            Vector3 right = corners[next];
+            Vector3 deep = (left + right) * .5f + Rad(heading) * R(.07f, .1f);
+            deep.y = -CrackDepth * R(.75f, .88f);
+            opening.AddRange(new[] { top, left, right });
+            if (arms > 2)
             {
-                length = R(.76f, .88f);
-                bends = 2;
+                // With only two arms, their floors already meet in the middle.
+                WallFace(bottom, floor[i], floor[next]);
             }
-            CrackArm(left, right, deep, (angles[i] + end) * .5f, length, bends, (i + first) % 3 == 0);
+            WallFace(floor[i], floor[next], deep);
+            WallFace(Lower(left), floor[i], deep);
+            WallFace(Lower(right), floor[next], deep);
+
+            float turn = R(.8f, 1.1f);
+            if (random.Next(2) == 0)
+            {
+                turn = -turn;
+            }
+            // Sets off to one side first, so the whole crack is a zigzag.
+            CrackArm(left, right, deep, heading - turn * .5f, R(.56f, .66f), 2, turn);
         }
         Mesh inside = BakeMesh("Crack walls " + number);
         for (int i = 0; i < opening.Count; i += 3)
@@ -386,7 +392,7 @@ static partial class Woodland
     }
 
     // One piece of an arm, and then the rest of it. Both walls slope down to a line along the middle.
-    static void CrackArm(Vector3 left, Vector3 right, Vector3 deep, float heading, float length, int bends, bool splits)
+    static void CrackArm(Vector3 left, Vector3 right, Vector3 deep, float heading, float length, int bends, float turn)
     {
         Vector3 start = (left + right) * .5f;
         if (bends == 0)
@@ -400,11 +406,17 @@ static partial class Woodland
             WallFace(Lower(right), Lower(tip), deep);
             return;
         }
-        float piece = length * R(.3f, .42f);
+        float piece = length * R(.34f, .42f);
         Vector3 middle = start + Rad(heading) * piece;
-        Vector3 side = Rad(heading + Mathf.PI * .5f) * Vector3.Distance(left, right) * R(.34f, .42f);
-        Vector3 nextLeft = middle - side;
-        Vector3 nextRight = middle + side;
+        Vector3 side = Rad(heading + Mathf.PI * .5f) * Vector3.Distance(left, right) * R(.3f, .36f);
+        // The corners of the two edges don't line up, which makes them jagged.
+        Vector3 stagger = Rad(heading) * piece * R(.2f, .35f);
+        if (turn < 0)
+        {
+            stagger = -stagger;
+        }
+        Vector3 nextLeft = middle - side + stagger;
+        Vector3 nextRight = middle + side - stagger;
         Vector3 nextDeep = middle;
         nextDeep.y = deep.y * R(.6f, .75f);
         opening.AddRange(new[] { left, nextLeft, nextRight, left, nextRight, right });
@@ -412,32 +424,8 @@ static partial class Woodland
         Lip(right, nextRight);
         WallPiece(Lower(left), Lower(nextLeft), deep, nextDeep);
         WallPiece(Lower(right), Lower(nextRight), deep, nextDeep);
-        float turn = R(.5f, .85f);
-        if (random.Next(2) == 0)
-        {
-            turn = -turn;
-        }
-        float rest = length - piece;
-        if (splits && bends == 1)
-        {
-            // A corner in the middle, with half of the arm on each side of it.
-            Vector3 fork = middle + Rad(heading) * .03f;
-            Vector3 leftDeep = (nextLeft + fork) * .5f;
-            Vector3 rightDeep = (nextRight + fork) * .5f;
-            leftDeep.y = nextDeep.y * .8f;
-            rightDeep.y = nextDeep.y * .8f;
-            opening.AddRange(new[] { nextLeft, fork, nextRight });
-            WallFace(Lower(nextLeft), leftDeep, nextDeep);
-            WallFace(Lower(nextRight), rightDeep, nextDeep);
-            WallFace(Lower(fork), leftDeep, nextDeep);
-            WallFace(Lower(fork), rightDeep, nextDeep);
-            CrackArm(nextLeft, fork, leftDeep, heading - R(.35f, .55f), rest * R(.8f, 1), 0, false);
-            CrackArm(fork, nextRight, rightDeep, heading + R(.35f, .55f), rest * R(.55f, .8f), 0, false);
-        }
-        else
-        {
-            CrackArm(nextLeft, nextRight, nextDeep, heading + turn, rest, bends - 1, splits);
-        }
+        // Each bend goes the other way, so the arm zigzags instead of curling up.
+        CrackArm(nextLeft, nextRight, nextDeep, heading + turn, length - piece, bends - 1, -turn * R(.9f, 1.2f));
     }
 
     static Vector3 Lower(Vector3 edge)
@@ -487,7 +475,7 @@ static partial class Woodland
     // The light comes from deep in the middle. It fades on the way up and out along the arms.
     static float LightAt(Vector3 place)
     {
-        float near = Mathf.Clamp01(1 - new Vector2(place.x, place.z).magnitude / .8f);
+        float near = Mathf.Clamp01(1 - new Vector2(place.x, place.z).magnitude / .6f);
         float deep = Mathf.Clamp01(-place.y / CrackDepth);
         return Mathf.Clamp01(near * (.42f + .9f * deep));
     }
@@ -505,7 +493,7 @@ static partial class Woodland
         const int count = 12;
         for (int i = 0; i < count; i++)
         {
-            Vector3 place = Rad(R(0, Mathf.PI * 2)) * R(.02f, .2f) + Vector3.up * i * 1.3f / (count - 1);
+            Vector3 place = Rad(R(0, Mathf.PI * 2)) * R(.02f, .11f) + Vector3.up * i * 1.3f / (count - 1);
             float seed = R();
             Color lowLeft = new(0, 0, seed);
             Color lowRight = new(1, 0, seed);

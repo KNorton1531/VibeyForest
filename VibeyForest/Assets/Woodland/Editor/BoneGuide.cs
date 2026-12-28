@@ -38,7 +38,7 @@ static class BoneGuide
         Line(text, "");
         Line(text, "## Where they are");
         Line(text, "");
-        Line(text, "Wide cracks in the forest floor that glow from inside, among the trees and away from the path. Each day "
+        Line(text, "Small cracks in the forest floor that glow from inside, among the trees and away from the path. Each day "
             + perDay + " of " + places + " places have one. Hold Q to choose the shovel, then click "
             + DigSpot.DigsNeeded + " times. Every glowing crack holds something.");
         Line(text, "");
